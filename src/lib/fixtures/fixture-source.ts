@@ -26,6 +26,10 @@ interface RunIndexEntry {
   sbomUrl?: string | null;
 }
 
+type FixtureOverlay = Omit<Overlay, "path" | "origin"> & Partial<Pick<Overlay, "origin">>;
+type FixturePromotion = Omit<PromotionPullRequest, "candidate"> &
+  Partial<Pick<PromotionPullRequest, "candidate">>;
+
 async function readText(path: string): Promise<string | null> {
   try {
     return await readFile(path, "utf-8");
@@ -89,20 +93,33 @@ export class FixtureSource implements ReportSource {
     return dir ? readJson<Release[]>(join(dir, "releases.json"), []) : [];
   }
 
-  /** `hermes.yml`, `overlays.json` (sem `path`) e `promotions.json` do monorepo. */
+  /**
+   * `hermes.yml`, `overlays.json` (sem `path`), `promotions.json` e `candidates.json`
+   * (`{ candidates, acceptances }`) do monorepo. Campos novos ausentes valem `null`.
+   */
   async getDelivery(monorepo: string): Promise<DeliveryData> {
     const dir = await this.monorepoDir(monorepo);
     if (!dir) return EMPTY_DELIVERY;
-    const [config, overlays, promotions] = await Promise.all([
+    const [config, overlays, promotions, releases] = await Promise.all([
       readText(join(dir, "hermes.yml")),
-      readJson<Omit<Overlay, "path">[]>(join(dir, "overlays.json"), []),
-      readJson<PromotionPullRequest[]>(join(dir, "promotions.json"), []),
+      readJson<FixtureOverlay[]>(join(dir, "overlays.json"), []),
+      readJson<FixturePromotion[]>(join(dir, "promotions.json"), []),
+      readJson<Partial<Pick<DeliveryData, "candidates" | "acceptances">>>(
+        join(dir, "candidates.json"),
+        {},
+      ),
     ]);
     return {
       config: config === null ? null : parseRepoConfig(config),
       configError: config === null ? "hermes.yml não encontrado." : null,
-      overlays: overlays.map((o) => ({ ...o, path: overlayFile(o.target, o.environment) })),
-      promotions,
+      overlays: overlays.map((o) => ({
+        ...o,
+        path: overlayFile(o.target, o.environment),
+        origin: o.origin ?? null,
+      })),
+      promotions: promotions.map((p) => ({ ...p, candidate: p.candidate ?? null })),
+      candidates: releases.candidates ?? [],
+      acceptances: releases.acceptances ?? [],
     };
   }
 

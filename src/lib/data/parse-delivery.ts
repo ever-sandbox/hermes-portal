@@ -13,6 +13,19 @@ export const OVERLAY_ROOT = "infra/kubernetes/kustomize";
 const OVERLAY_FILE =
   /^infra\/kubernetes\/kustomize\/([^/]+)\/overlays\/([^/]+)\/kustomization\.yaml$/;
 
+const ORIGIN_FILE =
+  /^infra\/kubernetes\/kustomize\/([^/]+)\/overlays\/([^/]+)\/hermes-origem\.yaml$/;
+
+/** `hermes-origem.yaml` ao lado do kustomization do overlay (engine v0.12+). */
+export function originFile(target: string, environment: string): string {
+  return `${OVERLAY_ROOT}/${target}/overlays/${environment}/hermes-origem.yaml`;
+}
+
+export function parseOriginFile(path: string): { target: string; environment: string } | null {
+  const match = ORIGIN_FILE.exec(path);
+  return match?.[1] && match[2] ? { target: match[1], environment: match[2] } : null;
+}
+
 export function overlayFile(target: string, environment: string): string {
   return `${OVERLAY_ROOT}/${target}/overlays/${environment}/kustomization.yaml`;
 }
@@ -49,6 +62,10 @@ export function parseOverlay(source: string): { image: string | null; digest: st
   return { image: text(pinned?.name), digest: text(pinned?.digest) };
 }
 
+function strings(value: unknown): string[] {
+  return list(value).filter((a): a is string => typeof a === "string");
+}
+
 function securityLevel(value: unknown): SecurityLevel | null {
   return SECURITY_LEVELS.find((level) => level === value) ?? null;
 }
@@ -62,7 +79,8 @@ function environment(raw: Dict, frozen: Set<string>): EnvironmentConfig | null {
     automatic: raw.automatico === true,
     production: raw.producao === true,
     smoke: raw.smoke === true,
-    approvers: list(raw.aprovadores).filter((a): a is string => typeof a === "string"),
+    approvers: strings(raw.aprovadores),
+    acceptors: strings(raw.aceite),
     frozen: frozen.has(name),
   };
 }
@@ -103,23 +121,35 @@ export function parseDevMode(source: string): DevMode | null {
   };
 }
 
+const CANDIDATE_TITLE = /^hermes: candidata ([1-9][0-9]*) para ([a-z0-9-]+) \(([0-9a-f]{7,40})\)/;
 const PROMOTION_TITLE = /^hermes: promover ([a-z0-9-]+) \(([0-9a-f]{7,40})\)/;
 const ROLLBACK_TITLE =
   /^(?:hermes|chore\(hermes\)): rollback\b(?: ([a-z0-9-]+))?(?: \(([0-9a-f]{7,40})\))?/;
 
+export interface ParsedTitle {
+  kind: PromotionKind;
+  environment: string | null;
+  sha7: string | null;
+  candidate: number | null;
+}
+
 /** Tipo, ambiente e commit de um PR do Hermes pelo título; `null` se não for do Hermes. */
-export function parsePromotionTitle(
-  title: string,
-): { kind: PromotionKind; environment: string | null; sha7: string | null } | null {
+export function parsePromotionTitle(title: string): ParsedTitle | null {
+  const candidate = CANDIDATE_TITLE.exec(title);
+  if (candidate) {
+    const [, number, environment = null, sha7 = null] = candidate;
+    return { kind: "candidate", environment, sha7, candidate: Number(number) };
+  }
   const promotion = PROMOTION_TITLE.exec(title);
-  if (promotion) {
-    return { kind: "promotion", environment: promotion[1] ?? null, sha7: promotion[2] ?? null };
-  }
-  const rollback = ROLLBACK_TITLE.exec(title);
-  if (rollback) {
-    return { kind: "rollback", environment: rollback[1] ?? null, sha7: rollback[2] ?? null };
-  }
-  return null;
+  const rollback = promotion ? null : ROLLBACK_TITLE.exec(title);
+  const match = promotion ?? rollback;
+  if (!match) return null;
+  return {
+    kind: promotion ? "promotion" : "rollback",
+    environment: match[1] ?? null,
+    sha7: match[2] ?? null,
+    candidate: null,
+  };
 }
 
 /** Número do PR no fim da primeira linha de um commit de squash (`… (#36)`). */

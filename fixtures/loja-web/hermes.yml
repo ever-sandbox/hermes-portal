@@ -15,6 +15,7 @@ ciclo:
       promove_de: homolog
       producao: true
       aprovadores: [carla-vendas]
+      aceite: [bia-qa]
 
 seguranca:
   nivel: silver

@@ -65,6 +65,7 @@ function inferredEnvironment(name: string, previous: string | null): Environment
     production: name === "prod",
     smoke: false,
     approvers: [],
+    acceptors: [],
     frozen: false,
   };
 }
@@ -124,6 +125,7 @@ function overlayFor(data: DeliveryData, target: string, env: string): Overlay {
       image: null,
       digest: null,
       change: null,
+      origin: null,
     }
   );
 }

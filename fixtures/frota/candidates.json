@@ -1,0 +1,30 @@
+{
+  "candidates": [
+    {
+      "number": 1,
+      "from": "homolog",
+      "to": "prod",
+      "commit": "e9b17d3c4b5a69788f0e1d2c3b4a5968778695a4",
+      "targets": [
+        {
+          "target": "app-motorista",
+          "image": "ghcr.io/acme/frota/app-motorista",
+          "digest": "sha256:8301994a9d5684a704b060a381888276faa33223c4b5351e0d256e37d14b5509"
+        },
+        {
+          "target": "rastreio-api",
+          "image": "ghcr.io/acme/frota/rastreio-api",
+          "digest": "sha256:ffa990e0eb56092cb90a98939da5c5b6b5c961622fd6a62bc51dd4ad44a353ff"
+        },
+        {
+          "target": "roteirizador",
+          "image": "ghcr.io/acme/frota/roteirizador",
+          "digest": "sha256:4b0e7d2c9a8f6e5d4c3b2a1908f7e6d5c4b3a2918f7e6d5c4b3a29180f7e6d5c"
+        }
+      ],
+      "merged": false,
+      "prNumber": 20
+    }
+  ],
+  "acceptances": []
+}

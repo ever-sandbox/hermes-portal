@@ -84,5 +84,53 @@
     "mergeState": "unknown",
     "autoMerge": false,
     "targets": []
+  },
+  {
+    "draft": false,
+    "mergedAt": "2026-11-22T08:50:00Z",
+    "mergedBy": "ana-vendas",
+    "labels": [],
+    "approvals": [
+      {
+        "user": "bia-qa",
+        "via": "review",
+        "at": "2026-11-22T08:40:00Z"
+      }
+    ],
+    "hermesCi": "missing",
+    "mergeState": "unknown",
+    "autoMerge": false,
+    "targets": [],
+    "number": 39,
+    "title": "hermes: candidata 1 para prod (b28b7af)",
+    "url": "https://github.com/acme/loja-web/pull/39",
+    "kind": "candidate",
+    "environment": "prod",
+    "sha7": "b28b7af",
+    "candidate": 1,
+    "state": "merged",
+    "author": "acme-hermes[bot]",
+    "createdAt": "2026-11-21T14:00:00Z"
+  },
+  {
+    "draft": false,
+    "mergedAt": null,
+    "mergedBy": null,
+    "labels": [],
+    "approvals": [],
+    "hermesCi": "missing",
+    "mergeState": "unknown",
+    "autoMerge": false,
+    "targets": [],
+    "number": 38,
+    "title": "hermes: candidata 1 para prod (9a1b2c3)",
+    "url": "https://github.com/acme/loja-web/pull/38",
+    "kind": "candidate",
+    "environment": "prod",
+    "sha7": "9a1b2c3",
+    "candidate": 1,
+    "state": "closed",
+    "author": "acme-hermes[bot]",
+    "createdAt": "2026-11-19T10:00:00Z"
   }
 ]

@@ -1,0 +1,34 @@
+{
+  "candidates": [
+    {
+      "number": 1,
+      "from": "homolog",
+      "to": "prod",
+      "commit": "b28b7af69320201d1cf206ebf28373980add1451",
+      "targets": [
+        {
+          "target": "checkout-api",
+          "image": "ghcr.io/acme/loja-web/checkout-api",
+          "digest": "sha256:a6200ccd32ff7619a49ae762222d9800b679949ba9004649937406601513e492"
+        },
+        {
+          "target": "vitrine",
+          "image": "ghcr.io/acme/loja-web/vitrine",
+          "digest": "sha256:1048b5410f9498d2ee4dcafd96cfa9e12c64e961afa83300f3cf4d6009d33d2d"
+        }
+      ],
+      "merged": true,
+      "prNumber": 39
+    }
+  ],
+  "acceptances": [
+    {
+      "number": 1,
+      "result": "aceita",
+      "manifestSha256": "3f1c9a0d6b2e4f8a7c5d1e9b0a2c4e6f8a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d",
+      "pr": 39,
+      "acceptedBy": ["bia-qa"],
+      "prodPrNumber": 41
+    }
+  ]
+}

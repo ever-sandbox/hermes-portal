@@ -11,6 +11,7 @@ const env = (over: Partial<EnvironmentConfig> = {}): EnvironmentConfig => ({
   production: true,
   smoke: false,
   approvers: [],
+  acceptors: [],
   frozen: false,
   ...over,
 });
@@ -22,6 +23,7 @@ const pr = (over: Partial<PromotionPullRequest> = {}): PromotionPullRequest => (
   kind: "promotion",
   environment: "prod",
   sha7: "abc1234",
+  candidate: null,
   state: "open",
   draft: false,
   author: "ana",
