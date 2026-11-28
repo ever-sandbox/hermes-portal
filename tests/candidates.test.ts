@@ -43,7 +43,12 @@ describe("candidatas", () => {
   });
 
   it("substituída, aceita sem registro e liberada", () => {
-    const pr = (number: number, state: "open" | "merged" | "closed", createdAt: string) => ({
+    const pr = (
+      number: number,
+      state: "open" | "merged" | "closed",
+      createdAt: string,
+      labels: string[] = [],
+    ) => ({
       number,
       title: "",
       url: "u",
@@ -57,7 +62,7 @@ describe("candidatas", () => {
       createdAt,
       mergedAt: null,
       mergedBy: null,
-      labels: [],
+      labels,
       approvals: [{ user: "ana", via: "review" as const, at: null }],
       hermesCi: "success" as const,
       mergeState: "clean" as const,
@@ -75,12 +80,14 @@ describe("candidatas", () => {
     };
     const data = {
       ...EMPTY_DELIVERY,
-      promotions: [pr(3, "merged", "2"), pr(2, "closed", "1")],
+      promotions: [pr(3, "merged", "2"), pr(2, "closed", "1", ["hermes:substituido"])],
       candidates: [manifest],
     };
     const states = (d: typeof data, digest: string | null) =>
       deriveCandidates(d, () => digest).map((c) => c.state);
     expect(states(data, null)).toEqual(["accepted", "superseded"]);
+    const rejected = { ...data, promotions: [pr(3, "merged", "2"), pr(2, "closed", "1")] };
+    expect(states(rejected, null)).toEqual(["accepted", "rejected"]);
     expect(deriveCandidates(data, () => null)[0]?.acceptedBy).toEqual(["ana"]);
     const accepted = {
       ...data,

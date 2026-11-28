@@ -48,6 +48,8 @@ export interface OverlayOrigin {
   commit: string | null;
   runUrl: string | null;
   signed: boolean | null;
+  /** Candidata que trouxe o digest (engine v0.14+, só em produção). */
+  candidate: number | null;
 }
 
 const CANDIDATE_FILE = /^infra\/releases\/candidata-([1-9][0-9]*)\.yaml$/;
@@ -124,6 +126,7 @@ export function parseOrigin(source: string): OverlayOrigin {
     commit: text(doc.commit),
     runUrl: text(doc.execucao),
     signed: typeof doc.assinada === "boolean" ? doc.assinada : null,
+    candidate: int(doc.candidata),
   };
 }
 
