@@ -64,6 +64,22 @@ nome de exibição do monorepo.
   fora do plano; arestas de dependência vêm de "depende de X" nos motivos (`--why`); sem isso,
   seguem a ordem das waves. Gates ficam pendurados abaixo do dono.
 
+## Segurança e modo desenvolvimento
+
+- **Gates de cadeia de suprimentos** (`lib/security.ts`, puro): `vulnerability`, `sca`, `sbom` e
+  `signature` resumidos por execução (o pior resultado entre repositório e targets, achados
+  juntos), comparados com o que o **nível de segurança** do `hermes.yml` atual
+  (`seguranca.nivel`: wood → bronze → silver → gold) exige, pela mesma matriz do engine
+  (`domain/levels.py`). Aparece no topo da aba Gates de execuções e PRs; o nível também aparece
+  no cabeçalho do monorepo.
+- **SBOM:** o GitHubSource lista também os artefatos `hermes-sbom` e liga cada execução ao link
+  de download do seu artefato (CycloneDX). Expirado ou ausente: a interface diz.
+- **Modo desenvolvimento:** `governanca.modo_dev.expira` do `hermes-org.yml` (repositório
+  `HERMES_PORTAL_ORG_REPO`) vira uma faixa global "Modo desenvolvimento ativo até <data>" com a
+  mesma regra do engine (ativo só até a data e por no máximo 90 dias; expirado = DEV002, longo
+  demais = DEV003, ambos ignorados). Cada execução mostra os avisos DEV001/DEV002/DEV003 que o
+  engine gravou no relatório.
+
 ## Visual
 
 - Design tokens em `src/styles/tokens.css` (espaço 4px, escala tipográfica 1.2, raios, sombras,

@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Panel } from "@/components/ui/Panel";
 import { Tabs } from "@/components/ui/Tabs";
 import { DeliveryPanel } from "@/features/delivery/DeliveryPanel";
+import { SecurityLevelTag } from "@/features/security/SecurityPanel";
 import { listPullRequests } from "@/features/pull-requests/explain";
 import { PullRequestList } from "@/features/pull-requests/PullRequestList";
 import { gateAnchor } from "@/features/pull-requests/GateTable";
@@ -141,6 +142,12 @@ export async function MonorepoView({
         }
       >
         <span className="mono">{monorepo.repo}</span>
+        {data.delivery.config?.securityLevel && (
+          <SecurityLevelTag
+            level={data.delivery.config.securityLevel}
+            mode={data.delivery.config.securityMode}
+          />
+        )}
         <Link href={`/monorepos?time=${teamSlug(data.team)}`} className="row">
           <Users size={14} aria-hidden /> {teamName(data.team)}
         </Link>

@@ -40,6 +40,8 @@ export interface RunRecord {
   prNumber: number | null;
   branch: string | null;
   report: HermesReport;
+  /** Link do artefato `hermes-sbom` (CycloneDX) desta execução, se publicado e não expirado. */
+  sbomUrl: string | null;
 }
 
 export interface Release {

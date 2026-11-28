@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/shell/AppShell";
 import { ThemeScript } from "@/components/shell/ThemeScript";
+import { DevModeBanner } from "@/features/security/DevMode";
 import { getBrand } from "@/lib/brand/manifest";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
@@ -45,7 +46,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="stylesheet" href="/brand/brand.css" />
       </head>
       <body>
-        <AppShell brand={brand}>{children}</AppShell>
+        <AppShell brand={brand} banner={<DevModeBanner />}>
+          {children}
+        </AppShell>
       </body>
     </html>
   );

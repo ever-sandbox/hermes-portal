@@ -14,6 +14,8 @@ import { runsForPullRequest, splitTargets } from "@/features/pull-requests/expla
 import { TargetList } from "@/features/pull-requests/TargetList";
 import { REPORT_TABS, ReportTabContent, ReportTabs } from "@/features/runs/ReportTabs";
 import { RunList } from "@/features/runs/RunList";
+import { RunDevFindings } from "@/features/security/DevMode";
+import { loadSecurityContext } from "@/features/security/load";
 import { getReportSource } from "@/lib/data";
 import type { RunRecord } from "@/lib/data/types";
 import { prHref, runHref } from "@/lib/routes";
@@ -61,6 +63,7 @@ export default async function PullRequestPage({ params, searchParams }: Props) {
   if (!latest) notFound();
   const tab = pickTab((await searchParams).aba, REPORT_TABS);
   const { report } = latest;
+  const security = await loadSecurityContext(latest);
   const base = prHref(monorepo.name, prNumber);
   return (
     <>
@@ -88,11 +91,12 @@ export default async function PullRequestPage({ params, searchParams }: Props) {
           execução {latest.id}
         </Link>
       </PageHeader>
+      <RunDevFindings report={report} />
       <ReportTabs report={report} base={base} active={tab} />
       {tab === "resumo" ? (
         <PullRequestSummary runs={runs} latest={latest} />
       ) : (
-        <ReportTabContent report={report} base={base} active={tab} />
+        <ReportTabContent report={report} base={base} active={tab} security={security} />
       )}
     </>
   );
