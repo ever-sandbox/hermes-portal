@@ -1,3 +1,5 @@
+import type { CandidateAcceptance, CandidateManifest, OverlayOrigin } from "./releases";
+
 /**
  * Entrega por GitOps: o que o `hermes.yml` declara, o digest de cada overlay e os PRs de
  * promoção e rollback que o Hermes abre. Tudo somente leitura.
@@ -19,6 +21,8 @@ export interface EnvironmentConfig {
   smoke: boolean;
   /** Vazio herda os aprovadores padrão da org. */
   approvers: string[];
+  /** Quem aceita a candidata (UAT) deste ambiente; vazio usa `approvers`. */
+  acceptors: string[];
   /** Listado em `ciclo.entrega.pausar`: o Hermes não abre promoção para ele. */
   frozen: boolean;
 }
@@ -51,9 +55,11 @@ export interface Overlay {
   image: string | null;
   digest: string | null;
   change: OverlayChange | null;
+  /** `hermes-origem.yaml` ao lado do kustomization (engine v0.12+); `null` em overlays antigos. */
+  origin: OverlayOrigin | null;
 }
 
-export type PromotionKind = "promotion" | "rollback";
+export type PromotionKind = "promotion" | "rollback" | "candidate";
 export type PullRequestState = "open" | "merged" | "closed";
 /** Estado do check `Hermes CI` no último commit do PR. */
 export type CheckState = "success" | "failure" | "pending" | "missing";
@@ -76,6 +82,8 @@ export interface PromotionPullRequest {
   environment: string | null;
   /** Commit da main citado no título. */
   sha7: string | null;
+  /** Número da candidata (só em `hermes: candidata N para <env> (…)`). */
+  candidate: number | null;
   state: PullRequestState;
   draft: boolean;
   author: string | null;
@@ -100,6 +108,9 @@ export interface DeliveryData {
   overlays: Overlay[];
   /** PRs do Hermes, do mais recente para o mais antigo. */
   promotions: PromotionPullRequest[];
+  /** Manifestos de candidata (no branch padrão e nos PRs de candidata abertos). */
+  candidates: CandidateManifest[];
+  acceptances: CandidateAcceptance[];
 }
 
 /** `governanca.modo_dev` do `hermes-org.yml`. */
@@ -121,4 +132,6 @@ export const EMPTY_DELIVERY: DeliveryData = {
   configError: null,
   overlays: [],
   promotions: [],
+  candidates: [],
+  acceptances: [],
 };

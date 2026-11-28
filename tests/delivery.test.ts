@@ -89,6 +89,13 @@ describe("PRs do Hermes", () => {
       kind: "promotion",
       environment: "homolog",
       sha7: "bb6de2d",
+      candidate: null,
+    });
+    expect(parsePromotionTitle("hermes: candidata 3 para prod (fe7dea7)")).toEqual({
+      kind: "candidate",
+      environment: "prod",
+      sha7: "fe7dea7",
+      candidate: 3,
     });
     expect(parsePromotionTitle("hermes: rollback dev (8276a62)")?.kind).toBe("rollback");
     expect(parsePromotionTitle("chore(hermes): rollback")?.environment).toBeNull();

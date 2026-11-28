@@ -46,6 +46,7 @@ describe("entrega por overlays", () => {
       image: null,
       digest: null,
       change: null,
+      origin: null,
     };
     expect(environmentList(null, [overlay]).map((e) => e.config.name)).toEqual([
       "dev",

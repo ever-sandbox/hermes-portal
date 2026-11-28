@@ -9,6 +9,14 @@
       "message": "hermes: promover dev (d400c7e) (#45)",
       "committedAt": "2026-11-27T10:28:00Z",
       "prNumber": 45
+    },
+    "origin": {
+      "target": "checkout-api",
+      "image": "ghcr.io/acme/loja-web/checkout-api",
+      "digest": "sha256:83623d0ba8a6ffbed7e2c35940d88243ccbd3a3980bf18b58945b66212b8e460",
+      "commit": "d400c7e7e84cf3e4274f11e14e09db0656c72a63",
+      "runUrl": "https://github.com/acme/loja-web/actions/runs/9003",
+      "signed": false
     }
   },
   {
@@ -45,6 +53,14 @@
       "message": "hermes: promover dev (d400c7e) (#45)",
       "committedAt": "2026-11-27T10:28:00Z",
       "prNumber": 45
+    },
+    "origin": {
+      "target": "vitrine",
+      "image": "ghcr.io/acme/loja-web/vitrine",
+      "digest": "sha256:1f4c1f45fd47e57867694272ba393f5764226e86f1ed53652bc447118d6c11e0",
+      "commit": "d400c7e7e84cf3e4274f11e14e09db0656c72a63",
+      "runUrl": "https://github.com/acme/loja-web/actions/runs/9003",
+      "signed": false
     }
   },
   {

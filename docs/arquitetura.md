@@ -114,6 +114,14 @@ nome de exibição do monorepo.
     `hermes: promover <env> (<sha7>)` / `hermes: rollback …`), quem fez merge e quem aprovou:
     revisões APPROVED e a etiqueta `hermes:aprovado` (quem a colocou e não a tirou depois, como
     o engine conta);
+  - **origem:** `hermes-origem.yaml` ao lado do kustomization (engine v0.12+: alvo, imagem,
+    digest, commit e execução do build, assinada) é a fonte primária do build; sem ele, a busca
+    nos relatórios;
+  - **candidatas (UAT, ADR 0012):** manifestos `infra/releases/candidata-<N>.yaml` e registros
+    `infra/releases/aceite-candidata-<N>.yaml` do branch padrão (as 20 mais recentes), cada um
+    com o PR de onde veio (último commit no arquivo); o manifesto de um PR de candidata aberto é
+    lido da branch do PR. PRs `hermes: candidata N para <env> (<sha7>)` são do tipo `candidate`;
+    `aceite` do ambiente de produção diz quem aceita (vazio = `aprovadores`);
   - **assinatura:** `artifacts[].signed` do relatório do build (cosign keyless, engine
     v0.10+); sem build conhecido, "assinatura desconhecida";
   - **smoke** de um target num ambiente: `smoke: true` no ambiente e o target em `alvos.smoke`.

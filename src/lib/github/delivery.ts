@@ -1,17 +1,13 @@
 import "server-only";
 import type { Octokit } from "@octokit/rest";
-import type {
-  DeliveryData,
-  Overlay,
-  OverlayChange,
-  PromotionPullRequest,
-} from "@/lib/data/delivery";
+import type { DeliveryData, Overlay, PromotionPullRequest } from "@/lib/data/delivery";
 import {
+  originFile,
   parseOverlay,
   parseOverlayFile,
   parseRepoConfig,
-  prNumberFromMessage,
 } from "@/lib/data/parse-delivery";
+import { parseOrigin } from "@/lib/data/releases";
 import { mapLimit } from "./cache";
 import {
   hermesCiState,
@@ -20,79 +16,33 @@ import {
   toMergeState,
   toPromotion,
 } from "./delivery-mappers";
+import { readOpenCandidates, readReleases } from "./releases";
+import { CONCURRENCY, lastChange, readFile, repoFiles, type Repo } from "./repo-files";
 
-export interface Repo {
-  owner: string;
-  repo: string;
-}
+export { readFile, type Repo } from "./repo-files";
 
-const CONCURRENCY = 6;
-
-function status(error: unknown): number | null {
-  const value = (error as { status?: unknown } | null)?.status;
-  return typeof value === "number" ? value : null;
-}
-
-/** Conteúdo de um arquivo do branch padrão pela Contents API; `null` se não existir. */
-export async function readFile(octokit: Octokit, repo: Repo, path: string): Promise<string | null> {
-  try {
-    const { data } = await octokit.rest.repos.getContent({
-      ...repo,
-      path,
-      mediaType: { format: "raw" },
-    });
-    return typeof data === "string" ? data : null;
-  } catch (error) {
-    if (status(error) === 404) return null;
-    throw error;
-  }
-}
-
-async function overlayPaths(octokit: Octokit, repo: Repo): Promise<string[]> {
-  try {
-    const { data } = await octokit.rest.git.getTree({ ...repo, tree_sha: "HEAD", recursive: "1" });
-    return data.tree.flatMap((entry) =>
-      entry.type === "blob" && entry.path && parseOverlayFile(entry.path) ? [entry.path] : [],
-    );
-  } catch (error) {
-    if (status(error) === 404 || status(error) === 409) return []; // repo vazio
-    throw error;
-  }
-}
-
-async function lastChange(
+async function readOverlay(
   octokit: Octokit,
   repo: Repo,
   path: string,
-): Promise<OverlayChange | null> {
-  const { data } = await octokit.rest.repos.listCommits({ ...repo, path, per_page: 1 });
-  const commit = data[0];
-  if (!commit) return null;
-  let prNumber = prNumberFromMessage(commit.commit.message);
-  if (prNumber === null) {
-    const pulls = await octokit.rest.repos.listPullRequestsAssociatedWithCommit({
-      ...repo,
-      commit_sha: commit.sha,
-    });
-    prNumber = pulls.data.find((pull) => pull.merged_at)?.number ?? null;
-  }
-  return {
-    sha: commit.sha,
-    message: commit.commit.message.split("\n")[0] ?? "",
-    committedAt: commit.commit.committer?.date ?? commit.commit.author?.date ?? null,
-    prNumber,
-  };
-}
-
-async function readOverlay(octokit: Octokit, repo: Repo, path: string): Promise<Overlay | null> {
+  files: Set<string>,
+): Promise<Overlay | null> {
   const where = parseOverlayFile(path);
   if (!where) return null;
-  const [source, change] = await Promise.all([
+  const origin = originFile(where.target, where.environment);
+  const [source, change, originSource] = await Promise.all([
     readFile(octokit, repo, path),
     lastChange(octokit, repo, path),
+    files.has(origin) ? readFile(octokit, repo, origin) : Promise.resolve(null),
   ]);
   const pinned = source ? parseOverlay(source) : { image: null, digest: null };
-  return { ...where, path, ...pinned, change };
+  return {
+    ...where,
+    path,
+    ...pinned,
+    change,
+    origin: originSource ? parseOrigin(originSource) : null,
+  };
 }
 
 async function listPromotions(octokit: Octokit, repo: Repo): Promise<PromotionPullRequest[]> {
@@ -152,11 +102,13 @@ function latestMergedPerEnvironment(promotions: PromotionPullRequest[]): number[
  * colocaram lá, e os PRs do Hermes. Detalhes só para PRs abertos e os que explicam overlays.
  */
 export async function readDelivery(octokit: Octokit, repo: Repo): Promise<DeliveryData> {
-  const [configSource, paths, promotions] = await Promise.all([
+  const [configSource, files, promotions] = await Promise.all([
     readFile(octokit, repo, "hermes.yml"),
-    overlayPaths(octokit, repo),
+    repoFiles(octokit, repo),
     listPromotions(octokit, repo),
   ]);
+  const fileSet = new Set(files);
+  const paths = files.filter((path) => parseOverlayFile(path) !== null);
   let config = null;
   let configError: string | null = configSource === null ? "hermes.yml não encontrado." : null;
   try {
@@ -165,14 +117,27 @@ export async function readDelivery(octokit: Octokit, repo: Repo): Promise<Delive
     configError = `hermes.yml inválido: ${(error as Error).message}`;
   }
   const overlays = (
-    await mapLimit(paths, CONCURRENCY, (p) => readOverlay(octokit, repo, p))
+    await mapLimit(paths, CONCURRENCY, (p) => readOverlay(octokit, repo, p, fileSet))
   ).filter((overlay): overlay is Overlay => overlay !== null);
+  const [releases, openCandidates] = await Promise.all([
+    readReleases(octokit, repo, files),
+    readOpenCandidates(octokit, repo, promotions),
+  ]);
   const wanted = new Set([
     ...overlays.flatMap((o) => (o.change?.prNumber ? [o.change.prNumber] : [])),
     ...latestMergedPerEnvironment(promotions),
+    ...releases.candidates.flatMap((c) => c.prNumber ?? []),
+    ...releases.acceptances.flatMap((a) => [a.pr, a.prodPrNumber].filter((n) => n !== null)),
   ]);
   const detailed = await mapLimit(promotions, CONCURRENCY, (pr) =>
     pr.state === "open" || wanted.has(pr.number) ? enrich(octokit, repo, pr) : Promise.resolve(pr),
   );
-  return { config, configError, overlays, promotions: detailed };
+  return {
+    config,
+    configError,
+    overlays,
+    promotions: detailed,
+    candidates: [...openCandidates, ...releases.candidates],
+    acceptances: releases.acceptances,
+  };
 }
