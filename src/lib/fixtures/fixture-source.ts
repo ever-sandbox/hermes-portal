@@ -2,9 +2,15 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseReport } from "@/lib/contracts/validate";
 import { sortDeployments, sortRuns } from "@/lib/data/sort";
+import { EMPTY_DELIVERY } from "@/lib/data/delivery";
+import { overlayFile, parseDevMode, parseRepoConfig } from "@/lib/data/parse-delivery";
 import type {
+  DeliveryData,
   Deployment,
+  Governance,
   Monorepo,
+  Overlay,
+  PromotionPullRequest,
   Team,
   Release,
   ReportSource,
@@ -17,6 +23,15 @@ interface RunIndexEntry {
   prNumber: number | null;
   branch: string | null;
   report: string;
+}
+
+async function readText(path: string): Promise<string | null> {
+  try {
+    return await readFile(path, "utf-8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
 }
 
 async function readJson<T>(path: string, fallback: T): Promise<T> {
@@ -73,6 +88,30 @@ export class FixtureSource implements ReportSource {
     const dir = await this.monorepoDir(monorepo);
     if (!dir) return [];
     return sortDeployments(await readJson<Deployment[]>(join(dir, "deployments.json"), []));
+  }
+
+  /** `hermes.yml`, `overlays.json` (sem `path`) e `promotions.json` do monorepo. */
+  async getDelivery(monorepo: string): Promise<DeliveryData> {
+    const dir = await this.monorepoDir(monorepo);
+    if (!dir) return EMPTY_DELIVERY;
+    const [config, overlays, promotions] = await Promise.all([
+      readText(join(dir, "hermes.yml")),
+      readJson<Omit<Overlay, "path">[]>(join(dir, "overlays.json"), []),
+      readJson<PromotionPullRequest[]>(join(dir, "promotions.json"), []),
+    ]);
+    return {
+      config: config === null ? null : parseRepoConfig(config),
+      configError: config === null ? "hermes.yml não encontrado." : null,
+      overlays: overlays.map((o) => ({ ...o, path: overlayFile(o.target, o.environment) })),
+      promotions,
+    };
+  }
+
+  async getGovernance(): Promise<Governance> {
+    const source = "fixtures/hermes-org.yml";
+    const text = await readText(join(this.root, "hermes-org.yml"));
+    if (text === null) return { devMode: null, source, error: "hermes-org.yml não encontrado." };
+    return { devMode: parseDevMode(text), source, error: null };
   }
 
   /** Só monorepos listados viram caminho no disco (o nome vem da URL). */

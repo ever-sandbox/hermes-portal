@@ -46,13 +46,14 @@ externo apontado por `HERMES_BRAND_DIR`. Formato em [docs/marca.md](docs/marca.m
 
 ## Variáveis de ambiente
 
-| Variável                     | Padrão          | Uso                                                                                         |
-| ---------------------------- | --------------- | ------------------------------------------------------------------------------------------- |
-| `HERMES_PORTAL_SOURCE`       | `fixtures`      | `fixtures` (exemplos locais) ou `github`                                                    |
-| `HERMES_PORTAL_FIXTURES_DIR` | `./fixtures`    | Diretório dos exemplos                                                                      |
-| `HERMES_PORTAL_TOKEN`        | —               | Token do GitHub **somente leitura** (Actions, Contents, Deployments: read). Só com `github` |
-| `HERMES_PORTAL_REPOS`        | —               | Repositórios `<owner>/<nome>` separados por vírgula. Só com `github`                        |
-| `HERMES_BRAND_DIR`           | `brand/default` | Pacote de marca usado por `npm run brand` (roda antes de `dev` e `build`)                   |
+| Variável                     | Padrão            | Uso                                                                                         |
+| ---------------------------- | ----------------- | ------------------------------------------------------------------------------------------- |
+| `HERMES_PORTAL_SOURCE`       | `fixtures`        | `fixtures` (exemplos locais) ou `github`                                                    |
+| `HERMES_PORTAL_FIXTURES_DIR` | `./fixtures`      | Diretório dos exemplos                                                                      |
+| `HERMES_PORTAL_TOKEN`        | —                 | Token do GitHub **somente leitura** (Actions, Contents, Deployments: read). Só com `github` |
+| `HERMES_PORTAL_REPOS`        | —                 | Repositórios `<owner>/<nome>` separados por vírgula. Só com `github`                        |
+| `HERMES_PORTAL_ORG_REPO`     | `<owner>/.github` | Repositório com o `hermes-org.yml` (modo desenvolvimento). Só com `github`                  |
+| `HERMES_BRAND_DIR`           | `brand/default`   | Pacote de marca usado por `npm run brand` (roda antes de `dev` e `build`)                   |
 
 O token só é lido no servidor; o navegador nunca fala com a API do GitHub.
 

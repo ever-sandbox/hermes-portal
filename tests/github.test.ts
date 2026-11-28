@@ -20,6 +20,19 @@ describe("configuração do GitHub", () => {
       }).repos,
     ).toEqual(["acme/loja-web", "acme/estoque"]);
   });
+
+  it("procura o hermes-org.yml em <owner>/.github, ou onde a variável mandar", () => {
+    const env = {
+      NODE_ENV: "test",
+      HERMES_PORTAL_TOKEN: "t",
+      HERMES_PORTAL_REPOS: "acme/a",
+    } as const;
+    expect(readGitHubConfig(env).orgRepo).toBe("acme/.github");
+    expect(readGitHubConfig({ ...env, HERMES_PORTAL_ORG_REPO: "acme/gov" }).orgRepo).toBe(
+      "acme/gov",
+    );
+    expect(() => readGitHubConfig({ ...env, HERMES_PORTAL_ORG_REPO: "x" })).toThrow();
+  });
 });
 
 describe("fonte de dados", () => {

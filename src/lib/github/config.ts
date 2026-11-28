@@ -4,6 +4,8 @@ export interface GitHubConfig {
   token: string;
   /** Repositórios `<owner>/<nome>` que o portal mostra. */
   repos: string[];
+  /** Repositório com o `hermes-org.yml` (padrão: `<owner>/.github`). */
+  orgRepo: string;
 }
 
 const REPO_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+$/;
@@ -24,5 +26,15 @@ export function readGitHubConfig(env: NodeJS.ProcessEnv): GitHubConfig {
       `HERMES_PORTAL_REPOS inválido (${invalid.join(", ") || "vazio"}): use <owner>/<nome> separados por vírgula.`,
     );
   }
-  return { token, repos };
+  return { token, repos, orgRepo: readOrgRepo(env, repos) };
+}
+
+/** Repo do `hermes-org.yml`: `HERMES_PORTAL_ORG_REPO` ou `<owner do 1º repo>/.github`. */
+function readOrgRepo(env: NodeJS.ProcessEnv, repos: string[]): string {
+  const owner = repos[0]?.split("/")[0] ?? "";
+  const orgRepo = env.HERMES_PORTAL_ORG_REPO?.trim() || `${owner}/.github`;
+  if (!REPO_PATTERN.test(orgRepo)) {
+    throw new Error(`HERMES_PORTAL_ORG_REPO inválido (${orgRepo}): use <owner>/<nome>.`);
+  }
+  return orgRepo;
 }

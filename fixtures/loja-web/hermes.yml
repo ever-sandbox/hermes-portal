@@ -1,0 +1,30 @@
+# Exemplo fictício (org acme). Formato: hermes.yml v2 do hermes-engine.
+version: 2
+produto: loja-web
+
+ciclo:
+  canais: [pull_request, merge_main]
+  ambientes:
+    - nome: dev
+      automatico: true
+      smoke: true
+    - nome: homolog
+      promove_de: dev
+      smoke: true
+    - nome: prod
+      promove_de: homolog
+      producao: true
+      aprovadores: [carla-vendas]
+
+seguranca:
+  nivel: silver
+  modo: block
+
+alvos:
+  smoke:
+    checkout-api:
+      porta: 8080
+      caminho: /health
+
+engine:
+  ref: hermes/v0.9.1
