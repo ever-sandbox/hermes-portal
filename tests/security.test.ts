@@ -18,7 +18,7 @@ describe("níveis de segurança", () => {
     expect(expectedEnforcement("sca", "bronze")).toBe("observe");
     expect(expectedEnforcement("sbom", "silver")).toBe("observe");
     expect(expectedEnforcement("sbom", "gold")).toBe("block");
-    const rank = { off: 0, observe: 1, block: 2 } as const;
+    const rank = { off: 0, observe: 1, warn: 2, block: 3 } as const;
     for (const row of Object.values(SECURITY_MATRIX)) {
       const ranks = row.map((e) => rank[e]);
       expect([...ranks].sort()).toEqual(ranks);
