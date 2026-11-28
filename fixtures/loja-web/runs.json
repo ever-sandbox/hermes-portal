@@ -1,0 +1,26 @@
+[
+  {
+    "id": "9003",
+    "prNumber": null,
+    "branch": "main",
+    "report": "runs/9003.json"
+  },
+  {
+    "id": "9002",
+    "prNumber": 42,
+    "branch": "fix/frete-arredondamento",
+    "report": "runs/9002.json"
+  },
+  {
+    "id": "9001",
+    "prNumber": 42,
+    "branch": "fix/frete-arredondamento",
+    "report": "runs/9001.json"
+  },
+  {
+    "id": "8990",
+    "prNumber": null,
+    "branch": "main",
+    "report": "runs/8990.json"
+  }
+]

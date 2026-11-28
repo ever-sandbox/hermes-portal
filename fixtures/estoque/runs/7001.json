@@ -1,0 +1,98 @@
+{
+  "schema": "hermes-report/v1",
+  "engine": {
+    "version": "0.2.0",
+    "ref": "hermes/v0.2.0"
+  },
+  "run": {
+    "repo": "acme/estoque",
+    "sha": "ddfd988b65f2d6230043af5c12a4f00cb92ada62",
+    "base_sha": "768843c403cfa561fe64daee36c7b9b57e2ce15f",
+    "event": "pull_request",
+    "url": "https://github.com/acme/estoque/actions/runs/7001",
+    "started_at": "2026-11-25T18:20:00Z",
+    "finished_at": "2026-11-25T18:26:05Z"
+  },
+  "verdict": "passed",
+  "exit_code": 0,
+  "plan": {
+    "hash": "sha256:618d4df6ada8baf8",
+    "targets": [
+      {
+        "id": "estoque-api",
+        "path": "src/estoque",
+        "stack": "python",
+        "selected": true,
+        "reasons": ["arquivo alterado: src/estoque/reserva.py"],
+        "content_hash": "sha256:b4c9a21625b24baa",
+        "cache": "executed"
+      }
+    ],
+    "waves": [["estoque-api"]]
+  },
+  "gates": [
+    {
+      "gate": "compliance",
+      "enforcement": "block",
+      "status": "passed"
+    },
+    {
+      "gate": "secrets",
+      "enforcement": "block",
+      "status": "passed"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "estoque-api"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "estoque-api"
+    },
+    {
+      "gate": "vulnerability",
+      "enforcement": "block",
+      "status": "waived",
+      "target": "estoque-api",
+      "findings": [
+        {
+          "rule_id": "VUL310",
+          "severity": "block",
+          "finding_class": "validation",
+          "message": "Dependência com vulnerabilidade alta sem correção publicada.",
+          "fix": "Dispensada até 2026-12-15 em .hermes/waivers.yml; atualize a dependência quando houver versão corrigida.",
+          "location": "requirements.lock",
+          "waivable": true
+        }
+      ]
+    },
+    {
+      "gate": "signature",
+      "enforcement": "block",
+      "status": "skipped:not-selected"
+    },
+    {
+      "gate": "sca",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "estoque-api"
+    },
+    {
+      "gate": "sbom",
+      "enforcement": "observe",
+      "status": "passed",
+      "target": "estoque-api"
+    },
+    {
+      "gate": "dast",
+      "enforcement": "observe",
+      "status": "skipped:not-applicable"
+    }
+  ],
+  "findings": [],
+  "artifacts": []
+}
