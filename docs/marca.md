@@ -20,7 +20,7 @@ meu-pacote/
 └── media/…   (opcional: backgroundVideo, accentGraphic)
 ```
 
-`brand.json` valida contra [`brand/brand.schema.json`](../brand/brand.schema.json):
+`brand.json` valida contra `brand/brand.schema.json` (na raiz do repositório):
 
 | Campo                      | Uso                                                                     |
 | -------------------------- | ----------------------------------------------------------------------- |

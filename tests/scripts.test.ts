@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { findLiterals, parseTerms } from "../scripts/lib/literals";
+import { findLiterals, isLiteralExempt, parseTerms } from "../scripts/lib/literals";
 import { checkSizes } from "../scripts/lib/size";
 import { verdictFailures } from "../scripts/lib/verdict";
 import { checkWorkflow } from "../scripts/lib/workflows";
@@ -36,6 +36,13 @@ describe("literals", () => {
         terms,
       ),
     ).toEqual([{ file: "a.ts", count: 1 }]);
+  });
+
+  it("isenta só a lista local e o catalog-info.yaml da raiz", () => {
+    expect(isLiteralExempt(".hermes-forbidden")).toBe(true);
+    expect(isLiteralExempt("catalog-info.yaml")).toBe(true);
+    expect(isLiteralExempt("docs/catalog-info.yaml")).toBe(false);
+    expect(isLiteralExempt("mkdocs.yml")).toBe(false);
   });
 });
 

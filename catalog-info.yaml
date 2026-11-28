@@ -1,0 +1,17 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: hermes-portal
+  title: hermes-portal
+  description: Portal somente leitura do Hermes (relatórios, ambientes, candidatas e releases).
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+    github.com/project-slug: ever-sandbox/hermes-portal
+  tags:
+    - cicd
+    - nextjs
+spec:
+  type: website
+  lifecycle: experimental
+  owner: group:default/plataforma-hermes
+  system: hermes

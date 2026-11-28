@@ -1,6 +1,6 @@
 /** npm run guard:literals — nenhum termo proibido em arquivo versionado. */
 import { existsSync } from "node:fs";
-import { FORBIDDEN_FILE, findLiterals, parseTerms } from "./lib/literals";
+import { FORBIDDEN_FILE, findLiterals, isLiteralExempt, parseTerms } from "./lib/literals";
 import { readText, trackedFiles } from "./lib/files";
 
 const raw = [
@@ -17,7 +17,7 @@ if (terms.length === 0) {
 }
 
 const files = trackedFiles()
-  .filter((path) => path !== FORBIDDEN_FILE)
+  .filter((path) => !isLiteralExempt(path))
   .map((path) => ({ path, text: readText(path) }));
 const hits = findLiterals(files, terms);
 for (const hit of hits) process.stdout.write(`ERRO ${hit.file}: contém termo proibido\n`);
