@@ -87,6 +87,17 @@ nome de exibição do monorepo.
 - Primitivas em `src/components/ui/` (Button, StatusPill, Panel, Tabs, Table, EmptyState,
   Skeleton, Tooltip, CopyText, StatCard, Facet) reutilizadas por todas as features.
 - Abas e filtros são links (`?aba=`, `?time=`…): funcionam sem JavaScript e entram no histórico.
+- Estados: `loading.tsx` nas visões cruzadas (times, targets, execuções, releases) e `Suspense`
+  na página do monorepo dão o esqueleto enquanto os dados chegam (não há `loading.tsx` na raiz
+  para que monorepo, target, PR ou execução inexistente responda 404 antes do streaming);
+  `app/error.tsx` cobre falha da fonte; falhas parciais (overlays/PRs, times, `hermes.yml`,
+  modo dev) viram avisos na própria página, sem derrubar o resto; listas vazias usam
+  `EmptyState` com o que fazer.
+- Acessibilidade: cor nunca é a única pista (pílulas com ícone e texto), áreas de tabela
+  roláveis são focáveis e nomeadas, cabeçalhos de linha (`th scope="row"`), links que abrem o
+  GitHub avisam "nova aba" para leitores de tela, contraste AA nos avisos em claro e escuro.
+- Responsivo: em telas estreitas os cartões de ambiente empilham e as tabelas rolam dentro do
+  painel, sem rolagem lateral da página.
 - Pacote de marca: veja [marca.md](marca.md).
 
 ## Como os dados são derivados
