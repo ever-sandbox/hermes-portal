@@ -1,0 +1,12 @@
+# TechDocs do hermes-portal (Backstage). Os documentos ficam onde sempre estiveram em docs/.
+site_name: hermes-portal
+site_description: Portal somente leitura do Hermes.
+docs_dir: docs
+
+nav:
+  - Início: index.md
+  - Arquitetura: arquitetura.md
+  - Pacote de marca: marca.md
+
+plugins:
+  - techdocs-core
