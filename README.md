@@ -8,18 +8,19 @@ nada.
 Hierarquia: **Time → Monorepos → Targets** (as unidades `apps/`, `libs/`, `services/` de cada
 monorepo, listadas em `plan.targets` do relatório). Visual inspirado no Argo CD (código próprio).
 
-| Página                                | O que mostra                                                                                     |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `/`                                   | Visão geral: promoções pendentes, times e monorepos, execuções recentes (`?time=`)               |
-| `/times`                              | Cada time e os monorepos dele                                                                    |
-| `/monorepos`                          | Monorepos em blocos ou lista, com filtros de time, saúde e sincronia                             |
-| `/monorepos/<repo>`                   | Resumo, árvore do plano (waves → targets → gates), targets, ambientes, PRs, execuções            |
-| `/monorepos/<repo>?aba=ambientes`     | PRs pendentes e o que falta; cadeia de ambientes; "o que está em `<amb>` e por quê" (`&amb=`)    |
-| `/monorepos/<repo>/targets/<target>`  | Digest por ambiente com build, PR, merge, aprovação e smoke; gates e histórico                   |
-| `/monorepos/<repo>/pr/<n>`            | PR explicado em abas: resumo (por quê), árvore, gates, achados ("como corrigir")                 |
-| `/monorepos/<repo>/runs/<id>`         | Execução em abas: resumo, árvore, gates (segurança, nível e SBOM), achados, imagens (assinatura) |
-| `/monorepos/<repo>/releases`          | Releases do GitHub (candidatas e liberadas)                                                      |
-| `/targets`, `/execucoes`, `/releases` | Visões cruzadas de todos os monorepos                                                            |
+| Página                                               | O que mostra                                                                                     |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `/`                                                  | Visão geral: promoções pendentes, times e monorepos, execuções recentes (`?time=`)               |
+| `/times`                                             | Cada time e os monorepos dele                                                                    |
+| `/monorepos`                                         | Monorepos em blocos ou lista, com filtros de time, saúde e sincronia                             |
+| `/monorepos/<repo>`                                  | Resumo, árvore do plano (waves → targets → gates), targets, ambientes, PRs, execuções            |
+| `/monorepos/<repo>?aba=ambientes`                    | PRs pendentes e o que falta; cadeia de ambientes; "o que está em `<amb>` e por quê" (`&amb=`)    |
+| `/monorepos/<repo>?aba=candidatas`                   | Candidatas (UAT): número, de → para, digests, estado, quem aceitou, PRs de candidata e prod      |
+| `/monorepos/<repo>/targets/<target>`                 | Digest por ambiente com build, PR, merge, aprovação e smoke; gates e histórico                   |
+| `/monorepos/<repo>/pr/<n>`                           | PR explicado em abas: resumo (por quê), árvore, gates, achados ("como corrigir")                 |
+| `/monorepos/<repo>/runs/<id>`                        | Execução em abas: resumo, árvore, gates (segurança, nível e SBOM), achados, imagens (assinatura) |
+| `/monorepos/<repo>/releases`                         | Releases do GitHub (candidatas e liberadas)                                                      |
+| `/targets`, `/candidatas`, `/execucoes`, `/releases` | Visões cruzadas de todos os monorepos                                                            |
 
 ## Rodar localmente (com exemplos)
 

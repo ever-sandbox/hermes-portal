@@ -1,11 +1,13 @@
 /** Navegação do portal (Time → Monorepos → Targets): seções e migalhas a partir da URL. */
-export type Section = "visao" | "times" | "monorepos" | "targets" | "execucoes" | "releases";
+export type Section =
+  "visao" | "times" | "monorepos" | "targets" | "candidatas" | "execucoes" | "releases";
 
 export const SECTIONS: ReadonlyArray<{ id: Section; href: string; label: string }> = [
   { id: "visao", href: "/", label: "Visão geral" },
   { id: "times", href: "/times", label: "Times" },
   { id: "monorepos", href: "/monorepos", label: "Monorepos" },
   { id: "targets", href: "/targets", label: "Targets" },
+  { id: "candidatas", href: "/candidatas", label: "Candidatas" },
   { id: "execucoes", href: "/execucoes", label: "Execuções" },
   { id: "releases", href: "/releases", label: "Releases" },
 ];

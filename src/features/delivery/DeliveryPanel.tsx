@@ -98,7 +98,7 @@ export async function DeliveryPanel({
         hint="PRs abertos pelo Hermes e o que falta para cada um entrar (Hermes CI, aprovação, merge)."
       >
         <PendingPromotions
-          items={pendingItems(name, view.pending, configs)}
+          items={pendingItems(name, view.pending, configs, view.candidates)}
           devMode={status === "active"}
         />
       </Panel>
@@ -112,6 +112,7 @@ export async function DeliveryPanel({
           sync={environmentSync(view)}
           hrefFor={hrefFor}
           selected={focus?.config.name ?? null}
+          candidates={view.candidates}
         />
       </Panel>
       {focus && (

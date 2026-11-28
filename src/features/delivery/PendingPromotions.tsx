@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Time } from "@/components/ui/Time";
+import type { CandidateView } from "@/features/releases/candidates";
 import type { EnvironmentConfig, PromotionPullRequest } from "@/lib/data/types";
 import type { Tone } from "@/lib/labels";
 import { monorepoHref } from "@/lib/routes";
@@ -14,6 +15,12 @@ export interface PendingItem {
   pr: PromotionPullRequest;
   env: EnvironmentConfig | null;
 }
+
+const KIND_LABEL: Record<PromotionPullRequest["kind"], string> = {
+  promotion: "promoção",
+  rollback: "rollback",
+  candidate: "candidata",
+};
 
 function verdict(requirements: Requirement[]): { tone: Tone; label: string } {
   if (isReady(requirements)) return { tone: "ok", label: "pronto para entrar" };
@@ -56,7 +63,8 @@ function PendingCard({
             </Link>
           )}
           <span>
-            {pr.kind === "rollback" ? "rollback" : "promoção"} para{" "}
+            {KIND_LABEL[pr.kind]}
+            {pr.candidate !== null && ` ${pr.candidate}`} para{" "}
             <strong>{pr.environment ?? "?"}</strong>
           </span>
           <PrLink pr={pr} />
@@ -110,10 +118,16 @@ export function pendingItems(
   monorepo: string,
   pending: PromotionPullRequest[],
   environments: EnvironmentConfig[],
+  candidates: CandidateView[] = [],
 ): PendingItem[] {
-  return pending.map((pr) => ({
-    monorepo,
-    pr,
-    env: environments.find((e) => e.name === pr.environment) ?? null,
-  }));
+  return pending.map((pr) => {
+    // O PR de candidata só adiciona o manifesto: os targets vêm dele.
+    const manifest = candidates.find((c) => c.pr?.number === pr.number);
+    const targets = manifest ? manifest.targets.map((t) => t.target) : pr.targets;
+    return {
+      monorepo,
+      pr: { ...pr, targets },
+      env: environments.find((e) => e.name === pr.environment) ?? null,
+    };
+  });
 }

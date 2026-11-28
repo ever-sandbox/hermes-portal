@@ -1,8 +1,17 @@
-import { ExternalLink, GitMerge, GitPullRequest, Snowflake, Undo2, Zap } from "lucide-react";
+import {
+  BadgeCheck,
+  ExternalLink,
+  GitMerge,
+  GitPullRequest,
+  Snowflake,
+  Undo2,
+  Zap,
+} from "lucide-react";
 import Link from "next/link";
 import { Sha } from "@/components/Code";
 import { StatusPill, Tag } from "@/components/ui/StatusPill";
 import { Time } from "@/components/ui/Time";
+import { runIdFromUrl } from "@/lib/data/releases";
 import type { EnvironmentConfig, PromotionPullRequest } from "@/lib/data/types";
 import { runHref } from "@/lib/routes";
 import type { DeliveryCell } from "./derive";
@@ -55,22 +64,59 @@ export function MergeInfo({ pr }: { pr: PromotionPullRequest }) {
   );
 }
 
-/** Execução e commit que publicaram o digest. */
-export function BuildRef({ cell, monorepo }: { cell: DeliveryCell; monorepo: string }) {
-  if (!cell.digest) return <span className="muted">sem imagem</span>;
-  if (!cell.build) {
+function RunLink({ cell, monorepo }: { cell: DeliveryCell; monorepo: string }) {
+  if (cell.build) {
     return (
-      <span className="subtle" title="relatório expirado ou fora da janela lida">
-        execução não encontrada
-      </span>
-    );
-  }
-  return (
-    <span className="row-inline">
       <Link href={runHref(monorepo, cell.build.id)} className="num">
         execução {cell.build.id}
       </Link>
-      <span className="subtle">commit</span> <Sha sha={cell.build.report.run.sha} />
+    );
+  }
+  const runId = runIdFromUrl(cell.origin?.runUrl ?? null);
+  if (cell.origin?.runUrl && runId) {
+    return (
+      <a href={cell.origin.runUrl} rel="noreferrer" target="_blank" className="num">
+        execução {runId}
+        <span className="visually-hidden"> (relatório fora da janela lida; abre o GitHub)</span>
+      </a>
+    );
+  }
+  return (
+    <span className="subtle" title="relatório expirado ou fora da janela lida">
+      execução não encontrada
+    </span>
+  );
+}
+
+/** Execução e commit que publicaram o digest (origem do overlay ou relatórios). */
+export function BuildRef({ cell, monorepo }: { cell: DeliveryCell; monorepo: string }) {
+  if (!cell.digest) return <span className="muted">sem imagem</span>;
+  return (
+    <span className="row-inline">
+      <RunLink cell={cell} monorepo={monorepo} />
+      {cell.buildSha && (
+        <>
+          <span className="subtle">commit</span> <Sha sha={cell.buildSha} />
+        </>
+      )}
+      {cell.origin && (
+        <span className="subtle" title="lido de hermes-origem.yaml do overlay">
+          (origem)
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** "candidata N (PR #43) aceita por …": o aceite que levou o digest à produção. */
+export function CandidateRef({ cell }: { cell: DeliveryCell }) {
+  const candidate = cell.candidate;
+  if (!candidate) return null;
+  return (
+    <span className="row-inline subtle">
+      <BadgeCheck size={14} aria-hidden /> candidata {candidate.number}
+      {candidate.pr && <PrLink pr={candidate.pr} />}
+      {candidate.acceptedBy.length > 0 && <>aceita por {candidate.acceptedBy.join(", ")}</>}
     </span>
   );
 }
@@ -89,6 +135,7 @@ export function OriginRef({ cell }: { cell: DeliveryCell }) {
           <PrLink pr={cell.pullRequest} />
         </span>
         <MergeInfo pr={cell.pullRequest} />
+        <CandidateRef cell={cell} />
       </span>
     );
   }
