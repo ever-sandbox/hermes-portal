@@ -1,0 +1,27 @@
+[
+  {
+    "name": "loja",
+    "repo": "acme/loja",
+    "description": "Relatórios reais do engine v0.3/v0.4 (nomes fictícios): web, API, batch e bibliotecas."
+  },
+  {
+    "name": "loja-web",
+    "repo": "acme/loja-web",
+    "description": "Monorepo da loja: vitrine, checkout e bibliotecas."
+  },
+  {
+    "name": "estoque",
+    "repo": "acme/estoque",
+    "description": "API de estoque, reservas e sincronizador de saldos."
+  },
+  {
+    "name": "frota",
+    "repo": "acme/frota",
+    "description": "Rastreamento e roteirização da frota: APIs Java e app do motorista."
+  },
+  {
+    "name": "relatorios",
+    "repo": "acme/relatorios",
+    "description": "Ainda sem execuções do Hermes."
+  }
+]

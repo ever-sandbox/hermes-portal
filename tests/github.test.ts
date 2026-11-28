@@ -42,7 +42,7 @@ describe("fonte de dados", () => {
       HERMES_PORTAL_TOKEN: "t",
       HERMES_PORTAL_REPOS: "acme/loja-web",
     });
-    expect(await github.listProducts()).toEqual([
+    expect(await github.listMonorepos()).toEqual([
       { name: "loja-web", repo: "acme/loja-web", description: null },
     ]);
     expect(await github.listRuns("outro")).toEqual([]);

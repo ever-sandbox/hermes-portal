@@ -1,0 +1,17 @@
+[
+  {
+    "slug": "vendas",
+    "name": "Time Vendas",
+    "monorepos": ["acme/loja-web", "acme/loja"]
+  },
+  {
+    "slug": "logistica",
+    "name": "Time Logística",
+    "monorepos": ["acme/estoque", "acme/frota"]
+  },
+  {
+    "slug": "dados",
+    "name": "Time Dados",
+    "monorepos": ["acme/relatorios"]
+  }
+]

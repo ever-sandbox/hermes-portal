@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hermes.local/brand.schema.json",
+  "title": "Pacote de marca do hermes-portal",
+  "description": "brand.json: nome exibido, arquivos de marca (relativos ao diretório do pacote) e tokens CSS.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "logos", "favicon", "tokens"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "tagline": { "type": "string", "maxLength": 80 },
+    "organization": { "type": ["string", "null"], "maxLength": 120 },
+    "logos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["onDark", "onLight", "mark"],
+      "properties": {
+        "onDark": { "$ref": "#/$defs/file" },
+        "onLight": { "$ref": "#/$defs/file" },
+        "mark": { "$ref": "#/$defs/file" },
+        "organization": { "$ref": "#/$defs/optionalFile" }
+      }
+    },
+    "favicon": { "$ref": "#/$defs/file" },
+    "backgroundVideo": { "$ref": "#/$defs/optionalFile" },
+    "accentGraphic": { "$ref": "#/$defs/optionalFile" },
+    "fonts": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["family", "file"],
+        "properties": {
+          "family": { "type": "string", "pattern": "^[A-Za-z0-9 _-]{1,40}$" },
+          "file": { "$ref": "#/$defs/file" },
+          "weight": { "type": "integer", "minimum": 100, "maximum": 900 },
+          "style": { "enum": ["normal", "italic"] }
+        }
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "base": { "$ref": "#/$defs/tokenSet" },
+        "light": { "$ref": "#/$defs/tokenSet" },
+        "dark": { "$ref": "#/$defs/tokenSet" }
+      }
+    }
+  },
+  "$defs": {
+    "file": {
+      "type": "string",
+      "description": "Caminho relativo ao pacote, sem '..' e sem '/' inicial.",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*(/[A-Za-z0-9_][A-Za-z0-9._-]*)*$",
+      "maxLength": 200
+    },
+    "optionalFile": {
+      "anyOf": [{ "$ref": "#/$defs/file" }, { "type": "null" }]
+    },
+    "tokenSet": {
+      "type": "object",
+      "description": "Nome da variável CSS sem '--' e valor CSS (sem ';', chaves ou '<').",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]{0,40}$" },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[^;{}<>\\\\]{1,200}$"
+      }
+    }
+  }
+}

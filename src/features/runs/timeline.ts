@@ -3,7 +3,7 @@ import { durationMs } from "@/lib/format";
 
 export interface TimelineTarget {
   id: string;
-  /** `null` quando a wave cita um alvo que não está em `plan.targets`. */
+  /** `null` quando a wave cita um target que não está em `plan.targets`. */
   plan: TargetPlan | null;
   gates: GateResult[];
 }
@@ -16,7 +16,7 @@ export interface TimelineWave {
 export interface Timeline {
   durationMs: number;
   waves: TimelineWave[];
-  /** Gates que valem para o repositório inteiro (sem alvo). */
+  /** Gates que valem para o repositório inteiro (sem target). */
   repoGates: GateResult[];
   notSelected: TargetPlan[];
   cache: { reused: number; executed: number; unknown: number };

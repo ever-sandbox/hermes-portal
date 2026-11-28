@@ -2,7 +2,14 @@ import "server-only";
 import { Octokit } from "@octokit/rest";
 import { validateReport } from "@/lib/contracts/validate";
 import { sortDeployments, sortRuns } from "@/lib/data/sort";
-import type { Deployment, Product, Release, ReportSource, RunRecord } from "@/lib/data/types";
+import type {
+  Deployment,
+  Monorepo,
+  Team,
+  Release,
+  ReportSource,
+  RunRecord,
+} from "@/lib/data/types";
 import { extractReportJson, REPORT_ARTIFACT_NAME } from "./artifact";
 import type { GitHubConfig } from "./config";
 import { toDeployment, toReleases } from "./mappers";
@@ -33,7 +40,7 @@ export class GitHubSource implements ReportSource {
     this.octokit = new Octokit({ auth: config.token, userAgent: "hermes-portal" });
   }
 
-  async listProducts(): Promise<Product[]> {
+  async listMonorepos(): Promise<Monorepo[]> {
     return this.config.repos.map((repo) => ({
       name: repo.split("/")[1] ?? repo,
       repo,
@@ -41,8 +48,16 @@ export class GitHubSource implements ReportSource {
     }));
   }
 
-  async listRuns(product: string): Promise<RunRecord[]> {
-    const target = this.resolve(product);
+  /**
+   * TODO(times): derivar de times do GitHub (`GET /orgs/{org}/teams/{team}/repos`) ou do
+   * CODEOWNERS de cada monorepo. Até lá, todos aparecem como "sem time".
+   */
+  async listTeams(): Promise<Team[]> {
+    return [];
+  }
+
+  async listRuns(monorepo: string): Promise<RunRecord[]> {
+    const target = this.resolve(monorepo);
     if (!target) return [];
     const { data } = await this.octokit.rest.actions.listArtifactsForRepo({
       ...target,
@@ -53,24 +68,24 @@ export class GitHubSource implements ReportSource {
       const runId = artifact.workflow_run?.id;
       return !artifact.expired && runId ? [{ artifactId: artifact.id, runId }] : [];
     });
-    const runs = await Promise.all(refs.map((ref) => this.cachedRun(product, target, ref)));
+    const runs = await Promise.all(refs.map((ref) => this.cachedRun(monorepo, target, ref)));
     return sortRuns(runs.filter((run): run is RunRecord => run !== null));
   }
 
-  async getRun(product: string, id: string): Promise<RunRecord | null> {
-    const runs = await this.listRuns(product);
+  async getRun(monorepo: string, id: string): Promise<RunRecord | null> {
+    const runs = await this.listRuns(monorepo);
     return runs.find((run) => run.id === id) ?? null;
   }
 
-  async listReleases(product: string): Promise<Release[]> {
-    const target = this.resolve(product);
+  async listReleases(monorepo: string): Promise<Release[]> {
+    const target = this.resolve(monorepo);
     if (!target) return [];
     const { data } = await this.octokit.rest.repos.listReleases({ ...target, per_page: PAGE_SIZE });
     return toReleases(data);
   }
 
-  async listDeployments(product: string): Promise<Deployment[]> {
-    const target = this.resolve(product);
+  async listDeployments(monorepo: string): Promise<Deployment[]> {
+    const target = this.resolve(monorepo);
     if (!target) return [];
     const { data } = await this.octokit.rest.repos.listDeployments({
       ...target,
@@ -90,16 +105,16 @@ export class GitHubSource implements ReportSource {
   }
 
   /** Só repositórios configurados são consultados (o nome vem da URL). */
-  private resolve(product: string): Repo | null {
-    const full = this.config.repos.find((repo) => repo.split("/")[1] === product);
+  private resolve(monorepo: string): Repo | null {
+    const full = this.config.repos.find((repo) => repo.split("/")[1] === monorepo);
     const [owner, repo] = full?.split("/") ?? [];
     return owner && repo ? { owner, repo } : null;
   }
 
-  private cachedRun(product: string, target: Repo, ref: ArtifactRef): Promise<RunRecord | null> {
+  private cachedRun(monorepo: string, target: Repo, ref: ArtifactRef): Promise<RunRecord | null> {
     let pending = this.reports.get(ref.artifactId);
     if (!pending) {
-      pending = this.loadRun(product, target, ref);
+      pending = this.loadRun(monorepo, target, ref);
       this.reports.set(ref.artifactId, pending);
       pending.catch(() => this.reports.delete(ref.artifactId));
     }
@@ -107,7 +122,7 @@ export class GitHubSource implements ReportSource {
   }
 
   private async loadRun(
-    product: string,
+    monorepo: string,
     target: Repo,
     { artifactId, runId }: ArtifactRef,
   ): Promise<RunRecord | null> {
@@ -120,14 +135,14 @@ export class GitHubSource implements ReportSource {
     const result = text ? validateReport(JSON.parse(text)) : null;
     if (!result?.ok) {
       console.warn(
-        `hermes-portal: artefato ${artifactId} de ${product} ignorado (relatório inválido)`,
+        `hermes-portal: artefato ${artifactId} de ${monorepo} ignorado (relatório inválido)`,
       );
       return null;
     }
     const run = await this.octokit.rest.actions.getWorkflowRun({ ...target, run_id: runId });
     return {
       id: String(runId),
-      product,
+      monorepo,
       prNumber: run.data.pull_requests?.[0]?.number ?? null,
       branch: run.data.head_branch ?? null,
       report: result.report,

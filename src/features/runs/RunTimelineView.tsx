@@ -1,43 +1,53 @@
-import { Badge, StatusBadge } from "@/components/Badge";
-import { EmptyState } from "@/components/EmptyState";
+import { CircleDashed, Play, Recycle } from "lucide-react";
+import { StatusBadge } from "@/components/Badge";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { StatusPill } from "@/components/ui/StatusPill";
+import { worstTone } from "@/features/tree/layout";
 import { CACHE_LABEL } from "@/lib/labels";
 import type { Timeline, TimelineTarget } from "./timeline";
 
-function TargetRow({ target }: { target: TimelineTarget }) {
+const CACHE_ICON = { reused: Recycle, executed: Play, unknown: CircleDashed } as const;
+
+function TargetCard({ target }: { target: TimelineTarget }) {
   const cache = target.plan?.cache ?? "unknown";
   return (
-    <li className="card">
-      <div className="row">
+    <li className={`env-card tone-${worstTone(target.gates)}`}>
+      <div className="row-between">
         <strong>{target.id}</strong>
-        <Badge tone={cache === "reused" ? "ok" : "neutral"}>{CACHE_LABEL[cache]}</Badge>
-        {!target.plan && <Badge tone="warn">fora de plan.targets</Badge>}
+        <StatusPill tone={cache === "reused" ? "ok" : "neutral"} icon={CACHE_ICON[cache]}>
+          {CACHE_LABEL[cache]}
+        </StatusPill>
       </div>
+      {!target.plan && <p className="subtle">fora de plan.targets</p>}
       {target.gates.length === 0 ? (
-        <p className="muted">nenhum gate por alvo</p>
+        <p className="subtle">nenhum gate por target</p>
       ) : (
-        <p className="row">
-          {target.gates.map((gate) => (
-            <span key={gate.gate} className="row">
-              <span className="muted">{gate.gate}</span>
+        <ul className="digest-list" aria-label={`Gates de ${target.id}`}>
+          {target.gates.map((gate, index) => (
+            <li key={`${gate.gate}-${index}`}>
+              <span className="mono">{gate.gate}</span>
               <StatusBadge status={gate.status} />
-            </span>
+            </li>
           ))}
-        </p>
+        </ul>
       )}
     </li>
   );
 }
 
+/** Waves em ordem; targets da mesma wave rodam juntos. */
 export function RunTimelineView({ timeline }: { timeline: Timeline }) {
-  if (timeline.waves.length === 0) return <EmptyState>Nenhuma wave executada.</EmptyState>;
+  if (timeline.waves.length === 0) {
+    return <EmptyState title="Nenhuma wave">Nada foi executado nesta execução.</EmptyState>;
+  }
   return (
-    <ol className="plain">
+    <ol className="waves">
       {timeline.waves.map((wave) => (
         <li key={wave.index}>
-          <h3>Wave {wave.index}</h3>
-          <ul className="grid plain">
+          <h3 className="wave-title">Wave {wave.index}</h3>
+          <ul className="wave-targets">
             {wave.targets.map((target) => (
-              <TargetRow key={target.id} target={target} />
+              <TargetCard key={target.id} target={target} />
             ))}
           </ul>
         </li>

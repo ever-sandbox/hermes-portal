@@ -2,9 +2,16 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseReport } from "@/lib/contracts/validate";
 import { sortDeployments, sortRuns } from "@/lib/data/sort";
-import type { Deployment, Product, Release, ReportSource, RunRecord } from "@/lib/data/types";
+import type {
+  Deployment,
+  Monorepo,
+  Team,
+  Release,
+  ReportSource,
+  RunRecord,
+} from "@/lib/data/types";
 
-/** Entrada de `fixtures/<produto>/runs.json`: contexto do GitHub + caminho do relatório. */
+/** Entrada de `fixtures/<monorepo>/runs.json`: contexto do GitHub + caminho do relatório. */
 interface RunIndexEntry {
   id: string;
   prNumber: number | null;
@@ -30,43 +37,47 @@ export class FixtureSource implements ReportSource {
 
   constructor(private readonly root: string) {}
 
-  async listProducts(): Promise<Product[]> {
-    return readJson<Product[]>(join(this.root, "products.json"), []);
+  async listMonorepos(): Promise<Monorepo[]> {
+    return readJson<Monorepo[]>(join(this.root, "monorepos.json"), []);
   }
 
-  async listRuns(product: string): Promise<RunRecord[]> {
-    const dir = await this.productDir(product);
+  async listTeams(): Promise<Team[]> {
+    return readJson<Team[]>(join(this.root, "teams.json"), []);
+  }
+
+  async listRuns(monorepo: string): Promise<RunRecord[]> {
+    const dir = await this.monorepoDir(monorepo);
     if (!dir) return [];
     const index = await readJson<RunIndexEntry[]>(join(dir, "runs.json"), []);
     const runs = await Promise.all(
       index.map(async (entry): Promise<RunRecord> => {
         const file = join(dir, entry.report);
         const report = parseReport(await readFile(file, "utf-8"), file);
-        return { id: entry.id, product, prNumber: entry.prNumber, branch: entry.branch, report };
+        return { id: entry.id, monorepo, prNumber: entry.prNumber, branch: entry.branch, report };
       }),
     );
     return sortRuns(runs);
   }
 
-  async getRun(product: string, id: string): Promise<RunRecord | null> {
-    const runs = await this.listRuns(product);
+  async getRun(monorepo: string, id: string): Promise<RunRecord | null> {
+    const runs = await this.listRuns(monorepo);
     return runs.find((run) => run.id === id) ?? null;
   }
 
-  async listReleases(product: string): Promise<Release[]> {
-    const dir = await this.productDir(product);
+  async listReleases(monorepo: string): Promise<Release[]> {
+    const dir = await this.monorepoDir(monorepo);
     return dir ? readJson<Release[]>(join(dir, "releases.json"), []) : [];
   }
 
-  async listDeployments(product: string): Promise<Deployment[]> {
-    const dir = await this.productDir(product);
+  async listDeployments(monorepo: string): Promise<Deployment[]> {
+    const dir = await this.monorepoDir(monorepo);
     if (!dir) return [];
     return sortDeployments(await readJson<Deployment[]>(join(dir, "deployments.json"), []));
   }
 
-  /** Só produtos listados viram caminho no disco (o nome vem da URL). */
-  private async productDir(product: string): Promise<string | null> {
-    const products = await this.listProducts();
-    return products.some((p) => p.name === product) ? join(this.root, product) : null;
+  /** Só monorepos listados viram caminho no disco (o nome vem da URL). */
+  private async monorepoDir(monorepo: string): Promise<string | null> {
+    const monorepos = await this.listMonorepos();
+    return monorepos.some((p) => p.name === monorepo) ? join(this.root, monorepo) : null;
   }
 }

@@ -1,0 +1,155 @@
+{
+  "schema": "hermes-report/v1",
+  "engine": {
+    "version": "0.3.1",
+    "ref": "hermes/v0.3.1"
+  },
+  "run": {
+    "repo": "acme/loja",
+    "sha": "8f7829ecd2e85822fd73e7ae654909d630917764",
+    "base_sha": "34be6a13acb815d92c3e1381331fd4e1f8b25d9b",
+    "event": "push",
+    "url": "https://github.com/acme/loja/actions/runs/46106967446",
+    "started_at": "2026-11-28T04:19:16.225558Z",
+    "finished_at": "2026-11-28T04:19:16.272667Z"
+  },
+  "verdict": "passed",
+  "exit_code": 0,
+  "plan": {
+    "hash": "sha256:08a72ecbb4151aac9ae52b1b5f89df286536521828a127ff84804926059abafe",
+    "targets": [
+      {
+        "id": "apps-api",
+        "path": "apps/api",
+        "stack": "dotnet",
+        "selected": true,
+        "reasons": [
+          "entrada global alterada: .github/workflows/hermes.yml",
+          "entrada global alterada: hermes.yml",
+          "depende de libs-core"
+        ],
+        "content_hash": null,
+        "cache": "unknown"
+      },
+      {
+        "id": "apps-web",
+        "path": "apps/web",
+        "stack": "angular",
+        "selected": true,
+        "reasons": [
+          "entrada global alterada: .github/workflows/hermes.yml",
+          "entrada global alterada: hermes.yml"
+        ],
+        "content_hash": null,
+        "cache": "unknown"
+      },
+      {
+        "id": "libs-core",
+        "path": "libs/core",
+        "stack": "dotnet",
+        "selected": true,
+        "reasons": [
+          "entrada global alterada: .github/workflows/hermes.yml",
+          "entrada global alterada: hermes.yml"
+        ],
+        "content_hash": null,
+        "cache": "unknown"
+      },
+      {
+        "id": "libs-core-tests",
+        "path": "libs/core-tests",
+        "stack": "dotnet",
+        "selected": true,
+        "reasons": [
+          "entrada global alterada: .github/workflows/hermes.yml",
+          "entrada global alterada: hermes.yml",
+          "depende de libs-core"
+        ],
+        "content_hash": null,
+        "cache": "unknown"
+      },
+      {
+        "id": "services-batch",
+        "path": "services/batch",
+        "stack": "java",
+        "selected": true,
+        "reasons": [
+          "entrada global alterada: .github/workflows/hermes.yml",
+          "entrada global alterada: hermes.yml"
+        ],
+        "content_hash": null,
+        "cache": "unknown"
+      }
+    ],
+    "waves": [
+      ["apps-web", "libs-core", "services-batch"],
+      ["apps-api", "libs-core-tests"]
+    ]
+  },
+  "gates": [
+    {
+      "gate": "compliance",
+      "target": null,
+      "enforcement": "block",
+      "status": "passed",
+      "findings": [
+        {
+          "rule_id": "ENG001",
+          "severity": "info",
+          "finding_class": "validation",
+          "message": "gate ainda não executado pelo engine nesta versão (execução em contêiner pendente)",
+          "fix": "Nada a fazer: chega numa próxima versão do engine.",
+          "location": null,
+          "waivable": true
+        }
+      ]
+    },
+    {
+      "gate": "secrets",
+      "target": null,
+      "enforcement": "block",
+      "status": "skipped:not-applicable",
+      "findings": []
+    },
+    {
+      "gate": "sast",
+      "target": null,
+      "enforcement": "block",
+      "status": "skipped:not-applicable",
+      "findings": []
+    },
+    {
+      "gate": "test",
+      "target": null,
+      "enforcement": "block",
+      "status": "skipped:not-applicable",
+      "findings": []
+    },
+    {
+      "gate": "sca",
+      "target": null,
+      "enforcement": "observe",
+      "status": "skipped:not-applicable",
+      "findings": []
+    },
+    {
+      "gate": "sbom",
+      "target": null,
+      "enforcement": "observe",
+      "status": "skipped:not-applicable",
+      "findings": []
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "ENG001",
+      "severity": "info",
+      "finding_class": "validation",
+      "message": "gate ainda não executado pelo engine nesta versão (execução em contêiner pendente)",
+      "fix": "Nada a fazer: chega numa próxima versão do engine.",
+      "location": null,
+      "waivable": true
+    }
+  ],
+  "artifacts": []
+}

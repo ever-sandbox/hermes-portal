@@ -1,0 +1,75 @@
+import { ExternalLink } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { StatusBadge } from "@/components/Badge";
+import { Sha } from "@/components/Code";
+import { PageHeader } from "@/components/PageHeader";
+import { ButtonLink } from "@/components/ui/Button";
+import { pickTab } from "@/components/ui/Tabs";
+import { Time } from "@/components/ui/Time";
+import { requireMonorepo } from "@/features/monorepos/require-monorepo";
+import { REPORT_TABS, ReportTabContent, ReportTabs } from "@/features/runs/ReportTabs";
+import { RunSummary } from "@/features/runs/RunSummary";
+import { buildTimeline } from "@/features/runs/timeline";
+import { getReportSource } from "@/lib/data";
+import { formatDuration } from "@/lib/format";
+import { EVENT_LABEL } from "@/lib/labels";
+import { prHref, runHref } from "@/lib/routes";
+
+interface Props {
+  params: Promise<{ repo: string; id: string }>;
+  searchParams: Promise<{ aba?: string | string[] }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { repo, id } = await params;
+  return { title: `Execução ${decodeURIComponent(id)} · ${decodeURIComponent(repo)}` };
+}
+
+export default async function RunPage({ params, searchParams }: Props) {
+  const { repo, id } = await params;
+  const monorepo = await requireMonorepo(repo);
+  const run = await getReportSource().getRun(monorepo.name, decodeURIComponent(id));
+  if (!run) notFound();
+  const tab = pickTab((await searchParams).aba, REPORT_TABS);
+  const { report } = run;
+  const timeline = buildTimeline(report);
+  const base = runHref(monorepo.name, run.id);
+  return (
+    <>
+      <PageHeader
+        title={`Execução ${run.id}`}
+        status={<StatusBadge status={report.verdict} />}
+        actions={
+          report.run.url && (
+            <ButtonLink href={report.run.url} variant="ghost" rel="noreferrer">
+              <ExternalLink size={16} aria-hidden /> Ver no GitHub
+            </ButtonLink>
+          )
+        }
+      >
+        <span>{EVENT_LABEL[report.run.event]}</span>
+        {run.prNumber !== null && (
+          <Link className="sep" href={prHref(monorepo.name, run.prNumber)}>
+            {" "}
+            PR #{run.prNumber}
+          </Link>
+        )}
+        <span className="sep"> commit</span> <Sha sha={report.run.sha} />
+        <span className="sep">
+          {" "}
+          <Time iso={report.run.started_at} />
+        </span>
+        <span className="sep num"> {formatDuration(timeline.durationMs)}</span>
+        <span className="sep"> engine {report.engine.version}</span>
+      </PageHeader>
+      <ReportTabs report={report} base={base} active={tab} />
+      {tab === "resumo" ? (
+        <RunSummary timeline={timeline} />
+      ) : (
+        <ReportTabContent report={report} base={base} active={tab} />
+      )}
+    </>
+  );
+}

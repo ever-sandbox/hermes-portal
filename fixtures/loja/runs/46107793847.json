@@ -1,0 +1,175 @@
+{
+  "schema": "hermes-report/v1",
+  "engine": {
+    "version": "0.4.0",
+    "ref": "hermes/v0.4.0-rc.2"
+  },
+  "run": {
+    "repo": "acme/loja",
+    "sha": "a680d085bff35eaa5ac374832317a87b84980266",
+    "base_sha": "8f7829ecd2e85822fd73e7ae654909d630917764",
+    "event": "pull_request",
+    "url": "https://github.com/acme/loja/actions/runs/46107793847",
+    "started_at": "2026-11-28T04:29:53.614897Z",
+    "finished_at": "2026-11-28T04:30:49.772878Z"
+  },
+  "verdict": "passed",
+  "exit_code": 0,
+  "plan": {
+    "hash": "sha256:08a72ecbb4151aac9ae52b1b5f89df286536521828a127ff84804926059abafe",
+    "targets": [
+      {
+        "id": "apps-api",
+        "path": "apps/api",
+        "stack": "dotnet",
+        "selected": true,
+        "reasons": [
+          "entrada global alterada: .github/workflows/hermes.yml",
+          "entrada global alterada: hermes.yml",
+          "depende de libs-core"
+        ],
+        "content_hash": null,
+        "cache": "unknown"
+      },
+      {
+        "id": "apps-web",
+        "path": "apps/web",
+        "stack": "angular",
+        "selected": true,
+        "reasons": [
+          "entrada global alterada: .github/workflows/hermes.yml",
+          "arquivo alterado: apps/web/package-lock.json",
+          "entrada global alterada: hermes.yml"
+        ],
+        "content_hash": null,
+        "cache": "unknown"
+      },
+      {
+        "id": "libs-core",
+        "path": "libs/core",
+        "stack": "dotnet",
+        "selected": true,
+        "reasons": [
+          "entrada global alterada: .github/workflows/hermes.yml",
+          "entrada global alterada: hermes.yml"
+        ],
+        "content_hash": null,
+        "cache": "unknown"
+      },
+      {
+        "id": "libs-core-tests",
+        "path": "libs/core-tests",
+        "stack": "dotnet",
+        "selected": true,
+        "reasons": [
+          "entrada global alterada: .github/workflows/hermes.yml",
+          "entrada global alterada: hermes.yml",
+          "depende de libs-core"
+        ],
+        "content_hash": null,
+        "cache": "unknown"
+      },
+      {
+        "id": "services-batch",
+        "path": "services/batch",
+        "stack": "java",
+        "selected": true,
+        "reasons": [
+          "entrada global alterada: .github/workflows/hermes.yml",
+          "entrada global alterada: hermes.yml",
+          "arquivo alterado: services/batch/Dockerfile"
+        ],
+        "content_hash": null,
+        "cache": "unknown"
+      }
+    ],
+    "waves": [
+      ["apps-web", "libs-core", "services-batch"],
+      ["apps-api", "libs-core-tests"]
+    ]
+  },
+  "gates": [
+    {
+      "gate": "compliance",
+      "target": null,
+      "enforcement": "block",
+      "status": "passed",
+      "findings": []
+    },
+    {
+      "gate": "secrets",
+      "target": null,
+      "enforcement": "block",
+      "status": "passed",
+      "findings": []
+    },
+    {
+      "gate": "sast",
+      "target": null,
+      "enforcement": "block",
+      "status": "passed",
+      "findings": []
+    },
+    {
+      "gate": "test",
+      "target": "apps-web",
+      "enforcement": "block",
+      "status": "passed",
+      "findings": []
+    },
+    {
+      "gate": "test",
+      "target": "libs-core",
+      "enforcement": "block",
+      "status": "passed",
+      "findings": []
+    },
+    {
+      "gate": "test",
+      "target": "services-batch",
+      "enforcement": "block",
+      "status": "passed",
+      "findings": []
+    },
+    {
+      "gate": "test",
+      "target": "apps-api",
+      "enforcement": "block",
+      "status": "passed",
+      "findings": []
+    },
+    {
+      "gate": "test",
+      "target": "libs-core-tests",
+      "enforcement": "block",
+      "status": "passed",
+      "findings": []
+    },
+    {
+      "gate": "sca",
+      "target": null,
+      "enforcement": "observe",
+      "status": "skipped:not-applicable",
+      "findings": []
+    },
+    {
+      "gate": "sbom",
+      "target": null,
+      "enforcement": "observe",
+      "status": "skipped:not-applicable",
+      "findings": []
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "ENG001",
+      "severity": "info",
+      "finding_class": "validation",
+      "message": "gates ainda não executados pelo engine nesta versão: sca, sbom",
+      "fix": "Nada a fazer: chegam numa próxima versão do engine.",
+      "location": null,
+      "waivable": true
+    }
+  ],
+  "artifacts": []
+}

@@ -1,0 +1,137 @@
+/*
+ * Design tokens do portal. Um pacote de marca (brand/ ou HERMES_BRAND_DIR) pode sobrescrever
+ * qualquer variável daqui via brand.json → public/brand/brand.css.
+ */
+:root {
+  /* Espaço: escala de 4px. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Tipografia: escala modular 1.2 sobre 14px. */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --leading-tight: 1.25;
+  --leading: 1.5;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --tracking-caps: 0.06em;
+  --measure: 72ch;
+
+  /* Forma e profundidade. */
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+  --border-width: 1px;
+
+  /* Movimento. */
+  --duration-fast: 120ms;
+  --duration: 200ms;
+  --duration-slow: 320ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Estrutura. */
+  --sidebar-width: 232px;
+  --sidebar-collapsed-width: 64px;
+  --topbar-height: 56px;
+  --content-max: 1440px;
+  --brand-rule-width: 2px;
+
+  color-scheme: light;
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-sunken: #eceff3;
+  --surface-hover: #f1f4f8;
+  --border: #dde2e8;
+  --border-strong: #c3cbd5;
+  --text: #17202b;
+  --text-muted: #4f5b6a;
+  --text-subtle: #626e7d;
+  --accent: #1764b8;
+  --accent-hover: #11518f;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(23, 100, 184, 0.1);
+  --focus-ring: #1764b8;
+  --brand-rule: var(--border);
+
+  --sidebar-bg: #0f1722;
+  --sidebar-fg: #d3dbe5;
+  --sidebar-fg-muted: #93a1b3;
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-active: rgba(255, 255, 255, 0.1);
+  --sidebar-indicator: #4da3ff;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+
+  /* Semântica de status (saudável, em progresso/pendente, degradado, desconhecido). */
+  --healthy: #146c43;
+  --healthy-bg: #e3f3ea;
+  --healthy-solid: #1f9d63;
+  --progressing: #835600;
+  --progressing-bg: #fcf1d6;
+  --progressing-solid: #e0a100;
+  --degraded: #b42318;
+  --degraded-bg: #fde8e6;
+  --degraded-solid: #e5484d;
+  --unknown: #4f5b6a;
+  --unknown-bg: #eceff3;
+  --unknown-solid: #98a4b3;
+
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+  --shadow-2: 0 4px 12px rgba(16, 24, 40, 0.08), 0 2px 4px rgba(16, 24, 40, 0.05);
+  --shadow-3: 0 12px 32px rgba(16, 24, 40, 0.14);
+  --overlay: rgba(15, 23, 34, 0.55);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1118;
+  --surface: #121a24;
+  --surface-2: #16202c;
+  --surface-sunken: #0e151d;
+  --surface-hover: #1a2532;
+  --border: #233040;
+  --border-strong: #34455a;
+  --text: #e7ecf2;
+  --text-muted: #a9b5c3;
+  --text-subtle: #8c99a9;
+  --accent: #6cb2f7;
+  --accent-hover: #94c8fa;
+  --accent-contrast: #0b1118;
+  --accent-soft: rgba(108, 178, 247, 0.14);
+  --focus-ring: #6cb2f7;
+
+  --sidebar-bg: #080d13;
+  --sidebar-border: rgba(255, 255, 255, 0.06);
+
+  --healthy: #6fd6a3;
+  --healthy-bg: rgba(31, 157, 99, 0.16);
+  --progressing: #f3c95e;
+  --progressing-bg: rgba(224, 161, 0, 0.16);
+  --degraded: #ff938c;
+  --degraded-bg: rgba(229, 72, 77, 0.16);
+  --unknown: #b2bdca;
+  --unknown-bg: rgba(152, 164, 179, 0.14);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --shadow-3: 0 16px 40px rgba(0, 0, 0, 0.6);
+}

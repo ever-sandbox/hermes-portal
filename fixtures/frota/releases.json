@@ -1,0 +1,10 @@
+[
+  {
+    "tag": "v2.3.0",
+    "name": "v2.3.0",
+    "publishedAt": "2026-11-26T11:30:00Z",
+    "prerelease": false,
+    "url": "https://github.com/acme/frota/releases/tag/v2.3.0",
+    "body": "- feat(app-motorista): rota offline\n- fix(geo): precisão do arredondamento de coordenadas"
+  }
+]

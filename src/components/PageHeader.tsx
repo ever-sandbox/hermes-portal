@@ -1,34 +1,27 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
-export interface Crumb {
-  href: string;
-  label: string;
-}
-
+/** Cabeçalho de página: título, status ao lado, descrição curta e ações à direita. */
 export function PageHeader({
   title,
-  crumbs = [],
+  status,
+  actions,
   children,
 }: {
   title: ReactNode;
-  crumbs?: Crumb[];
+  status?: ReactNode;
+  actions?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <header className="page-header">
-      {crumbs.length > 0 && (
-        <nav aria-label="Navegação" className="crumbs">
-          {crumbs.map((crumb) => (
-            <span key={crumb.href}>
-              <Link href={crumb.href}>{crumb.label}</Link>
-              <span aria-hidden> / </span>
-            </span>
-          ))}
-        </nav>
-      )}
-      <h1>{title}</h1>
-      {children && <div className="page-sub">{children}</div>}
+      <div className="page-heading">
+        <div className="row">
+          <h1>{title}</h1>
+          {status}
+        </div>
+        {children && <div className="page-sub">{children}</div>}
+      </div>
+      {actions && <div className="row">{actions}</div>}
     </header>
   );
 }

@@ -1,24 +1,29 @@
-import { Badge } from "@/components/Badge";
-import { EmptyState } from "@/components/EmptyState";
+import { CircleDashed, Play, Recycle } from "lucide-react";
+import { StatusPill, Tag } from "@/components/ui/StatusPill";
+import { EmptyState } from "@/components/ui/EmptyState";
 import type { TargetPlan } from "@/lib/contracts";
 import { CACHE_LABEL } from "@/lib/labels";
+
+const CACHE_ICON = { reused: Recycle, executed: Play, unknown: CircleDashed } as const;
 
 function TargetItem({ target }: { target: TargetPlan }) {
   const cache = target.cache ?? "unknown";
   return (
-    <li className="card">
-      <div className="row">
-        <strong>{target.id}</strong>
-        <code className="mono">{target.path}</code>
-        <Badge tone="neutral">{target.stack}</Badge>
+    <li>
+      <div className="item-head">
+        <strong className="item-title">{target.id}</strong>
+        <code className="subtle">{target.path}</code>
+        <Tag>{target.stack}</Tag>
         {target.selected && (
-          <Badge tone={cache === "reused" ? "ok" : "neutral"}>{CACHE_LABEL[cache]}</Badge>
+          <StatusPill tone={cache === "reused" ? "ok" : "neutral"} icon={CACHE_ICON[cache]}>
+            {CACHE_LABEL[cache]}
+          </StatusPill>
         )}
       </div>
       {target.reasons.length === 0 ? (
-        <p className="muted">sem motivo registrado</p>
+        <p className="subtle">sem motivo registrado</p>
       ) : (
-        <ul>
+        <ul className="reasons">
           {target.reasons.map((reason) => (
             <li key={reason}>{reason}</li>
           ))}
@@ -29,9 +34,9 @@ function TargetItem({ target }: { target: TargetPlan }) {
 }
 
 export function TargetList({ targets, empty }: { targets: TargetPlan[]; empty: string }) {
-  if (targets.length === 0) return <EmptyState>{empty}</EmptyState>;
+  if (targets.length === 0) return <EmptyState compact>{empty}</EmptyState>;
   return (
-    <ul className="plain">
+    <ul className="item-list">
       {targets.map((target) => (
         <TargetItem key={target.id} target={target} />
       ))}

@@ -1,0 +1,134 @@
+{
+  "schema": "hermes-report/v1",
+  "engine": {
+    "version": "0.4.0",
+    "ref": "hermes/v0.4.0-rc.2"
+  },
+  "run": {
+    "repo": "acme/estoque",
+    "sha": "5b1e0c9a7d24f8e3a6c1b0d9e8f7a6b5c4d3e2f1",
+    "base_sha": "ddfd988b65f2d6230043af5c12a4f00cb92ada62",
+    "event": "pull_request",
+    "url": "https://github.com/acme/estoque/actions/runs/7002",
+    "started_at": "2026-11-27T15:04:00Z",
+    "finished_at": "2026-11-27T15:08:41Z"
+  },
+  "verdict": "failed",
+  "exit_code": 1,
+  "plan": {
+    "hash": "sha256:2378926a9bcc79f3",
+    "targets": [
+      {
+        "id": "reserva-core",
+        "path": "libs/reserva-core",
+        "stack": "python",
+        "selected": true,
+        "reasons": ["arquivo alterado: libs/reserva-core/src/reserva.py"],
+        "content_hash": "sha256:76d96e2ebce20ef5",
+        "cache": "executed"
+      },
+      {
+        "id": "estoque-api",
+        "path": "apps/estoque-api",
+        "stack": "python",
+        "selected": true,
+        "reasons": ["depende de reserva-core (alterada)"],
+        "content_hash": "sha256:afea0cf0f3fb82a9",
+        "cache": "executed"
+      },
+      {
+        "id": "sincronizador",
+        "path": "services/sincronizador",
+        "stack": "go",
+        "selected": true,
+        "reasons": ["depende de reserva-core (alterada)"],
+        "content_hash": "sha256:33332ac48c7714bd",
+        "cache": "reused"
+      },
+      {
+        "id": "painel",
+        "path": "apps/painel",
+        "stack": "angular",
+        "selected": false,
+        "reasons": ["nenhum arquivo alterado e nenhuma dependência alterada"],
+        "content_hash": null,
+        "cache": "unknown"
+      }
+    ],
+    "waves": [["reserva-core"], ["estoque-api", "sincronizador"]]
+  },
+  "gates": [
+    {
+      "gate": "compliance",
+      "enforcement": "block",
+      "status": "passed",
+      "target": null
+    },
+    {
+      "gate": "secrets",
+      "enforcement": "block",
+      "status": "passed",
+      "target": null
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "reserva-core"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "reserva-core"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "estoque-api"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "failed",
+      "target": "estoque-api",
+      "findings": [
+        {
+          "rule_id": "TST201",
+          "severity": "block",
+          "finding_class": "validation",
+          "message": "1 de 64 testes falhou em estoque-api (test_reserva.py::test_reserva_parcial_expira).",
+          "fix": "Rode o teste da unidade localmente; a reserva parcial precisa expirar após o TTL configurado.",
+          "location": "apps/estoque-api/tests/test_reserva.py:88",
+          "waivable": false
+        }
+      ]
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "sincronizador"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "sincronizador"
+    },
+    {
+      "gate": "vulnerability",
+      "enforcement": "observe",
+      "status": "waived",
+      "target": "estoque-api"
+    },
+    {
+      "gate": "sca",
+      "enforcement": "observe",
+      "status": "skipped:not-applicable",
+      "target": null
+    }
+  ],
+  "findings": []
+}

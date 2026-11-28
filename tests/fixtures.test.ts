@@ -8,9 +8,9 @@ const ROOT = "fixtures";
 const source = new FixtureSource(ROOT);
 
 async function reportFiles(): Promise<string[]> {
-  const products = (await readdir(ROOT, { withFileTypes: true })).filter((d) => d.isDirectory());
+  const monorepos = (await readdir(ROOT, { withFileTypes: true })).filter((d) => d.isDirectory());
   const nested = await Promise.all(
-    products.map(async (p) => {
+    monorepos.map(async (p) => {
       const dir = join(ROOT, p.name, "runs");
       return (await readdir(dir)).map((file) => join(dir, file));
     }),
@@ -33,13 +33,13 @@ describe("fixtures", () => {
     expect(runs.map((r) => r.id)).toEqual(["9003", "9002", "9001", "8990"]);
   });
 
-  it("produto desconhecido ou caminho estranho não lê o disco", async () => {
+  it("monorepo desconhecido ou caminho estranho não lê o disco", async () => {
     expect(await source.listRuns("../loja-web")).toEqual([]);
     expect(await source.listReleases("nao-existe")).toEqual([]);
     expect(await source.getRun("loja-web", "1")).toBeNull();
   });
 
-  it("produto sem execuções devolve listas vazias", async () => {
+  it("monorepo sem execuções devolve listas vazias", async () => {
     expect(await source.listRuns("relatorios")).toEqual([]);
     expect(await source.listDeployments("relatorios")).toEqual([]);
   });
