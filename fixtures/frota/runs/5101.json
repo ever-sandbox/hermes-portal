@@ -140,19 +140,22 @@
       "target": "rastreio-api",
       "image": "ghcr.io/acme/frota/rastreio-api",
       "digest": "sha256:ffa990e0eb56092cb90a98939da5c5b6b5c961622fd6a62bc51dd4ad44a353ff",
-      "tags": ["9c2f4e1a7b3d"]
+      "tags": ["9c2f4e1a7b3d"],
+      "signed": true
     },
     {
       "target": "roteirizador",
       "image": "ghcr.io/acme/frota/roteirizador",
       "digest": "sha256:68e8e73bc8f214c709c480d8ff2f03f33e964d25eff6c5145693e27cbd5aaf62",
-      "tags": ["9c2f4e1a7b3d"]
+      "tags": ["9c2f4e1a7b3d"],
+      "signed": true
     },
     {
       "target": "app-motorista",
       "image": "ghcr.io/acme/frota/app-motorista",
       "digest": "sha256:8301994a9d5684a704b060a381888276faa33223c4b5351e0d256e37d14b5509",
-      "tags": ["9c2f4e1a7b3d"]
+      "tags": ["9c2f4e1a7b3d"],
+      "signed": true
     }
   ]
 }

@@ -21,6 +21,8 @@ export interface DeliveryCell {
   digest: string | null;
   /** Execução de push cujo relatório publicou este digest. */
   build: RunRecord | null;
+  /** Imagem assinada (cosign keyless) segundo o relatório do build; `null` sem build. */
+  signed: boolean | null;
   change: OverlayChange | null;
   /** PR que levou o digest ao ambiente (promoção ou rollback). */
   pullRequest: PromotionPullRequest | null;
@@ -126,6 +128,13 @@ function overlayFor(data: DeliveryData, target: string, env: string): Overlay {
   );
 }
 
+function signedIn(run: RunRecord, target: string, digest: string | null): boolean {
+  const artifact = (run.report.artifacts ?? []).find(
+    (a) => a.target === target && a.digest === digest,
+  );
+  return artifact?.signed === true;
+}
+
 function isIncoming(pr: PromotionPullRequest, target: string, env: string): boolean {
   return pr.state === "open" && pr.environment === env && pr.targets.includes(target);
 }
@@ -139,13 +148,15 @@ function cellFor(
 ): DeliveryCell {
   const { path, image, digest, change } = overlayFor(data, target, env.name);
   const pullRequest = data.promotions.find((p) => p.number === change?.prNumber) ?? null;
+  const build = buildFor(runs, target, digest);
   return {
     target,
     environment: env.name,
     overlay: path,
     image,
     digest,
-    build: buildFor(runs, target, digest),
+    build,
+    signed: build ? signedIn(build, target, digest) : null,
     change,
     pullRequest,
     rollback: isRollback(pullRequest, change),

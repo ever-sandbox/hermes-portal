@@ -1,6 +1,7 @@
 import { ArrowLeftRight, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { Digest } from "@/components/Code";
+import { SignatureBadge } from "@/components/SignatureBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusPill, Tag } from "@/components/ui/StatusPill";
 import { Table } from "@/components/ui/Table";
@@ -100,7 +101,10 @@ export function WhyTable({ env, monorepo }: { env: DeliveryEnvironment; monorepo
             <Link href={targetHref(monorepo, cell.target)}>{cell.target}</Link>
           </th>
           <td>
-            <Digest digest={cell.digest as string} />
+            <span className="stack-xs">
+              <Digest digest={cell.digest as string} />
+              <SignatureBadge signed={cell.signed} />
+            </span>
           </td>
           <td>
             <BuildRef cell={cell} monorepo={monorepo} />

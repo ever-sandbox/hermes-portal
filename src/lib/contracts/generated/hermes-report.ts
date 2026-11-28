@@ -6,6 +6,7 @@
 
 export type Digest = string;
 export type Image = string;
+export type Signed = boolean;
 export type Tags = string[];
 export type Target = string;
 export type Artifacts = Artifact[];
@@ -146,6 +147,7 @@ export interface HermesReportV1 {
 export interface Artifact {
   digest: Digest;
   image: Image;
+  signed?: Signed;
   tags?: Tags;
   target: Target;
 }
