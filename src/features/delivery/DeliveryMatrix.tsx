@@ -3,11 +3,11 @@ import Link from "next/link";
 import { Digest } from "@/components/Code";
 import { SignatureBadge } from "@/components/SignatureBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { StatusPill, Tag } from "@/components/ui/StatusPill";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { Table } from "@/components/ui/Table";
 import { targetHref } from "@/lib/routes";
 import type { DeliveryCell, DeliveryEnvironment } from "./derive";
-import { BuildRef, OriginRef, PrLink } from "./refs";
+import { BuildRef, OriginRef, PrLink, SmokeRef } from "./refs";
 
 function CellBadge({ cell }: { cell: DeliveryCell }) {
   if (cell.rollback) {
@@ -113,9 +113,7 @@ export function WhyTable({ env, monorepo }: { env: DeliveryEnvironment; monorepo
             <OriginRef cell={cell} />
           </td>
           <td>
-            <Tag title={cell.smoke ? "smoke configurado e ligado no ambiente" : "sem smoke"}>
-              {cell.smoke ? "on" : "off"}
-            </Tag>
+            <SmokeRef cell={cell} />
           </td>
         </tr>
       ))}

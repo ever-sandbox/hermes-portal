@@ -9,6 +9,7 @@ import type {
 import { overlayFile } from "@/lib/data/parse-delivery";
 import { runIdFromUrl, type OverlayOrigin } from "@/lib/data/releases";
 import type { CandidateView } from "@/features/releases/candidates";
+import type { SmokeEntry } from "@/lib/contracts";
 
 /** O que está num ambiente para um target, e por quê. */
 export interface DeliveryCell {
@@ -37,6 +38,8 @@ export interface DeliveryCell {
   matchesPrevious: boolean | null;
   /** Smoke roda neste ambiente para este target (`smoke: true` + `alvos.smoke`). */
   smoke: boolean;
+  /** Resultado do smoke gravado pelo push que mergeou a promoção (engine v0.12+). */
+  smokeResult: SmokeEntry | null;
 }
 
 /** Execução de push que publicou o digest do target (a mais antiga, se houver várias). */
@@ -86,6 +89,13 @@ function isIncoming(pr: PromotionPullRequest, target: string, env: string): bool
   return pr.state === "open" && pr.environment === env && pr.targets.includes(target);
 }
 
+/** Smoke do target no ambiente, do relatório do push que mergeou a mudança do overlay. */
+function smokeOf(runs: RunRecord[], change: OverlayChange | null, target: string, env: string) {
+  if (!change) return null;
+  const run = runs.find((r) => r.report.run.sha === change.sha && r.report.smoke);
+  return run?.report.smoke?.find((s) => s.target === target && s.environment === env) ?? null;
+}
+
 function runFromOrigin(runs: RunRecord[], origin: OverlayOrigin | null): RunRecord | null {
   const runId = runIdFromUrl(origin?.runUrl ?? null);
   return runs.find((run) => run.id === runId) ?? null;
@@ -131,5 +141,6 @@ export function cellFor(
     incoming: data.promotions.find((p) => isIncoming(p, target, env.name)) ?? null,
     matchesPrevious: sameDigest(previous, digest),
     smoke: env.smoke && Boolean(data.config?.smokeTargets.includes(target)),
+    smokeResult: smokeOf(runs, change, target, env.name),
   };
 }

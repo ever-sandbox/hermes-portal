@@ -80,6 +80,18 @@ nome de exibição do monorepo.
   demais = DEV003, ambos ignorados). Cada execução mostra os avisos DEV001/DEV002/DEV003 que o
   engine gravou no relatório.
 
+### Campos do relatório v0.12 (opcionais)
+
+Relatórios antigos não têm estes campos e o portal mantém o comportamento anterior:
+
+- `security` (`level`, `mode`): nível e modo **aplicados na execução**. A aba Gates compara com
+  eles; sem o campo, compara com o `hermes.yml` atual e diz isso.
+- `sbom` (`artifact`, `path`): `null` = a execução não gerou SBOM (a interface diz); presente,
+  o link do artefato mostra o caminho do arquivo.
+- `smoke` (`target`, `environment`, `ok`, `detail`): gravado pelo push que mergeou a promoção.
+  A célula do ambiente mostra "passou"/"falhou" (com o detalhe) no lugar de "on/off".
+- `delivery`: ações do `hermes promote` naquele commit, no resumo da execução.
+
 ## Visual
 
 - Design tokens em `src/styles/tokens.css` (espaço 4px, escala tipográfica 1.2, raios, sombras,

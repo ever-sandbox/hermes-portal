@@ -10,7 +10,7 @@ import { HealthPill } from "@/features/monorepos/StatusPills";
 import { CACHE_LABEL, EVENT_LABEL } from "@/lib/labels";
 import { prHref, runHref } from "@/lib/routes";
 import type { DeliveryCell } from "@/features/delivery/derive";
-import { BuildRef, OriginRef, PrLink } from "@/features/delivery/refs";
+import { BuildRef, OriginRef, PrLink, SmokeRef } from "@/features/delivery/refs";
 import type { TargetHistoryEntry } from "./derive";
 
 /** Digest do target em cada ambiente e por quê (build, PR, merge, aprovação, smoke). */
@@ -55,7 +55,9 @@ export function TargetEnvironmentsTable({
               )}
             </span>
           </td>
-          <td>{env.smoke ? "on" : <span className="muted">off</span>}</td>
+          <td>
+            <SmokeRef cell={env} />
+          </td>
           <td className="mono subtle">{env.overlay}</td>
         </tr>
       ))}

@@ -184,5 +184,13 @@
       "fix": "Desligue governanca.modo_dev no hermes-org.yml antes de ir para produção real.",
       "waivable": true
     }
-  ]
+  ],
+  "security": {
+    "level": "gold",
+    "mode": "block"
+  },
+  "sbom": {
+    "artifact": "hermes-sbom",
+    "path": "hermes-sbom.cdx.json"
+  }
 }
