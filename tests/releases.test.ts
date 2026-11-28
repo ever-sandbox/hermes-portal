@@ -70,6 +70,8 @@ describe("origem do overlay", () => {
     expect(origin).toMatchObject({ commit: "abc", signed: true });
     expect(runIdFromUrl(origin.runUrl)).toBe("77");
     expect(parseOrigin("alvo: x").signed).toBeNull();
+    expect(parseOrigin("alvo: x").candidate).toBeNull();
+    expect(parseOrigin("alvo: x\ncandidata: 4\n").candidate).toBe(4);
     expect(runIdFromUrl(null)).toBeNull();
   });
 });

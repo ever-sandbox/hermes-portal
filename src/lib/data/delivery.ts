@@ -82,7 +82,7 @@ export interface PromotionPullRequest {
   environment: string | null;
   /** Commit da main citado no título. */
   sha7: string | null;
-  /** Número da candidata (só em `hermes: candidata N para <env> (…)`). */
+  /** Número da candidata (`hermes: candidata N para …` ou `hermes: promover <env> com a candidata N …`). */
   candidate: number | null;
   state: PullRequestState;
   draft: boolean;

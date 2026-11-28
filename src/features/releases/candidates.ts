@@ -40,15 +40,12 @@ export interface CandidateView {
   createdAt: string | null;
 }
 
-function closedState(pr: PromotionPullRequest, all: PromotionPullRequest[]): CandidateState {
-  const newer = all.some(
-    (p) =>
-      p.kind === "candidate" &&
-      p.environment === pr.environment &&
-      p.number !== pr.number &&
-      p.createdAt > pr.createdAt,
-  );
-  return newer ? "superseded" : "rejected";
+/** Etiqueta que o engine (v0.14+) põe no PR que ele fecha ao abrir uma candidata mais nova. */
+export const SUPERSEDED_LABEL = "hermes:substituido";
+
+/** Fechada pelo Hermes com a etiqueta = substituída; fechada sem ela = reprovada. */
+function closedState(pr: PromotionPullRequest): CandidateState {
+  return pr.labels.includes(SUPERSEDED_LABEL) ? "superseded" : "rejected";
 }
 
 function mergedState(
@@ -75,7 +72,7 @@ function stateOf(
 ): CandidateState {
   const { to, targets, acceptance } = view;
   if (merged) return mergedState(targets, acceptance, (t) => (to ? ctx.current(to, t) : null));
-  return pr?.state === "closed" ? closedState(pr, ctx.prs) : "awaiting";
+  return pr?.state === "closed" ? closedState(pr) : "awaiting";
 }
 
 /** Número, destino e alvos: do manifesto quando houver, senão do título do PR. */
@@ -151,14 +148,15 @@ export function candidateFor(
   env: string,
   target: string,
   digest: string | null,
+  recorded: number | null = null,
 ): CandidateView | null {
   if (!digest) return null;
-  return (
-    candidates.find(
-      (c) =>
-        c.to === env &&
-        c.acceptance !== null &&
-        c.targets.some((t) => t.target === target && t.digest === digest),
-    ) ?? null
+  const matches = candidates.filter(
+    (c) =>
+      c.to === env &&
+      c.acceptance !== null &&
+      c.targets.some((t) => t.target === target && t.digest === digest),
   );
+  // A origem grava a candidata (engine v0.14+); sem ela, a mais nova com o digest.
+  return matches.find((c) => c.number === recorded) ?? matches[0] ?? null;
 }

@@ -122,7 +122,8 @@ export function parseDevMode(source: string): DevMode | null {
 }
 
 const CANDIDATE_TITLE = /^hermes: candidata ([1-9][0-9]*) para ([a-z0-9-]+) \(([0-9a-f]{7,40})\)/;
-const PROMOTION_TITLE = /^hermes: promover ([a-z0-9-]+) \(([0-9a-f]{7,40})\)/;
+const PROMOTION_TITLE =
+  /^hermes: promover ([a-z0-9-]+)(?: com a candidata ([1-9][0-9]*))? \(([0-9a-f]{7,40})\)/;
 const ROLLBACK_TITLE =
   /^(?:hermes|chore\(hermes\)): rollback\b(?: ([a-z0-9-]+))?(?: \(([0-9a-f]{7,40})\))?/;
 
@@ -133,23 +134,25 @@ export interface ParsedTitle {
   candidate: number | null;
 }
 
+const num = (value: string | undefined): number | null => (value ? Number(value) : null);
+
+function parsed(
+  kind: PromotionKind,
+  environment: string | undefined,
+  sha7: string | undefined,
+  candidate: string | undefined,
+): ParsedTitle {
+  return { kind, environment: environment ?? null, sha7: sha7 ?? null, candidate: num(candidate) };
+}
+
 /** Tipo, ambiente e commit de um PR do Hermes pelo título; `null` se não for do Hermes. */
 export function parsePromotionTitle(title: string): ParsedTitle | null {
   const candidate = CANDIDATE_TITLE.exec(title);
-  if (candidate) {
-    const [, number, environment = null, sha7 = null] = candidate;
-    return { kind: "candidate", environment, sha7, candidate: Number(number) };
-  }
+  if (candidate) return parsed("candidate", candidate[2], candidate[3], candidate[1]);
   const promotion = PROMOTION_TITLE.exec(title);
-  const rollback = promotion ? null : ROLLBACK_TITLE.exec(title);
-  const match = promotion ?? rollback;
-  if (!match) return null;
-  return {
-    kind: promotion ? "promotion" : "rollback",
-    environment: match[1] ?? null,
-    sha7: match[2] ?? null,
-    candidate: null,
-  };
+  if (promotion) return parsed("promotion", promotion[1], promotion[3], promotion[2]);
+  const rollback = ROLLBACK_TITLE.exec(title);
+  return rollback ? parsed("rollback", rollback[1], rollback[2], undefined) : null;
 }
 
 /** Número do PR no fim da primeira linha de um commit de squash (`… (#36)`). */

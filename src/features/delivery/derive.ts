@@ -105,7 +105,14 @@ export function deriveDelivery(runs: RunRecord[], data: DeliveryData): DeliveryV
   const candidates = deriveCandidates(data, digestIn);
   for (const env of environments) {
     for (const cell of env.cells) {
-      cell.candidate = candidateFor(candidates, env.config.name, cell.target, cell.digest);
+      const recorded = cell.origin?.candidate ?? null;
+      cell.candidate = candidateFor(
+        candidates,
+        env.config.name,
+        cell.target,
+        cell.digest,
+        recorded,
+      );
     }
   }
   return {
