@@ -1,0 +1,230 @@
+/* eslint-disable */
+/**
+ * GERADO por `npm run contracts:generate` a partir de contracts/hermes-report.schema.json.
+ * Não edite à mão: altere o schema (vindo do hermes-engine) e gere de novo.
+ */
+
+export type Digest = string;
+export type Image = string;
+export type Tags = string[];
+export type Target = string;
+export type Artifacts = Artifact[];
+export type Ref = string;
+export type Version = string;
+/**
+ * Códigos de saída documentados, iguais em todo comando do Hermes.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "ExitCode".
+ */
+export type ExitCode = 0 | 1 | 2 | 3 | 4;
+/**
+ * Natureza do achado; define qual código de saída ele produz quando bloqueia.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "FindingClass".
+ */
+export type FindingClass = "validation" | "config" | "policy" | "infrastructure";
+export type Fix = string;
+export type Location = string | null;
+export type Message = string;
+export type RuleId = string;
+/**
+ * Peso do achado. Só ``block`` altera o código de saída.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "Severity".
+ */
+export type Severity = "info" | "warn" | "block";
+export type Waivable = boolean;
+export type Findings = FindingModel[];
+/**
+ * O que o nível faz com um gate: não roda, roda só para informar, ou bloqueia o merge.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "Enforcement".
+ */
+export type Enforcement = "off" | "observe" | "block";
+export type Findings1 = FindingModel[];
+/**
+ * Gates com nome agnóstico de ferramenta: o check é o contrato, a ferramenta é detalhe.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "Gate".
+ */
+export type Gate =
+  | "compliance"
+  | "secrets"
+  | "sast"
+  | "test"
+  | "vulnerability"
+  | "signature"
+  | "sca"
+  | "sbom"
+  | "dast";
+/**
+ * Resultado de um check. Ausente, pulado sem motivo ou com zero testes nunca é sucesso.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "CheckStatus".
+ */
+export type CheckStatus =
+  | "passed"
+  | "failed"
+  | "error"
+  | "skipped:not-applicable"
+  | "skipped:not-selected"
+  | "skipped:inert"
+  | "blocked"
+  | "waived";
+export type Target1 = string | null;
+export type Gates = GateResult[];
+export type Hash = string;
+/**
+ * Se o resultado veio de cache ou foi executado agora; independente de ``CheckStatus``.
+ */
+export type CacheStatus = "reused" | "executed" | "unknown";
+export type ContentHash = string | null;
+export type Id = string;
+/**
+ * Caminho relativo à raiz do repositório, sem '..' e sem '/' inicial.
+ */
+export type Path = string;
+/**
+ * Explicação legível de --why.
+ */
+export type Reasons = string[];
+export type Selected = boolean;
+export type Stack = string;
+export type Targets = TargetPlan[];
+export type Waves = string[][];
+export type BaseSha = string | null;
+/**
+ * Evento que originou a execução (vem do CI, nunca de flag ou config).
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "Event".
+ */
+export type Event = "pull_request" | "merge_group" | "push" | "schedule" | "dispatch" | "local";
+export type FinishedAt = string;
+/**
+ * Repositório no formato <owner>/<nome>.
+ */
+export type Repo = string;
+export type Sha = string;
+export type StartedAt = string;
+export type Url = string | null;
+export type Schema = "hermes-report/v1";
+/**
+ * Se o resultado veio de cache ou foi executado agora; independente de ``CheckStatus``.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "CacheStatus".
+ */
+export type CacheStatus1 = "reused" | "executed" | "unknown";
+
+/**
+ * Raiz do ``hermes-report.json``.
+ */
+export interface HermesReportV1 {
+  artifacts?: Artifacts;
+  engine: EngineInfo;
+  exit_code: ExitCode;
+  findings?: Findings;
+  gates: Gates;
+  plan: Plan;
+  run: RunInfo;
+  schema: Schema;
+  verdict: CheckStatus;
+}
+/**
+ * Imagem publicada; referenciada sempre por digest.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "Artifact".
+ */
+export interface Artifact {
+  digest: Digest;
+  image: Image;
+  tags?: Tags;
+  target: Target;
+}
+/**
+ * Versão do engine que produziu o relatório.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "EngineInfo".
+ */
+export interface EngineInfo {
+  ref: Ref;
+  version: Version;
+}
+/**
+ * Achado serializado.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "FindingModel".
+ */
+export interface FindingModel {
+  finding_class: FindingClass;
+  fix: Fix;
+  location?: Location;
+  message: Message;
+  rule_id: RuleId;
+  severity: Severity;
+  waivable?: Waivable;
+}
+/**
+ * Resultado de um gate, opcionalmente por alvo.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "GateResult".
+ */
+export interface GateResult {
+  enforcement: Enforcement;
+  findings?: Findings1;
+  gate: Gate;
+  status: CheckStatus;
+  target?: Target1;
+}
+/**
+ * Plano determinístico: alvos e ondas (waves) em ordem de dependência.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "Plan".
+ */
+export interface Plan {
+  hash: Hash;
+  targets: Targets;
+  waves: Waves;
+}
+/**
+ * Um alvo do plano e o motivo de ter entrado (ou não).
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "TargetPlan".
+ */
+export interface TargetPlan {
+  cache?: CacheStatus;
+  content_hash?: ContentHash;
+  id: Id;
+  path: Path;
+  reasons: Reasons;
+  selected: Selected;
+  stack: Stack;
+}
+/**
+ * Contexto da execução.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "RunInfo".
+ */
+export interface RunInfo {
+  base_sha?: BaseSha;
+  event: Event;
+  finished_at: FinishedAt;
+  repo: Repo;
+  sha: Sha;
+  started_at: StartedAt;
+  url?: Url;
+}

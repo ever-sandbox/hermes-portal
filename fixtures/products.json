@@ -1,0 +1,17 @@
+[
+  {
+    "name": "loja-web",
+    "repo": "acme/loja-web",
+    "description": "Monorepo da loja: vitrine, checkout e bibliotecas."
+  },
+  {
+    "name": "estoque",
+    "repo": "acme/estoque",
+    "description": "API de estoque e reservas."
+  },
+  {
+    "name": "relatorios",
+    "repo": "acme/relatorios",
+    "description": "Ainda sem execuções do Hermes."
+  }
+]

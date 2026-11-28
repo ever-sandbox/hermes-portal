@@ -1,0 +1,28 @@
+import "server-only";
+
+export interface GitHubConfig {
+  token: string;
+  /** Repositórios `<owner>/<nome>` que o portal mostra. */
+  repos: string[];
+}
+
+const REPO_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+$/;
+
+/** Lê a configuração do ambiente; erros dizem o que falta e como corrigir. */
+export function readGitHubConfig(env: NodeJS.ProcessEnv): GitHubConfig {
+  const token = env.HERMES_PORTAL_TOKEN?.trim() ?? "";
+  if (!token) {
+    throw new Error("HERMES_PORTAL_TOKEN vazio: defina um token somente leitura do GitHub.");
+  }
+  const repos = (env.HERMES_PORTAL_REPOS ?? "")
+    .split(/[,\n]/)
+    .map((repo) => repo.trim())
+    .filter(Boolean);
+  const invalid = repos.filter((repo) => !REPO_PATTERN.test(repo));
+  if (repos.length === 0 || invalid.length > 0) {
+    throw new Error(
+      `HERMES_PORTAL_REPOS inválido (${invalid.join(", ") || "vazio"}): use <owner>/<nome> separados por vírgula.`,
+    );
+  }
+  return { token, repos };
+}

@@ -1,0 +1,129 @@
+{
+  "schema": "hermes-report/v1",
+  "engine": {
+    "version": "0.2.0",
+    "ref": "hermes/v0.2.0"
+  },
+  "run": {
+    "repo": "acme/loja-web",
+    "sha": "b28b7af69320201d1cf206ebf28373980add1451",
+    "base_sha": "c00dbbc9dadfbe1e232e93a729dd4752fade0abf",
+    "event": "push",
+    "url": "https://github.com/acme/loja-web/actions/runs/8990",
+    "started_at": "2026-11-20T09:01:00Z",
+    "finished_at": "2026-11-20T09:11:12Z"
+  },
+  "verdict": "passed",
+  "exit_code": 0,
+  "plan": {
+    "hash": "sha256:0e630e16db8b2a1a",
+    "targets": [
+      {
+        "id": "moeda",
+        "path": "libs/moeda",
+        "stack": "node",
+        "selected": true,
+        "reasons": ["merge na main: libs/moeda alterada"],
+        "content_hash": "sha256:6a937d77400cf4c6",
+        "cache": "executed"
+      },
+      {
+        "id": "checkout-api",
+        "path": "apps/checkout-api",
+        "stack": "node",
+        "selected": true,
+        "reasons": ["merge na main: apps/checkout-api alterada"],
+        "content_hash": "sha256:d737056eff789f91",
+        "cache": "executed"
+      },
+      {
+        "id": "vitrine",
+        "path": "apps/vitrine",
+        "stack": "node",
+        "selected": true,
+        "reasons": ["depende de moeda (alterada)"],
+        "content_hash": "sha256:ec2799bfa04695ef",
+        "cache": "executed"
+      }
+    ],
+    "waves": [["moeda"], ["checkout-api", "vitrine"]]
+  },
+  "gates": [
+    {
+      "gate": "compliance",
+      "enforcement": "block",
+      "status": "passed"
+    },
+    {
+      "gate": "secrets",
+      "enforcement": "block",
+      "status": "passed"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "checkout-api"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "moeda"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "vitrine"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "checkout-api"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "moeda"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "vitrine"
+    },
+    {
+      "gate": "sca",
+      "enforcement": "observe",
+      "status": "passed"
+    },
+    {
+      "gate": "sbom",
+      "enforcement": "observe",
+      "status": "skipped:not-applicable"
+    },
+    {
+      "gate": "vulnerability",
+      "enforcement": "off",
+      "status": "skipped:not-applicable"
+    }
+  ],
+  "findings": [],
+  "artifacts": [
+    {
+      "target": "checkout-api",
+      "image": "ghcr.io/acme/loja-web/checkout-api",
+      "digest": "sha256:a6200ccd32ff7619a49ae762222d9800b679949ba9004649937406601513e492",
+      "tags": ["b28b7af69320", "v1.4.0"]
+    },
+    {
+      "target": "vitrine",
+      "image": "ghcr.io/acme/loja-web/vitrine",
+      "digest": "sha256:1048b5410f9498d2ee4dcafd96cfa9e12c64e961afa83300f3cf4d6009d33d2d",
+      "tags": ["b28b7af69320", "v1.4.0"]
+    }
+  ]
+}

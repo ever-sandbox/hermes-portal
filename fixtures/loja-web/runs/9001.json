@@ -1,0 +1,160 @@
+{
+  "schema": "hermes-report/v1",
+  "engine": {
+    "version": "0.2.0",
+    "ref": "hermes/v0.2.0"
+  },
+  "run": {
+    "repo": "acme/loja-web",
+    "sha": "4a7170ede8f2d1c63af5b2b9f2e800f8622dbfbe",
+    "base_sha": "b28b7af69320201d1cf206ebf28373980add1451",
+    "event": "pull_request",
+    "url": "https://github.com/acme/loja-web/actions/runs/9001",
+    "started_at": "2026-11-26T13:02:11Z",
+    "finished_at": "2026-11-26T13:09:47Z"
+  },
+  "verdict": "failed",
+  "exit_code": 1,
+  "plan": {
+    "hash": "sha256:063c8640491348e8",
+    "targets": [
+      {
+        "id": "moeda",
+        "path": "libs/moeda",
+        "stack": "node",
+        "selected": true,
+        "reasons": ["arquivo alterado: libs/moeda/src/arredondar.ts"],
+        "content_hash": "sha256:6a937d77400cf4c6",
+        "cache": "executed"
+      },
+      {
+        "id": "checkout-api",
+        "path": "apps/checkout-api",
+        "stack": "node",
+        "selected": true,
+        "reasons": [
+          "arquivo alterado: apps/checkout-api/src/pedidos/repositorio.ts",
+          "depende de moeda (alterada)"
+        ],
+        "content_hash": "sha256:d737056eff789f91",
+        "cache": "executed"
+      },
+      {
+        "id": "vitrine",
+        "path": "apps/vitrine",
+        "stack": "node",
+        "selected": true,
+        "reasons": ["depende de moeda (alterada)"],
+        "content_hash": "sha256:1048b5410f9498d2",
+        "cache": "reused"
+      },
+      {
+        "id": "admin",
+        "path": "apps/admin",
+        "stack": "java",
+        "selected": false,
+        "reasons": ["nenhum arquivo alterado e nenhuma dependência alterada"],
+        "content_hash": null,
+        "cache": "unknown"
+      }
+    ],
+    "waves": [["moeda"], ["checkout-api", "vitrine"]]
+  },
+  "gates": [
+    {
+      "gate": "compliance",
+      "enforcement": "block",
+      "status": "passed"
+    },
+    {
+      "gate": "secrets",
+      "enforcement": "block",
+      "status": "passed"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "failed",
+      "target": "checkout-api",
+      "findings": [
+        {
+          "rule_id": "SAST104",
+          "severity": "block",
+          "finding_class": "validation",
+          "message": "Consulta SQL montada por concatenação de texto com entrada do usuário.",
+          "fix": "Use parâmetros vinculados (prepared statement) em vez de concatenar o valor do filtro.",
+          "location": "apps/checkout-api/src/pedidos/repositorio.ts:57",
+          "waivable": true
+        }
+      ]
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "moeda"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "vitrine"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "failed",
+      "target": "checkout-api",
+      "findings": [
+        {
+          "rule_id": "TST201",
+          "severity": "block",
+          "finding_class": "validation",
+          "message": "2 de 148 testes falharam em checkout-api (calculo-frete.spec.ts).",
+          "fix": "Rode localmente `hermes plan --base origin/main --why` e o teste da unidade; corrija o arredondamento do frete.",
+          "location": "apps/checkout-api/test/calculo-frete.spec.ts",
+          "waivable": false
+        }
+      ]
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "moeda"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "vitrine"
+    },
+    {
+      "gate": "sca",
+      "enforcement": "observe",
+      "status": "passed"
+    },
+    {
+      "gate": "sbom",
+      "enforcement": "observe",
+      "status": "skipped:not-applicable"
+    },
+    {
+      "gate": "vulnerability",
+      "enforcement": "off",
+      "status": "skipped:not-applicable"
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "CNV002",
+      "severity": "warn",
+      "finding_class": "validation",
+      "message": "Título do PR não segue Conventional Commits (falta o tipo).",
+      "fix": "Renomeie o PR para algo como `fix(checkout-api): arredondamento do frete`.",
+      "location": null,
+      "waivable": true
+    }
+  ],
+  "artifacts": []
+}

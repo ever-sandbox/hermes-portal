@@ -1,0 +1,128 @@
+{
+  "schema": "hermes-report/v1",
+  "engine": {
+    "version": "0.2.0",
+    "ref": "hermes/v0.2.0"
+  },
+  "run": {
+    "repo": "acme/loja-web",
+    "sha": "e6f9f84b615418f7bb9b0c147b106c152f26ea64",
+    "base_sha": "b28b7af69320201d1cf206ebf28373980add1451",
+    "event": "pull_request",
+    "url": "https://github.com/acme/loja-web/actions/runs/9002",
+    "started_at": "2026-11-26T15:40:03Z",
+    "finished_at": "2026-11-26T15:44:30Z"
+  },
+  "verdict": "passed",
+  "exit_code": 0,
+  "plan": {
+    "hash": "sha256:18a64048439edbed",
+    "targets": [
+      {
+        "id": "moeda",
+        "path": "libs/moeda",
+        "stack": "node",
+        "selected": true,
+        "reasons": ["arquivo alterado: libs/moeda/src/arredondar.ts"],
+        "content_hash": "sha256:6a937d77400cf4c6",
+        "cache": "reused"
+      },
+      {
+        "id": "checkout-api",
+        "path": "apps/checkout-api",
+        "stack": "node",
+        "selected": true,
+        "reasons": [
+          "arquivo alterado: apps/checkout-api/src/pedidos/repositorio.ts",
+          "depende de moeda (alterada)"
+        ],
+        "content_hash": "sha256:d737056eff789f91",
+        "cache": "executed"
+      },
+      {
+        "id": "vitrine",
+        "path": "apps/vitrine",
+        "stack": "node",
+        "selected": true,
+        "reasons": ["depende de moeda (alterada)"],
+        "content_hash": "sha256:1048b5410f9498d2",
+        "cache": "reused"
+      },
+      {
+        "id": "admin",
+        "path": "apps/admin",
+        "stack": "java",
+        "selected": false,
+        "reasons": ["nenhum arquivo alterado e nenhuma dependência alterada"],
+        "content_hash": null,
+        "cache": "unknown"
+      }
+    ],
+    "waves": [["moeda"], ["checkout-api", "vitrine"]]
+  },
+  "gates": [
+    {
+      "gate": "compliance",
+      "enforcement": "block",
+      "status": "passed"
+    },
+    {
+      "gate": "secrets",
+      "enforcement": "block",
+      "status": "passed"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "checkout-api"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "moeda"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "vitrine"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "checkout-api"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "moeda"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "vitrine"
+    },
+    {
+      "gate": "sca",
+      "enforcement": "observe",
+      "status": "passed"
+    },
+    {
+      "gate": "sbom",
+      "enforcement": "observe",
+      "status": "skipped:not-applicable"
+    },
+    {
+      "gate": "vulnerability",
+      "enforcement": "off",
+      "status": "skipped:not-applicable"
+    }
+  ],
+  "findings": [],
+  "artifacts": []
+}

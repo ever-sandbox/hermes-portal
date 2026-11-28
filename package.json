@@ -1,0 +1,53 @@
+{
+  "name": "hermes-portal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Portal somente leitura do Hermes.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.18"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "contracts:generate": "tsx scripts/generate-contracts.ts",
+    "contracts:check": "tsx scripts/generate-contracts.ts --check",
+    "guard:literals": "tsx scripts/guard-literals.ts",
+    "guard:workflows": "tsx scripts/guard-workflows.ts",
+    "guard:size": "tsx scripts/guard-size.ts",
+    "verdict": "tsx scripts/verdict.ts"
+  },
+  "dependencies": {
+    "@octokit/rest": "^21.1.1",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "fflate": "^0.8.3",
+    "next": "~15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "~15.5.29",
+    "json-schema-to-typescript": "^15.0.4",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7",
+    "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "postcss": "^8.5.34"
+  }
+}

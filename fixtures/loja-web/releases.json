@@ -1,0 +1,18 @@
+[
+  {
+    "tag": "v1.4.0",
+    "name": "v1.4.0",
+    "publishedAt": "2026-11-24T11:05:00Z",
+    "prerelease": false,
+    "url": "https://github.com/acme/loja-web/releases/tag/v1.4.0",
+    "body": "- feat(vitrine): filtro por categoria\n- fix(moeda): arredondamento bancário"
+  },
+  {
+    "tag": "v1.4.0-rc.1",
+    "name": "v1.4.0-rc.1",
+    "publishedAt": "2026-11-21T15:00:00Z",
+    "prerelease": true,
+    "url": "https://github.com/acme/loja-web/releases/tag/v1.4.0-rc.1",
+    "body": "Candidata aprovada em homolog."
+  }
+]
