@@ -87,6 +87,8 @@ nome de exibição do monorepo.
     `hermes: promover <env> (<sha7>)` / `hermes: rollback …`), quem fez merge e quem aprovou:
     revisões APPROVED e a etiqueta `hermes:aprovado` (quem a colocou e não a tirou depois, como
     o engine conta);
+  - **assinatura:** `artifacts[].signed` do relatório do build (cosign keyless, engine
+    v0.10+); sem build conhecido, "assinatura desconhecida";
   - **smoke** de um target num ambiente: `smoke: true` no ambiente e o target em `alvos.smoke`.
 
 - **PRs de promoção pendentes** (`features/delivery/requirements.ts`, puro): para cada PR

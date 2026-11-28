@@ -6,6 +6,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Digest } from "@/components/Code";
+import { SignatureBadge } from "@/components/SignatureBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Panel } from "@/components/ui/Panel";
 import { Table } from "@/components/ui/Table";
@@ -85,7 +86,7 @@ function Images({ report }: { report: HermesReport }) {
     );
   }
   return (
-    <Table caption="Imagens publicadas" head={["Target", "Imagem", "Digest", "Tags"]}>
+    <Table caption="Imagens publicadas" head={["Target", "Imagem", "Digest", "Assinatura", "Tags"]}>
       {artifacts.map((artifact) => (
         <tr key={artifact.target}>
           <td>
@@ -94,6 +95,9 @@ function Images({ report }: { report: HermesReport }) {
           <td className="mono">{artifact.image}</td>
           <td>
             <Digest digest={artifact.digest} />
+          </td>
+          <td>
+            <SignatureBadge signed={artifact.signed ?? false} />
           </td>
           <td className="subtle">{(artifact.tags ?? []).join(", ") || "—"}</td>
         </tr>

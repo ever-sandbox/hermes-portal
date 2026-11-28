@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { StatusBadge } from "@/components/Badge";
 import { Digest } from "@/components/Code";
+import { SignatureBadge } from "@/components/SignatureBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Table } from "@/components/ui/Table";
@@ -33,7 +34,10 @@ export function TargetEnvironmentsTable({
           <th scope="row">{env.environment}</th>
           <td>
             {env.digest ? (
-              <Digest digest={env.digest} />
+              <span className="stack-xs">
+                <Digest digest={env.digest} />
+                <SignatureBadge signed={env.signed} />
+              </span>
             ) : (
               <span className="muted">sem imagem</span>
             )}

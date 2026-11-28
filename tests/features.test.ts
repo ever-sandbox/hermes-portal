@@ -18,6 +18,7 @@ describe("entrega por overlays", () => {
     expect(view.targets).toEqual(["checkout-api", "vitrine"]);
     const [dev, homolog, prod] = view.environments;
     expect(dev?.cells.every((c) => c.build?.id === "9003")).toBe(true);
+    expect(dev?.cells.every((c) => c.signed === false)).toBe(true);
     expect(homolog?.cells.every((c) => c.matchesPrevious === false)).toBe(true);
     expect(prod?.cells.every((c) => c.matchesPrevious === true)).toBe(true);
     expect(prod?.lastPromotion?.approvals[0]?.user).toBe("carla-vendas");
@@ -29,6 +30,8 @@ describe("entrega por overlays", () => {
     const homolog = frota.environments[1];
     const roteirizador = homolog?.cells.find((c) => c.target === "roteirizador");
     expect(roteirizador).toMatchObject({ rollback: true, build: null, smoke: true });
+    expect(roteirizador?.signed).toBeNull();
+    expect(frota.environments[0]?.cells.every((c) => c.signed === true)).toBe(true);
     expect(homolog?.lastRollback?.number).toBe(18);
     expect(frota.rollbacks.map((p) => p.number)).toEqual([18]);
     const loja = deriveDelivery([], await source.getDelivery("loja"));
