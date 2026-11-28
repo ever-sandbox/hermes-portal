@@ -29,7 +29,10 @@ function Targets({ candidate }: { candidate: CandidateView }) {
     <ul className="digest-list" aria-label={`Targets da candidata ${candidate.number}`}>
       {candidate.targets.map((t) => (
         <li key={t.target}>
-          <span className="truncate">{t.target}</span>
+          <span className="truncate">
+            {t.target}
+            {t.version ? <span className="subtle"> v{t.version}</span> : null}
+          </span>
           <Digest digest={t.digest} />
         </li>
       ))}

@@ -13,6 +13,8 @@ export interface CandidateTarget {
   target: string;
   image: string | null;
   digest: string;
+  /** Versão SemVer congelada na candidata (engine v0.18+). */
+  version: string | null;
 }
 
 /** Manifesto da candidata (imutável depois do merge). */
@@ -50,6 +52,8 @@ export interface OverlayOrigin {
   signed: boolean | null;
   /** Candidata que trouxe o digest (engine v0.14+, só em produção). */
   candidate: number | null;
+  /** Versão SemVer do build (engine v0.18+). */
+  version: string | null;
 }
 
 const CANDIDATE_FILE = /^infra\/releases\/candidata-([1-9][0-9]*)\.yaml$/;
@@ -85,7 +89,8 @@ export function parseCandidate(
   if (number === null) return null;
   const targets = Object.entries(dict(doc.alvos)).flatMap(([target, raw]) => {
     const digest = text(dict(raw).digest);
-    return digest ? [{ target, image: text(dict(raw).imagem), digest }] : [];
+    const item = dict(raw);
+    return digest ? [{ target, image: text(item.imagem), digest, version: text(item.versao) }] : [];
   });
   return {
     number,
@@ -127,10 +132,22 @@ export function parseOrigin(source: string): OverlayOrigin {
     runUrl: text(doc.execucao),
     signed: typeof doc.assinada === "boolean" ? doc.assinada : null,
     candidate: int(doc.candidata),
+    version: text(doc.versao),
   };
 }
 
 /** ID da execução do GitHub Actions numa URL `…/actions/runs/<id>`. */
 export function runIdFromUrl(url: string | null): string | null {
   return url ? (/\/actions\/runs\/(\d+)/.exec(url)?.[1] ?? null) : null;
+}
+
+/** Tag Git da versão liberada: `<alvo>/vX.Y.Z`, ou `vX.Y.Z` para o target na raiz (ADR 0013). */
+export function releaseTag(target: string, version: string): string {
+  return target === "root" ? `v${version}` : `${target}/v${version}`;
+}
+
+/** Página do GitHub Release da versão, a partir da URL de uma execução do mesmo repositório. */
+export function releaseUrl(runUrl: string | null, target: string, version: string): string | null {
+  const repo = runUrl ? /^(https:\/\/[^/]+\/[^/]+\/[^/]+)\/actions\//.exec(runUrl)?.[1] : null;
+  return repo ? `${repo}/releases/tag/${releaseTag(target, version)}` : null;
 }

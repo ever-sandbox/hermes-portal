@@ -88,12 +88,16 @@ function Images({ report }: { report: HermesReport }) {
     );
   }
   return (
-    <Table caption="Imagens publicadas" head={["Target", "Imagem", "Digest", "Assinatura", "Tags"]}>
+    <Table
+      caption="Imagens publicadas"
+      head={["Target", "Versão", "Imagem", "Digest", "Assinatura", "Tags"]}
+    >
       {artifacts.map((artifact) => (
         <tr key={artifact.target}>
           <td>
             <strong>{artifact.target}</strong>
           </td>
+          <td className="mono">{artifact.version ? `v${artifact.version}` : "—"}</td>
           <td className="mono">{artifact.image}</td>
           <td>
             <Digest digest={artifact.digest} />

@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Table } from "@/components/ui/Table";
 import { targetHref } from "@/lib/routes";
+import { releaseUrl } from "@/lib/data/releases";
 import type { DeliveryCell, DeliveryEnvironment } from "./derive";
 import { BuildRef, OriginRef, PrLink, SmokeRef } from "./refs";
 
@@ -79,6 +80,25 @@ export function DeliveryMatrix({
   );
 }
 
+/** Versão do build; em produção, com link para o GitHub Release da versão (engine v0.18+). */
+function VersionRef({ cell, production }: { cell: DeliveryCell; production: boolean }) {
+  if (!cell.version) return <span className="muted">—</span>;
+  const url = production
+    ? releaseUrl(
+        cell.origin?.runUrl ?? cell.build?.report.run.url ?? null,
+        cell.target,
+        cell.version,
+      )
+    : null;
+  return url ? (
+    <a href={url} className="mono">
+      v{cell.version}
+    </a>
+  ) : (
+    <span className="mono">v{cell.version}</span>
+  );
+}
+
 /** "O que está em <ambiente> e por quê": origem de cada digest, sem abrir o Actions. */
 export function WhyTable({ env, monorepo }: { env: DeliveryEnvironment; monorepo: string }) {
   const cells = env.cells.filter((cell) => cell.digest);
@@ -93,13 +113,16 @@ export function WhyTable({ env, monorepo }: { env: DeliveryEnvironment; monorepo
   return (
     <Table
       caption={`O que está em ${env.config.name} e por quê`}
-      head={["Target", "Digest", "Construído em", "Chegou por", "Smoke"]}
+      head={["Target", "Versão", "Digest", "Construído em", "Chegou por", "Smoke"]}
     >
       {cells.map((cell) => (
         <tr key={cell.target}>
           <th scope="row">
             <Link href={targetHref(monorepo, cell.target)}>{cell.target}</Link>
           </th>
+          <td>
+            <VersionRef cell={cell} production={env.config.production} />
+          </td>
           <td>
             <span className="stack-xs">
               <Digest digest={cell.digest as string} />
