@@ -29,6 +29,7 @@ export const CACHE_LABEL: Record<CacheStatus, string> = {
 export const ENFORCEMENT_LABEL: Record<Enforcement, string> = {
   off: "desligado",
   observe: "só observa",
+  warn: "avisa",
   block: "bloqueia",
 };
 

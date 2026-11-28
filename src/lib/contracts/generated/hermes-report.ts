@@ -47,7 +47,7 @@ export type Findings = FindingModel[];
  * This interface was referenced by `HermesReportV1`'s JSON-Schema
  * via the `definition` "Enforcement".
  */
-export type Enforcement = "off" | "observe" | "block";
+export type Enforcement = "off" | "observe" | "warn" | "block";
 export type Findings1 = FindingModel[];
 /**
  * Gates com nome agnóstico de ferramenta: o check é o contrato, a ferramenta é detalhe.
