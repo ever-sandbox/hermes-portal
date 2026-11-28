@@ -1,4 +1,4 @@
-import { CircleAlert, Grid3x3, HelpCircle, Layers, Undo2 } from "lucide-react";
+import { CircleAlert, GitPullRequestArrow, Grid3x3, HelpCircle, Layers, Undo2 } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Panel } from "@/components/ui/Panel";
 import { environmentSync } from "@/features/monorepos/health";
@@ -7,6 +7,8 @@ import { monorepoHref } from "@/lib/routes";
 import type { DeliveryEnvironment, DeliveryView } from "./derive";
 import { DeliveryMatrix, WhyTable } from "./DeliveryMatrix";
 import { EnvironmentColumns } from "./EnvironmentColumns";
+import { loadGovernance } from "@/features/governance/load";
+import { PendingPromotions, pendingItems } from "./PendingPromotions";
 import { MergeInfo, PrLink } from "./refs";
 
 /** Ambiente explicado por padrão: o pedido na URL, senão a produção, senão o último. */
@@ -64,7 +66,7 @@ function RollbackList({ view }: { view: DeliveryView }) {
 }
 
 /** Aba "Ambientes": cadeia de ambientes, o que está em cada um e por quê, e rollbacks. */
-export function DeliveryPanel({
+export async function DeliveryPanel({
   data,
   requested,
 }: {
@@ -74,6 +76,8 @@ export function DeliveryPanel({
   const view = data.delivery;
   const name = data.monorepo.name;
   const focus = focusEnvironment(view, requested);
+  const { status } = await loadGovernance();
+  const configs = view.environments.map((e) => e.config);
   const hrefFor = (env: string) =>
     `${monorepoHref(name)}?aba=ambientes&amb=${encodeURIComponent(env)}#porque`;
   if (view.environments.length === 0) {
@@ -88,6 +92,16 @@ export function DeliveryPanel({
   return (
     <div className="stack">
       <Notices data={data} />
+      <Panel
+        title="PRs de promoção pendentes"
+        icon={<GitPullRequestArrow size={16} aria-hidden />}
+        hint="PRs abertos pelo Hermes e o que falta para cada um entrar (Hermes CI, aprovação, merge)."
+      >
+        <PendingPromotions
+          items={pendingItems(name, view.pending, configs)}
+          devMode={status === "active"}
+        />
+      </Panel>
       <Panel
         title="Ambientes"
         icon={<Layers size={16} aria-hidden />}

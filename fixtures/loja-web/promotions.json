@@ -16,7 +16,8 @@
     "approvals": [],
     "hermesCi": "success",
     "mergeState": "clean",
-    "autoMerge": false
+    "autoMerge": false,
+    "targets": ["checkout-api", "vitrine"]
   },
   {
     "number": 45,
@@ -35,7 +36,8 @@
     "approvals": [],
     "hermesCi": "success",
     "mergeState": "clean",
-    "autoMerge": true
+    "autoMerge": true,
+    "targets": []
   },
   {
     "number": 41,
@@ -60,7 +62,8 @@
     ],
     "hermesCi": "missing",
     "mergeState": "unknown",
-    "autoMerge": false
+    "autoMerge": false,
+    "targets": []
   },
   {
     "number": 40,
@@ -79,6 +82,7 @@
     "approvals": [],
     "hermesCi": "missing",
     "mergeState": "unknown",
-    "autoMerge": false
+    "autoMerge": false,
+    "targets": []
   }
 ]

@@ -85,6 +85,13 @@ nome de exibição do monorepo.
     o engine conta);
   - **smoke** de um target num ambiente: `smoke: true` no ambiente e o target em `alvos.smoke`.
 
+- **PRs de promoção pendentes** (`features/delivery/requirements.ts`, puro): para cada PR
+  aberto do Hermes, o que falta, na ordem do engine: `Hermes CI` (status do commit; com jobs do
+  workflow rodando, "rodando"), rascunho, aprovação de produção (revisão APPROVED de um
+  aprovador que não seja o autor; no modo dev ativo, o autor e a etiqueta `hermes:aprovado`
+  também valem), ambiente congelado, conflito/desatualizado e, por fim, o merge (ou auto-merge
+  em ambiente `automatico`). Os targets que o PR leva vêm dos arquivos de overlay alterados.
+
   O GitHub só é detalhado (aprovações, quem fez merge, CI) para PRs abertos, os que explicam um
   overlay atual, o último de cada ambiente e os rollbacks recentes. Overlays e PRs ficam 60 s em
   cache por processo; o modo dev (`hermes-org.yml`), 5 min.

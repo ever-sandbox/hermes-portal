@@ -6,7 +6,7 @@ import { StatusPill, Tag } from "@/components/ui/StatusPill";
 import { Table } from "@/components/ui/Table";
 import { targetHref } from "@/lib/routes";
 import type { DeliveryCell, DeliveryEnvironment } from "./derive";
-import { BuildRef, OriginRef } from "./refs";
+import { BuildRef, OriginRef, PrLink } from "./refs";
 
 function CellBadge({ cell }: { cell: DeliveryCell }) {
   if (cell.rollback) {
@@ -27,11 +27,15 @@ function CellBadge({ cell }: { cell: DeliveryCell }) {
 }
 
 function MatrixCell({ cell }: { cell: DeliveryCell | undefined }) {
-  if (!cell?.digest) return <span className="muted">sem imagem</span>;
   return (
     <span className="stack-xs">
-      <Digest digest={cell.digest} />
-      <CellBadge cell={cell} />
+      {cell?.digest ? <Digest digest={cell.digest} /> : <span className="muted">sem imagem</span>}
+      {cell && <CellBadge cell={cell} />}
+      {cell?.incoming && (
+        <span className="row-inline subtle">
+          a caminho: <PrLink pr={cell.incoming} />
+        </span>
+      )}
     </span>
   );
 }
