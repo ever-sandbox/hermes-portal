@@ -1,0 +1,188 @@
+{
+  "schema": "hermes-report/v1",
+  "engine": {
+    "version": "0.10.0",
+    "ref": "hermes/v0.10.0"
+  },
+  "run": {
+    "repo": "acme/frota",
+    "sha": "5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c",
+    "base_sha": "9c2f4e1a7b3d5c6e8f0a1b2c3d4e5f6a7b8c9d0e",
+    "event": "pull_request",
+    "url": "https://github.com/acme/frota/actions/runs/5103",
+    "started_at": "2026-11-28T09:10:00Z",
+    "finished_at": "2026-11-28T09:14:12Z"
+  },
+  "verdict": "failed",
+  "exit_code": 1,
+  "plan": {
+    "hash": "sha256:92414e34ded3540b",
+    "targets": [
+      {
+        "id": "geo",
+        "path": "libs/geo",
+        "stack": "java",
+        "selected": true,
+        "reasons": ["entrada global alterada: hermes.yml"],
+        "content_hash": "sha256:587f66827105eaa7",
+        "cache": "reused"
+      },
+      {
+        "id": "rastreio-api",
+        "path": "apps/rastreio-api",
+        "stack": "java",
+        "selected": true,
+        "reasons": ["depende de geo"],
+        "content_hash": "sha256:5d76f2195381f905",
+        "cache": "reused"
+      },
+      {
+        "id": "roteirizador",
+        "path": "services/roteirizador",
+        "stack": "java",
+        "selected": true,
+        "reasons": ["depende de geo"],
+        "content_hash": "sha256:668ed635e97f3b7b",
+        "cache": "reused"
+      },
+      {
+        "id": "app-motorista",
+        "path": "apps/app-motorista",
+        "stack": "react",
+        "selected": true,
+        "reasons": ["arquivo alterado: apps/app-motorista/src/rota.tsx"],
+        "content_hash": "sha256:065e70692ebf734e",
+        "cache": "executed"
+      }
+    ],
+    "waves": [
+      ["geo", "app-motorista"],
+      ["rastreio-api", "roteirizador"]
+    ]
+  },
+  "gates": [
+    {
+      "gate": "compliance",
+      "enforcement": "block",
+      "status": "passed",
+      "target": null
+    },
+    {
+      "gate": "secrets",
+      "enforcement": "block",
+      "status": "passed",
+      "target": null
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "geo"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "geo"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "rastreio-api"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "rastreio-api"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "roteirizador"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "roteirizador"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "app-motorista"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "app-motorista"
+    },
+    {
+      "gate": "vulnerability",
+      "enforcement": "block",
+      "status": "failed",
+      "target": "rastreio-api",
+      "findings": [
+        {
+          "rule_id": "VUL001",
+          "severity": "block",
+          "finding_class": "validation",
+          "message": "rastreio-api: CVE crítica em libcurl 8.4.0 (imagem base).",
+          "fix": "Atualize a imagem base para a versão corrigida e rode o build de novo.",
+          "location": "apps/rastreio-api/Dockerfile",
+          "waivable": false
+        }
+      ]
+    },
+    {
+      "gate": "vulnerability",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "roteirizador"
+    },
+    {
+      "gate": "vulnerability",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "app-motorista"
+    },
+    {
+      "gate": "sca",
+      "enforcement": "block",
+      "status": "passed",
+      "target": null
+    },
+    {
+      "gate": "sbom",
+      "enforcement": "block",
+      "status": "passed",
+      "target": null
+    },
+    {
+      "gate": "signature",
+      "enforcement": "block",
+      "status": "skipped:not-applicable",
+      "target": null
+    },
+    {
+      "gate": "dast",
+      "enforcement": "block",
+      "status": "skipped:not-applicable",
+      "target": null
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "DEV001",
+      "severity": "warn",
+      "finding_class": "policy",
+      "message": "MODO DESENVOLVIMENTO ATIVO até 2026-12-31: o autor pode aprovar a própria promoção.",
+      "fix": "Desligue governanca.modo_dev no hermes-org.yml antes de ir para produção real.",
+      "waivable": true
+    }
+  ]
+}

@@ -15,6 +15,8 @@ import { collectFixes } from "@/features/pull-requests/explain";
 import { FixList } from "@/features/pull-requests/FixList";
 import { gateAnchor, GateTable } from "@/features/pull-requests/GateTable";
 import { ResourceTree } from "@/features/tree/ResourceTree";
+import type { SecurityContext } from "@/features/security/load";
+import { SecurityPanel } from "@/features/security/SecurityPanel";
 import type { HermesReport } from "@/lib/contracts";
 
 export const REPORT_TABS = ["resumo", "arvore", "gates", "achados", "imagens"] as const;
@@ -111,10 +113,12 @@ export function ReportTabContent({
   report,
   base,
   active,
+  security,
 }: {
   report: HermesReport;
   base: string;
   active: Exclude<ReportTab, "resumo">;
+  security: SecurityContext;
 }) {
   if (active === "arvore") {
     return (
@@ -132,9 +136,12 @@ export function ReportTabContent({
   }
   if (active === "gates") {
     return (
-      <Panel title="Gates" hint="Por target; problemas primeiro." flush>
-        <GateTable gates={report.gates} />
-      </Panel>
+      <div className="stack">
+        <SecurityPanel report={report} {...security} />
+        <Panel title="Gates" hint="Por target; problemas primeiro." flush>
+          <GateTable gates={report.gates} />
+        </Panel>
+      </div>
     );
   }
   if (active === "achados") {

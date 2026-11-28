@@ -1,5 +1,12 @@
 [
   {
+    "id": "5103",
+    "prNumber": 21,
+    "branch": "fix/imagem-base",
+    "report": "runs/5103.json",
+    "sbomUrl": "https://github.com/acme/frota/actions/runs/5103/artifacts/9103"
+  },
+  {
     "id": "5102",
     "prNumber": 14,
     "branch": "feat/rota-offline",
@@ -9,6 +16,7 @@
     "id": "5101",
     "prNumber": null,
     "branch": "main",
-    "report": "runs/5101.json"
+    "report": "runs/5101.json",
+    "sbomUrl": "https://github.com/acme/frota/actions/runs/5101/artifacts/9101"
   }
 ]

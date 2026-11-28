@@ -121,3 +121,50 @@
   align-items: center;
   gap: var(--space-2);
 }
+
+/* Modo desenvolvimento e segurança */
+.dev-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-6);
+  border-bottom: var(--border-width) solid var(--border);
+  background: var(--progressing-bg);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.dev-banner > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--progressing);
+}
+
+.dev-banner-off {
+  background: var(--surface-2);
+}
+
+.dev-banner-reason {
+  color: var(--text-muted);
+}
+
+.gate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-3);
+}
+
+.gate-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.gate-card h3 {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}

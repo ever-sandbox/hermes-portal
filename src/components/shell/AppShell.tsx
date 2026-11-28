@@ -6,7 +6,16 @@ import { Sidebar } from "./Sidebar";
 import { ThemeToggle } from "./Toggles";
 
 /** Moldura de todas as páginas: barra lateral, barra superior (migalhas e busca) e rodapé. */
-export function AppShell({ brand, children }: { brand: BrandManifest; children: ReactNode }) {
+export function AppShell({
+  brand,
+  banner,
+  children,
+}: {
+  brand: BrandManifest;
+  /** Faixa de aviso global (ex.: modo desenvolvimento), entre a barra superior e o conteúdo. */
+  banner?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <>
       <a className="skip-link" href="#conteudo">
@@ -22,6 +31,7 @@ export function AppShell({ brand, children }: { brand: BrandManifest; children: 
               <ThemeToggle />
             </div>
           </header>
+          {banner}
           <main id="conteudo" className="content" tabIndex={-1}>
             {children}
           </main>

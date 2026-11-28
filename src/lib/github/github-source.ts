@@ -13,12 +13,12 @@ import type {
 } from "@/lib/data/types";
 import { EMPTY_DELIVERY } from "@/lib/data/delivery";
 import { parseDevMode } from "@/lib/data/parse-delivery";
-import { extractReportJson, REPORT_ARTIFACT_NAME } from "./artifact";
+import { extractReportJson, REPORT_ARTIFACT_NAME, SBOM_ARTIFACT_NAME } from "./artifact";
 import { TtlCache } from "./cache";
 import type { GitHubConfig } from "./config";
 import { readDelivery, readFile } from "./delivery";
 import { readTeams } from "./teams";
-import { toReleases } from "./mappers";
+import { artifactUrls, toReleases } from "./mappers";
 
 const PAGE_SIZE = 30;
 /** Overlays e PRs mudam a cada promoção: cache curto. */
@@ -70,17 +70,21 @@ export class GitHubSource implements ReportSource {
   async listRuns(monorepo: string): Promise<RunRecord[]> {
     const target = this.resolve(monorepo);
     if (!target) return [];
-    const { data } = await this.octokit.rest.actions.listArtifactsForRepo({
-      ...target,
-      name: REPORT_ARTIFACT_NAME,
-      per_page: PAGE_SIZE,
-    });
+    const list = (name: string) =>
+      this.octokit.rest.actions.listArtifactsForRepo({ ...target, name, per_page: PAGE_SIZE });
+    const [{ data }, sbom] = await Promise.all([
+      list(REPORT_ARTIFACT_NAME),
+      list(SBOM_ARTIFACT_NAME).catch(() => null),
+    ]);
     const refs = data.artifacts.flatMap((artifact): ArtifactRef[] => {
       const runId = artifact.workflow_run?.id;
       return !artifact.expired && runId ? [{ artifactId: artifact.id, runId }] : [];
     });
+    const sbomUrls = artifactUrls(`${target.owner}/${target.repo}`, sbom?.data.artifacts ?? []);
     const runs = await Promise.all(refs.map((ref) => this.cachedRun(monorepo, target, ref)));
-    return sortRuns(runs.filter((run): run is RunRecord => run !== null));
+    return sortRuns(
+      runs.flatMap((run) => (run ? [{ ...run, sbomUrl: sbomUrls.get(run.id) ?? null }] : [])),
+    );
   }
 
   async getRun(monorepo: string, id: string): Promise<RunRecord | null> {
@@ -162,6 +166,7 @@ export class GitHubSource implements ReportSource {
       prNumber: run.data.pull_requests?.[0]?.number ?? null,
       branch: run.data.head_branch ?? null,
       report: result.report,
+      sbomUrl: null,
     };
   }
 }

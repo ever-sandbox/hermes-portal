@@ -12,6 +12,8 @@ import { requireMonorepo } from "@/features/monorepos/require-monorepo";
 import { REPORT_TABS, ReportTabContent, ReportTabs } from "@/features/runs/ReportTabs";
 import { RunSummary } from "@/features/runs/RunSummary";
 import { buildTimeline } from "@/features/runs/timeline";
+import { RunDevFindings } from "@/features/security/DevMode";
+import { loadSecurityContext } from "@/features/security/load";
 import { getReportSource } from "@/lib/data";
 import { formatDuration } from "@/lib/format";
 import { EVENT_LABEL } from "@/lib/labels";
@@ -34,6 +36,7 @@ export default async function RunPage({ params, searchParams }: Props) {
   if (!run) notFound();
   const tab = pickTab((await searchParams).aba, REPORT_TABS);
   const { report } = run;
+  const security = await loadSecurityContext(run);
   const timeline = buildTimeline(report);
   const base = runHref(monorepo.name, run.id);
   return (
@@ -64,11 +67,12 @@ export default async function RunPage({ params, searchParams }: Props) {
         <span className="sep num"> {formatDuration(timeline.durationMs)}</span>
         <span className="sep"> engine {report.engine.version}</span>
       </PageHeader>
+      <RunDevFindings report={report} />
       <ReportTabs report={report} base={base} active={tab} />
       {tab === "resumo" ? (
         <RunSummary timeline={timeline} />
       ) : (
-        <ReportTabContent report={report} base={base} active={tab} />
+        <ReportTabContent report={report} base={base} active={tab} security={security} />
       )}
     </>
   );

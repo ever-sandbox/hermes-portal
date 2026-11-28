@@ -24,3 +24,23 @@ export function toReleases(raw: RawRelease[]): Release[] {
       body: release.body ?? "",
     }));
 }
+
+interface RawArtifact {
+  id: number;
+  expired: boolean;
+  workflow_run?: { id?: number | null } | null;
+}
+
+/** Link de download de cada artefato não expirado, por ID da execução. */
+export function artifactUrls(repo: string, artifacts: RawArtifact[]): Map<string, string> {
+  const urls = new Map<string, string>();
+  for (const artifact of artifacts) {
+    const runId = artifact.workflow_run?.id;
+    if (artifact.expired || !runId || urls.has(String(runId))) continue;
+    urls.set(
+      String(runId),
+      `https://github.com/${repo}/actions/runs/${runId}/artifacts/${artifact.id}`,
+    );
+  }
+  return urls;
+}

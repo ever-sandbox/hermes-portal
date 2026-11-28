@@ -23,6 +23,7 @@ interface RunIndexEntry {
   prNumber: number | null;
   branch: string | null;
   report: string;
+  sbomUrl?: string | null;
 }
 
 async function readText(path: string): Promise<string | null> {
@@ -71,7 +72,8 @@ export class FixtureSource implements ReportSource {
       index.map(async (entry): Promise<RunRecord> => {
         const file = join(dir, entry.report);
         const report = parseReport(await readFile(file, "utf-8"), file);
-        return { id: entry.id, monorepo, prNumber: entry.prNumber, branch: entry.branch, report };
+        const { id, prNumber, branch } = entry;
+        return { id, monorepo, prNumber, branch, report, sbomUrl: entry.sbomUrl ?? null };
       }),
     );
     return sortRuns(runs);

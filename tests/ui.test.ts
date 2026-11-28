@@ -80,7 +80,7 @@ describe("filtros de monorepos", () => {
   it("filtra por texto e facetas e conta por faceta", async () => {
     const all = await summaries();
     const degraded = applyFilters(all, parseFilters({ saude: "degraded" }));
-    expect(degraded.map((s) => s.monorepo.name)).toEqual(["estoque"]);
+    expect(degraded.map((s) => s.monorepo.name)).toEqual(["estoque", "frota"]);
     expect(applyFilters(all, parseFilters({ q: "ESTOQUE" }))).toHaveLength(1);
     const counts = facetCounts(all, "");
     expect(counts.health.healthy + counts.health.degraded + counts.health.unknown).toBe(all.length);
