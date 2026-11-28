@@ -1,0 +1,21 @@
+{
+  "$schema": "../brand.schema.json",
+  "name": "Hermes",
+  "tagline": "portal somente leitura",
+  "organization": null,
+  "logos": {
+    "onDark": "logo-on-dark.svg",
+    "onLight": "logo-on-light.svg",
+    "mark": "mark.svg",
+    "organization": null
+  },
+  "favicon": "favicon.svg",
+  "backgroundVideo": null,
+  "accentGraphic": null,
+  "fonts": [],
+  "tokens": {
+    "base": {},
+    "light": {},
+    "dark": {}
+  }
+}

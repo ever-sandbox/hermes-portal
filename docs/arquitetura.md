@@ -30,12 +30,43 @@ Nada aqui decide, aprova ou promove: isso é do engine e de PRs no Git.
 | `src/lib/fixtures/`  | `FixtureSource`: lê e valida os exemplos                          |
 | `src/lib/github/`    | `GitHubSource`: único lugar que fala com o GitHub (`server-only`) |
 | `src/features/`      | Regras de apresentação puras e componentes por funcionalidade     |
+| `src/lib/brand/`     | Schema e geração do pacote de marca                               |
+| `brand/default/`     | Pacote de marca neutro (o único versionado)                       |
 | `src/components/`    | Componentes visuais pequenos e reutilizáveis                      |
 | `scripts/`           | Geração de tipos, guards e veredito do CI                         |
 
 O ESLint proíbe importar `@octokit/rest` ou `@/lib/github` fora de `src/lib/github` e
 `src/lib/data`; os módulos do GitHub importam `server-only`, então o build falha se algum
 componente de cliente tentar usá-los.
+
+## Domínio
+
+Hermes é feito para **monorepos**. Hierarquia: **Time → Monorepos → Targets**. Um time quase
+sempre tem vários monorepos; cada monorepo tem vários targets (unidades construíveis em `apps/`,
+`libs/`, `services/`), que o relatório lista em `plan.targets`. O `produto` do `hermes.yml` é só o
+nome de exibição do monorepo.
+
+- **Times:** `ReportSource.listTeams()`. Nos exemplos, `fixtures/teams.json`; no GitHub, ainda
+  não implementado (TODO: times da org ou CODEOWNERS), então todos aparecem como "Sem time".
+- **Saúde** (Saudável/Degradado/Desconhecido): veredito da última execução do monorepo; para um
+  target, os gates dele na última execução em que entrou no plano.
+- **Sincronia** por ambiente: sincronizado, promoção pendente (commit diferente do estágio
+  anterior) ou sem dados.
+- **Digest por ambiente de um target:** implantação do ambiente → relatório de push daquele
+  commit → artefato do target. O overlay GitOps é
+  `infra/kubernetes/kustomize/<target>/overlays/<ambiente>`.
+- **Árvore do plano** (`features/tree/layout.ts`, função pura): colunas = execução + waves +
+  fora do plano; arestas de dependência vêm de "depende de X" nos motivos (`--why`); sem isso,
+  seguem a ordem das waves. Gates ficam pendurados abaixo do dono.
+
+## Visual
+
+- Design tokens em `src/styles/tokens.css` (espaço 4px, escala tipográfica 1.2, raios, sombras,
+  movimento, cores de status no padrão do Argo CD) e temas claro/escuro (`data-theme`).
+- Primitivas em `src/components/ui/` (Button, StatusPill, Panel, Tabs, Table, EmptyState,
+  Skeleton, Tooltip, CopyText, StatCard, Facet) reutilizadas por todas as features.
+- Abas e filtros são links (`?aba=`, `?time=`…): funcionam sem JavaScript e entram no histórico.
+- Pacote de marca: veja [marca.md](marca.md).
 
 ## Como os dados são derivados
 

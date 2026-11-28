@@ -1,5 +1,11 @@
 [
   {
+    "id": "7002",
+    "prNumber": 8,
+    "branch": "fix/reserva-expira",
+    "report": "runs/7002.json"
+  },
+  {
     "id": "7001",
     "prNumber": 7,
     "branch": "feat/reserva-parcial",

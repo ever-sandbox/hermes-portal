@@ -1,29 +1,41 @@
-import { Badge } from "@/components/Badge";
-import { EmptyState } from "@/components/EmptyState";
+import { CircleCheck } from "lucide-react";
+import { StatusPill, Tag } from "@/components/ui/StatusPill";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { SEVERITY_LABEL, severityTone } from "@/lib/labels";
 import type { FixItem } from "./explain";
 
 export function FixList({ items }: { items: FixItem[] }) {
-  if (items.length === 0) return <EmptyState>Nenhum achado. Nada a corrigir.</EmptyState>;
+  if (items.length === 0) {
+    return (
+      <EmptyState icon={CircleCheck} title="Nenhum achado">
+        Nada a corrigir nesta execução.
+      </EmptyState>
+    );
+  }
   return (
-    <ul className="plain">
+    <ul className="item-list">
       {items.map(({ where, finding }, index) => (
-        <li key={`${finding.rule_id}-${index}`} className="card">
-          <div className="row">
-            <Badge tone={severityTone(finding.severity)}>{SEVERITY_LABEL[finding.severity]}</Badge>
-            <code className="mono">{finding.rule_id}</code>
-            <span className="muted">{where}</span>
-            {finding.waivable === false && <Badge tone="bad">não dispensável</Badge>}
+        <li key={`${finding.rule_id}-${index}`}>
+          <div className="item-head">
+            <StatusPill tone={severityTone(finding.severity)}>
+              {SEVERITY_LABEL[finding.severity]}
+            </StatusPill>
+            <code className="item-title">{finding.rule_id}</code>
+            <Tag>{where}</Tag>
+            {finding.waivable === false && (
+              <Tag title="Não pode ser dispensado por waiver">não dispensável</Tag>
+            )}
           </div>
           <p>{finding.message}</p>
           {finding.location && (
-            <p className="muted">
-              em <code className="mono">{finding.location}</code>
+            <p className="location">
+              em <code>{finding.location}</code>
             </p>
           )}
-          <p className="fix">
-            <strong>Como corrigir:</strong> {finding.fix}
-          </p>
+          <div className="fix">
+            <strong>Como corrigir</strong>
+            {finding.fix}
+          </div>
         </li>
       ))}
     </ul>

@@ -4,3 +4,4 @@ package-lock.json
 next-env.d.ts
 src/lib/contracts/generated
 contracts
+public/brand

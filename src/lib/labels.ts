@@ -63,3 +63,18 @@ export const DEPLOYMENT_STATE_LABEL: Record<DeploymentState, string> = {
   inactive: "substituído",
   unknown: "desconhecido",
 };
+
+/** Rótulo de cada tom, para quem não distingue as cores (leitores de tela, legendas). */
+export const TONE_LABEL: Record<Tone, string> = {
+  ok: "saudável",
+  warn: "pendente",
+  bad: "degradado",
+  neutral: "sem dados",
+};
+
+/** Versão curta para tabelas e nós (o rótulo completo vai no title). */
+export const CACHE_SHORT: Record<CacheStatus, string> = {
+  reused: "cache",
+  executed: "executado",
+  unknown: "sem info",
+};

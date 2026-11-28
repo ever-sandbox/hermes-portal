@@ -1,7 +1,7 @@
 # Contratos
 
 `hermes-report.schema.json` é uma cópia fiel do schema publicado pelo `hermes-engine` na tag
-**`hermes/v0.2.0`** (`schemas/hermes-report.schema.json`, gerado a partir de
+**`hermes/v0.4.0-rc.2`** (`schemas/hermes-report.schema.json`, gerado a partir de
 `src/hermes/contracts/report.py`). Não edite à mão.
 
 Para atualizar:

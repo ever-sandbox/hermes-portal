@@ -1,21 +1,17 @@
-import { PageHeader } from "@/components/PageHeader";
-import { ProductList } from "@/features/products/ProductList";
-import { summarizeProduct } from "@/features/products/summary";
-import { getReportSource } from "@/lib/data";
+import { Suspense } from "react";
+import { PageSkeleton } from "@/components/ui/PageSkeleton";
+import { firstParam } from "@/features/monorepos/filters";
+import { OverviewView } from "@/features/overview/OverviewView";
 
-export default async function HomePage() {
-  const source = getReportSource();
-  const products = await source.listProducts();
-  const summaries = await Promise.all(
-    products.map(async (product) => summarizeProduct(product, await source.listRuns(product.name))),
-  );
+interface Props {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function HomePage({ searchParams }: Props) {
+  const team = firstParam((await searchParams).time);
   return (
-    <>
-      <PageHeader title="Produtos">
-        O que o Hermes registrou em cada repositório (fonte:{" "}
-        {source.kind === "github" ? "GitHub" : "exemplos locais"}).
-      </PageHeader>
-      <ProductList summaries={summaries} />
-    </>
+    <Suspense fallback={<PageSkeleton />}>
+      <OverviewView team={/^[a-z0-9-]{1,40}$/.test(team) ? team : ""} />
+    </Suspense>
   );
 }

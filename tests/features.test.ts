@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { deriveEnvironmentFlow, environmentOrder } from "@/features/environments/derive";
 import { collectFixes, listPullRequests, sortGates } from "@/features/pull-requests/explain";
-import { summarizeProduct } from "@/features/products/summary";
+import { summarizeMonorepo } from "@/features/monorepos/summary";
 import { buildTimeline } from "@/features/runs/timeline";
 import { FixtureSource } from "@/lib/fixtures/fixture-source";
 
@@ -64,10 +64,10 @@ describe("PR explicado", () => {
     expect(sortGates(failed!.report.gates)[0]?.status).toBe("failed");
   });
 
-  it("resume o produto", async () => {
-    const product = { name: "estoque", repo: "acme/estoque", description: null };
-    const summary = summarizeProduct(product, await source.listRuns("estoque"));
-    expect(summary).toMatchObject({ runCount: 1, openPullRequests: 1 });
+  it("resume o monorepo", async () => {
+    const monorepo = { name: "estoque", repo: "acme/estoque", description: null };
+    const summary = summarizeMonorepo(monorepo, await source.listRuns("estoque"));
+    expect(summary).toMatchObject({ runCount: 2, openPullRequests: 2, health: "degraded" });
   });
 });
 

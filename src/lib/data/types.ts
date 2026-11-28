@@ -1,7 +1,7 @@
 import type { HermesReport } from "@/lib/contracts";
 
-/** Um produto é um repositório que publica relatórios do Hermes. */
-export interface Product {
+/** Um monorepo é um repositório que publica relatórios do Hermes. */
+export interface Monorepo {
   /** Nome curto usado na URL (nome do repositório). */
   name: string;
   /** `<owner>/<nome>`. */
@@ -9,11 +9,23 @@ export interface Product {
   description: string | null;
 }
 
+/**
+ * Time dono de um ou mais monorepos (hierarquia: Time → Monorepos → Targets). Um time quase
+ * sempre tem mais de um monorepo.
+ */
+export interface Team {
+  /** Identificador curto, usado na URL (`?time=`). */
+  slug: string;
+  name: string;
+  /** Monorepos do time, como `<owner>/<nome>`. */
+  monorepos: string[];
+}
+
 /** Uma execução do Hermes: o relatório e o contexto que vem do GitHub. */
 export interface RunRecord {
   /** ID da execução do workflow no GitHub. */
   id: string;
-  product: string;
+  monorepo: string;
   prNumber: number | null;
   branch: string | null;
   report: HermesReport;
@@ -44,11 +56,13 @@ export interface Deployment {
 /** Fonte de dados do portal. Somente leitura, sempre. */
 export interface ReportSource {
   readonly kind: "fixtures" | "github";
-  listProducts(): Promise<Product[]>;
-  /** Execuções do produto, da mais recente para a mais antiga. */
-  listRuns(product: string): Promise<RunRecord[]>;
-  getRun(product: string, id: string): Promise<RunRecord | null>;
-  listReleases(product: string): Promise<Release[]>;
-  /** Implantações do produto, da mais recente para a mais antiga. */
-  listDeployments(product: string): Promise<Deployment[]>;
+  listMonorepos(): Promise<Monorepo[]>;
+  /** Times e seus monorepos; monorepo sem time aparece como "sem time". */
+  listTeams(): Promise<Team[]>;
+  /** Execuções do monorepo, da mais recente para a mais antiga. */
+  listRuns(monorepo: string): Promise<RunRecord[]>;
+  getRun(monorepo: string, id: string): Promise<RunRecord | null>;
+  listReleases(monorepo: string): Promise<Release[]>;
+  /** Implantações do monorepo, da mais recente para a mais antiga. */
+  listDeployments(monorepo: string): Promise<Deployment[]>;
 }

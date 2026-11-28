@@ -1,0 +1,156 @@
+{
+  "schema": "hermes-report/v1",
+  "engine": {
+    "version": "0.3.1",
+    "ref": "hermes/v0.3.1"
+  },
+  "run": {
+    "repo": "acme/loja",
+    "sha": "da60a30aa364e2b1716f92c32b62a85699e01431",
+    "base_sha": "8f7829ecd2e85822fd73e7ae654909d630917764",
+    "event": "pull_request",
+    "url": "https://github.com/acme/loja/actions/runs/46107105680",
+    "started_at": "2026-11-28T04:20:59.859853Z",
+    "finished_at": "2026-11-28T04:20:59.906266Z"
+  },
+  "verdict": "failed",
+  "exit_code": 3,
+  "plan": {
+    "hash": "sha256:08a72ecbb4151aac9ae52b1b5f89df286536521828a127ff84804926059abafe",
+    "targets": [
+      {
+        "id": "apps-api",
+        "path": "apps/api",
+        "stack": "dotnet",
+        "selected": true,
+        "reasons": ["entrada global alterada: hermes.yml", "depende de libs-core"],
+        "content_hash": null,
+        "cache": "unknown"
+      },
+      {
+        "id": "apps-web",
+        "path": "apps/web",
+        "stack": "angular",
+        "selected": true,
+        "reasons": ["entrada global alterada: hermes.yml"],
+        "content_hash": null,
+        "cache": "unknown"
+      },
+      {
+        "id": "libs-core",
+        "path": "libs/core",
+        "stack": "dotnet",
+        "selected": true,
+        "reasons": ["entrada global alterada: hermes.yml"],
+        "content_hash": null,
+        "cache": "unknown"
+      },
+      {
+        "id": "libs-core-tests",
+        "path": "libs/core-tests",
+        "stack": "dotnet",
+        "selected": true,
+        "reasons": ["entrada global alterada: hermes.yml", "depende de libs-core"],
+        "content_hash": null,
+        "cache": "unknown"
+      },
+      {
+        "id": "services-batch",
+        "path": "services/batch",
+        "stack": "java",
+        "selected": true,
+        "reasons": ["entrada global alterada: hermes.yml"],
+        "content_hash": null,
+        "cache": "unknown"
+      }
+    ],
+    "waves": [
+      ["apps-web", "libs-core", "services-batch"],
+      ["apps-api", "libs-core-tests"]
+    ]
+  },
+  "gates": [
+    {
+      "gate": "compliance",
+      "target": null,
+      "enforcement": "block",
+      "status": "failed",
+      "findings": [
+        {
+          "rule_id": "GOV009",
+          "severity": "block",
+          "finding_class": "policy",
+          "message": "o PR afrouxa 'seguranca' no hermes.yml; vale a configuração da base.",
+          "fix": "Afrouxar segurança exige aprovação da plataforma num PR separado.",
+          "location": "hermes.yml",
+          "waivable": false
+        },
+        {
+          "rule_id": "ENG001",
+          "severity": "info",
+          "finding_class": "validation",
+          "message": "gate ainda não executado pelo engine nesta versão (execução em contêiner pendente)",
+          "fix": "Nada a fazer: chega numa próxima versão do engine.",
+          "location": null,
+          "waivable": true
+        }
+      ]
+    },
+    {
+      "gate": "secrets",
+      "target": null,
+      "enforcement": "block",
+      "status": "skipped:not-applicable",
+      "findings": []
+    },
+    {
+      "gate": "sast",
+      "target": null,
+      "enforcement": "block",
+      "status": "skipped:not-applicable",
+      "findings": []
+    },
+    {
+      "gate": "test",
+      "target": null,
+      "enforcement": "block",
+      "status": "skipped:not-applicable",
+      "findings": []
+    },
+    {
+      "gate": "sca",
+      "target": null,
+      "enforcement": "observe",
+      "status": "skipped:not-applicable",
+      "findings": []
+    },
+    {
+      "gate": "sbom",
+      "target": null,
+      "enforcement": "observe",
+      "status": "skipped:not-applicable",
+      "findings": []
+    }
+  ],
+  "findings": [
+    {
+      "rule_id": "GOV009",
+      "severity": "block",
+      "finding_class": "policy",
+      "message": "o PR afrouxa 'seguranca' no hermes.yml; vale a configuração da base.",
+      "fix": "Afrouxar segurança exige aprovação da plataforma num PR separado.",
+      "location": "hermes.yml",
+      "waivable": false
+    },
+    {
+      "rule_id": "ENG001",
+      "severity": "info",
+      "finding_class": "validation",
+      "message": "gate ainda não executado pelo engine nesta versão (execução em contêiner pendente)",
+      "fix": "Nada a fazer: chega numa próxima versão do engine.",
+      "location": null,
+      "waivable": true
+    }
+  ],
+  "artifacts": []
+}

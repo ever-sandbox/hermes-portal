@@ -37,3 +37,22 @@ export function formatDuration(ms: number): string {
 export function plural(count: number, singular: string, pluralForm: string): string {
   return `${count} ${count === 1 ? singular : pluralForm}`;
 }
+
+const RELATIVE = new Intl.RelativeTimeFormat("pt-BR", { numeric: "auto" });
+const UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
+  ["day", 86_400_000],
+  ["hour", 3_600_000],
+  ["minute", 60_000],
+];
+
+/** "há 3 horas", relativo a `now` (passado explicitamente para ser testável). */
+export function formatRelative(iso: string | null, now: number): string {
+  if (!iso) return "sem data";
+  const time = new Date(iso).getTime();
+  if (Number.isNaN(time)) return "data inválida";
+  const diff = time - now;
+  for (const [unit, size] of UNITS) {
+    if (Math.abs(diff) >= size) return RELATIVE.format(Math.round(diff / size), unit);
+  }
+  return "agora há pouco";
+}

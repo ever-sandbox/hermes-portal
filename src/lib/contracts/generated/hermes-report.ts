@@ -87,7 +87,7 @@ export type CacheStatus = "reused" | "executed" | "unknown";
 export type ContentHash = string | null;
 export type Id = string;
 /**
- * Caminho relativo à raiz do repositório, sem '..' e sem '/' inicial.
+ * Diretório do alvo; '.' quando o alvo é a raiz do repositório.
  */
 export type Path = string;
 /**

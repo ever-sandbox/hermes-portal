@@ -1,0 +1,20 @@
+[
+  {
+    "id": "46107793847",
+    "prNumber": 2,
+    "branch": "chore/engine-v0.4-rc",
+    "report": "runs/46107793847.json"
+  },
+  {
+    "id": "46107105680",
+    "prNumber": 1,
+    "branch": "teste/afrouxar",
+    "report": "runs/46107105680.json"
+  },
+  {
+    "id": "46106967446",
+    "prNumber": null,
+    "branch": "main",
+    "report": "runs/46106967446.json"
+  }
+]

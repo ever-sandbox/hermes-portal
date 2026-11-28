@@ -52,6 +52,22 @@ export function sortGates(gates: GateResult[]): GateResult[] {
   );
 }
 
+export interface GateGroup {
+  target: string | null;
+  gates: GateResult[];
+}
+
+/** Gates agrupados por target (repositório primeiro, depois na ordem do relatório). */
+export function groupGates(gates: GateResult[]): GateGroup[] {
+  const groups = new Map<string | null, GateResult[]>();
+  for (const gate of gates) {
+    const key = gate.target ?? null;
+    groups.set(key, [...(groups.get(key) ?? []), gate]);
+  }
+  const ordered = [...groups.entries()].sort(([a], [b]) => (a === null ? -1 : b === null ? 1 : 0));
+  return ordered.map(([target, list]) => ({ target, gates: sortGates(list) }));
+}
+
 export interface FixItem {
   where: string;
   finding: Finding;

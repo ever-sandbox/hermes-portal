@@ -1,11 +1,34 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import "./globals.css";
+import { AppShell } from "@/components/shell/AppShell";
+import { ThemeScript } from "@/components/shell/ThemeScript";
+import { getBrand } from "@/lib/brand/manifest";
+import "@/styles/tokens.css";
+import "@/styles/base.css";
+import "@/styles/topbar.css";
+import "@/styles/shell.css";
+import "@/styles/ui.css";
+import "@/styles/feedback.css";
+import "@/styles/pages.css";
+import "@/styles/flow.css";
+import "@/styles/overview.css";
+import "@/styles/monorepos.css";
+import "@/styles/tree.css";
 
+const brand = getBrand();
+
+// Estático por processo: o pacote de marca é escolhido no build (npm run brand).
 export const metadata: Metadata = {
-  title: { default: "Hermes · portal", template: "%s · Hermes" },
-  description: "Portal somente leitura do Hermes: relatórios de CI e fluxo de ambientes.",
+  title: { default: `${brand.name} · portal`, template: `%s · ${brand.name}` },
+  description: "Portal somente leitura: relatórios de CI, plano por waves e fluxo de ambientes.",
+  icons: brand.favicon ? { icon: brand.favicon } : undefined,
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f3f5f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1118" },
+  ],
 };
 
 // As páginas leem a fonte de dados a cada requisição (fixtures ou GitHub).
@@ -13,13 +36,15 @@ export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" data-theme="light" suppressHydrationWarning>
+      <head>
+        <ThemeScript />
+        {/* Tokens e fontes do pacote de marca (public/brand, gerado por `npm run brand`). */}
+        {/* eslint-disable-next-line @next/next/no-css-tags */}
+        <link rel="stylesheet" href="/brand/brand.css" />
+      </head>
       <body>
-        <div className="topbar">
-          <Link href="/">Hermes</Link>
-          <small>portal somente leitura</small>
-        </div>
-        <main>{children}</main>
+        <AppShell brand={brand}>{children}</AppShell>
       </body>
     </html>
   );

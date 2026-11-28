@@ -1,0 +1,158 @@
+{
+  "schema": "hermes-report/v1",
+  "engine": {
+    "version": "0.4.0",
+    "ref": "hermes/v0.4.0-rc.2"
+  },
+  "run": {
+    "repo": "acme/frota",
+    "sha": "9c2f4e1a7b3d5c6e8f0a1b2c3d4e5f6a7b8c9d0e",
+    "base_sha": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+    "event": "push",
+    "url": "https://github.com/acme/frota/actions/runs/5101",
+    "started_at": "2026-11-26T09:00:00Z",
+    "finished_at": "2026-11-26T09:11:20Z"
+  },
+  "verdict": "passed",
+  "exit_code": 0,
+  "plan": {
+    "hash": "sha256:36a4f11f8ddfc296",
+    "targets": [
+      {
+        "id": "geo",
+        "path": "libs/geo",
+        "stack": "java",
+        "selected": true,
+        "reasons": ["merge na main: libs/geo alterada"],
+        "content_hash": "sha256:587f66827105eaa7",
+        "cache": "executed"
+      },
+      {
+        "id": "rastreio-api",
+        "path": "apps/rastreio-api",
+        "stack": "java",
+        "selected": true,
+        "reasons": ["depende de geo"],
+        "content_hash": "sha256:5d76f2195381f905",
+        "cache": "executed"
+      },
+      {
+        "id": "roteirizador",
+        "path": "services/roteirizador",
+        "stack": "java",
+        "selected": true,
+        "reasons": ["depende de geo"],
+        "content_hash": "sha256:668ed635e97f3b7b",
+        "cache": "executed"
+      },
+      {
+        "id": "app-motorista",
+        "path": "apps/app-motorista",
+        "stack": "react",
+        "selected": true,
+        "reasons": ["merge na main: apps/app-motorista alterada"],
+        "content_hash": "sha256:065e70692ebf734e",
+        "cache": "executed"
+      }
+    ],
+    "waves": [
+      ["geo", "app-motorista"],
+      ["rastreio-api", "roteirizador"]
+    ]
+  },
+  "gates": [
+    {
+      "gate": "compliance",
+      "enforcement": "block",
+      "status": "passed",
+      "target": null
+    },
+    {
+      "gate": "secrets",
+      "enforcement": "block",
+      "status": "passed",
+      "target": null
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "geo"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "geo"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "rastreio-api"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "rastreio-api"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "roteirizador"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "roteirizador"
+    },
+    {
+      "gate": "sast",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "app-motorista"
+    },
+    {
+      "gate": "test",
+      "enforcement": "block",
+      "status": "passed",
+      "target": "app-motorista"
+    },
+    {
+      "gate": "signature",
+      "enforcement": "block",
+      "status": "passed",
+      "target": null
+    },
+    {
+      "gate": "sbom",
+      "enforcement": "observe",
+      "status": "passed",
+      "target": null
+    }
+  ],
+  "findings": [],
+  "artifacts": [
+    {
+      "target": "rastreio-api",
+      "image": "ghcr.io/acme/frota/rastreio-api",
+      "digest": "sha256:ffa990e0eb56092cb90a98939da5c5b6b5c961622fd6a62bc51dd4ad44a353ff",
+      "tags": ["9c2f4e1a7b3d"]
+    },
+    {
+      "target": "roteirizador",
+      "image": "ghcr.io/acme/frota/roteirizador",
+      "digest": "sha256:68e8e73bc8f214c709c480d8ff2f03f33e964d25eff6c5145693e27cbd5aaf62",
+      "tags": ["9c2f4e1a7b3d"]
+    },
+    {
+      "target": "app-motorista",
+      "image": "ghcr.io/acme/frota/app-motorista",
+      "digest": "sha256:8301994a9d5684a704b060a381888276faa33223c4b5351e0d256e37d14b5509",
+      "tags": ["9c2f4e1a7b3d"]
+    }
+  ]
+}

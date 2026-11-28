@@ -8,7 +8,9 @@
     "node": ">=18.18"
   },
   "scripts": {
+    "predev": "npm run brand",
     "dev": "next dev",
+    "prebuild": "npm run brand",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -21,13 +23,16 @@
     "guard:literals": "tsx scripts/guard-literals.ts",
     "guard:workflows": "tsx scripts/guard-workflows.ts",
     "guard:size": "tsx scripts/guard-size.ts",
-    "verdict": "tsx scripts/verdict.ts"
+    "guard:brand": "tsx scripts/guard-brand.ts",
+    "verdict": "tsx scripts/verdict.ts",
+    "brand": "tsx scripts/brand.ts"
   },
   "dependencies": {
     "@octokit/rest": "^21.1.1",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "fflate": "^0.8.3",
+    "lucide-react": "1.70.0",
     "next": "~15.5.29",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
