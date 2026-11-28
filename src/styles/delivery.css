@@ -168,3 +168,28 @@
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
 }
+
+/* Texto secundário dentro de avisos: garante contraste AA sobre os fundos de status. */
+.notice .subtle,
+.dev-banner .subtle {
+  color: var(--text-muted);
+}
+
+.table-wrap:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 640px) {
+  /* Telas estreitas: ambientes empilhados, sem rolagem lateral. */
+  .env-flow {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    overflow-x: visible;
+  }
+  .dev-banner {
+    padding: var(--space-2) var(--space-4);
+  }
+  .pending-card {
+    padding: var(--space-3);
+  }
+}

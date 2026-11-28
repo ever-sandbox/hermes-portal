@@ -81,7 +81,15 @@ export class GitHubSource implements ReportSource {
       return !artifact.expired && runId ? [{ artifactId: artifact.id, runId }] : [];
     });
     const sbomUrls = artifactUrls(`${target.owner}/${target.repo}`, sbom?.data.artifacts ?? []);
-    const runs = await Promise.all(refs.map((ref) => this.cachedRun(monorepo, target, ref)));
+    const runs = await Promise.all(
+      refs.map((ref) =>
+        // Uma falha passageira da API (5xx) num artefato não derruba a lista inteira.
+        this.cachedRun(monorepo, target, ref).catch((error: unknown) => {
+          console.warn(`hermes-portal: execução ${ref.runId} de ${monorepo} indisponível`, error);
+          return null;
+        }),
+      ),
+    );
     return sortRuns(
       runs.flatMap((run) => (run ? [{ ...run, sbomUrl: sbomUrls.get(run.id) ?? null }] : [])),
     );

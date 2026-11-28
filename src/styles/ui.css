@@ -289,6 +289,17 @@
   background: var(--surface-hover);
 }
 
-.table tbody tr:last-child td {
+.table tbody tr:last-child td,
+.table tbody tr:last-child th {
   border-bottom: 0;
+}
+
+/* Cabeçalho de linha (primeira coluna): texto normal, não o estilo do cabeçalho da tabela. */
+.table tbody th {
+  background: transparent;
+  color: var(--text);
+  font-size: inherit;
+  font-weight: var(--weight-semibold);
+  letter-spacing: normal;
+  text-transform: none;
 }
