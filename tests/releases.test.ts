@@ -91,3 +91,13 @@ describe("fixtures de candidatas", () => {
     expect((await source.getDelivery("loja")).candidates).toEqual([]);
   });
 });
+
+describe("origem do overlay", () => {
+  it("só vale para o digest que descreve", async () => {
+    const { originOf } = await import("@/features/delivery/cell");
+    const origin = parseOrigin("alvo: x\ndigest: sha256:2\ncommit: bbb\ncandidata: 2\n");
+    expect(originOf(origin, "sha256:2")?.candidate).toBe(2);
+    expect(originOf(origin, "sha256:1")).toBeNull();
+    expect(originOf(origin, null)).toBeNull();
+  });
+});

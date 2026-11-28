@@ -117,6 +117,14 @@ function buildOf(
   };
 }
 
+/** Origem só vale para o digest que descreve (origem velha ao lado de outro digest é ignorada). */
+export function originOf(
+  origin: OverlayOrigin | null,
+  digest: string | null,
+): OverlayOrigin | null {
+  return origin && digest && origin.digest === digest ? origin : null;
+}
+
 export function cellFor(
   target: string,
   env: EnvironmentConfig,
@@ -124,7 +132,9 @@ export function cellFor(
   data: DeliveryData,
   runs: RunRecord[],
 ): DeliveryCell {
-  const { path, image, digest, change, origin } = overlayFor(data, target, env.name);
+  const overlay = overlayFor(data, target, env.name);
+  const { path, image, digest, change } = overlay;
+  const origin = originOf(overlay.origin, digest);
   const pullRequest = data.promotions.find((p) => p.number === change?.prNumber) ?? null;
   return {
     target,
