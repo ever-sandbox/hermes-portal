@@ -14,6 +14,7 @@ import "@/styles/flow.css";
 import "@/styles/overview.css";
 import "@/styles/monorepos.css";
 import "@/styles/tree.css";
+import "@/styles/delivery.css";
 
 const brand = getBrand();
 

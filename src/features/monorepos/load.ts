@@ -1,14 +1,18 @@
+import { deriveDelivery, type DeliveryView } from "@/features/delivery/derive";
 import { listTargets, type TargetSummary } from "@/features/targets/derive";
 import { teamFor } from "@/features/teams/derive";
 import { getReportSource } from "@/lib/data";
-import type { Deployment, Monorepo, RunRecord, Team } from "@/lib/data/types";
+import { EMPTY_DELIVERY } from "@/lib/data/delivery";
+import type { DeliveryData, Monorepo, RunRecord, Team } from "@/lib/data/types";
 import { summarizeMonorepo, type MonorepoSummary } from "./summary";
 
 export interface MonorepoData {
   monorepo: Monorepo;
   team: Team | null;
   runs: RunRecord[];
-  deployments: Deployment[];
+  delivery: DeliveryView;
+  /** Falha ao ler overlays/PRs do GitHub: a página mostra o motivo e segue com o resto. */
+  deliveryError: string | null;
   summary: MonorepoSummary;
   targets: TargetSummary[];
 }
@@ -18,21 +22,31 @@ export interface PortalData {
   monorepos: MonorepoData[];
 }
 
-/** Carrega um monorepo com execuções, implantações, resumo e targets. */
+async function safeDelivery(monorepo: string): Promise<[DeliveryData, string | null]> {
+  try {
+    return [await getReportSource().getDelivery(monorepo), null];
+  } catch (error) {
+    console.warn(`hermes-portal: entrega de ${monorepo} indisponível`, error);
+    return [EMPTY_DELIVERY, `não foi possível ler overlays e PRs: ${(error as Error).message}`];
+  }
+}
+
+/** Carrega um monorepo com execuções, overlays, PRs do Hermes, resumo e targets. */
 export async function loadMonorepo(monorepo: Monorepo, teams: Team[]): Promise<MonorepoData> {
-  const source = getReportSource();
-  const [runs, deployments] = await Promise.all([
-    source.listRuns(monorepo.name),
-    source.listDeployments(monorepo.name),
+  const [runs, [raw, deliveryError]] = await Promise.all([
+    getReportSource().listRuns(monorepo.name),
+    safeDelivery(monorepo.name),
   ]);
   const team = teamFor(monorepo, teams);
+  const delivery = deriveDelivery(runs, raw);
   return {
     monorepo,
     team,
     runs,
-    deployments,
-    summary: summarizeMonorepo(monorepo, runs, deployments, team),
-    targets: listTargets(monorepo.name, team, runs, deployments),
+    delivery,
+    deliveryError,
+    summary: summarizeMonorepo(monorepo, runs, raw, team),
+    targets: listTargets(monorepo.name, team, runs, delivery),
   };
 }
 

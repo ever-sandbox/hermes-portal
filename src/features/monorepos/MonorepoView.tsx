@@ -14,8 +14,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Panel } from "@/components/ui/Panel";
 import { Tabs } from "@/components/ui/Tabs";
-import { deriveEnvironmentFlow } from "@/features/environments/derive";
-import { EnvironmentFlowView } from "@/features/environments/EnvironmentFlowView";
+import { DeliveryPanel } from "@/features/delivery/DeliveryPanel";
 import { listPullRequests } from "@/features/pull-requests/explain";
 import { PullRequestList } from "@/features/pull-requests/PullRequestList";
 import { gateAnchor } from "@/features/pull-requests/GateTable";
@@ -64,7 +63,15 @@ function TreePanel({ data }: { data: MonorepoData }) {
   );
 }
 
-function TabContent({ data, tab }: { data: MonorepoData; tab: MonorepoTab }) {
+function TabContent({
+  data,
+  tab,
+  env,
+}: {
+  data: MonorepoData;
+  tab: MonorepoTab;
+  env: string | null;
+}) {
   const name = data.monorepo.name;
   if (tab === "arvore") return <TreePanel data={data} />;
   if (tab === "targets") {
@@ -78,20 +85,7 @@ function TabContent({ data, tab }: { data: MonorepoData; tab: MonorepoTab }) {
       </Panel>
     );
   }
-  if (tab === "ambientes") {
-    return (
-      <Panel
-        title="Fluxo de ambientes"
-        hint="Implantações do GitHub e imagens por digest dos relatórios do Hermes."
-      >
-        <EnvironmentFlowView
-          flow={deriveEnvironmentFlow(data.runs, data.deployments)}
-          monorepo={name}
-          sync={data.summary.environments}
-        />
-      </Panel>
-    );
-  }
+  if (tab === "ambientes") return <DeliveryPanel data={data} requested={env} />;
   if (tab === "prs") {
     return (
       <Panel title="Pull requests" flush>
@@ -107,7 +101,15 @@ function TabContent({ data, tab }: { data: MonorepoData; tab: MonorepoTab }) {
 }
 
 /** Página do monorepo no estilo da visão de aplicação do Argo CD. */
-export async function MonorepoView({ monorepo, tab }: { monorepo: Monorepo; tab: MonorepoTab }) {
+export async function MonorepoView({
+  monorepo,
+  tab,
+  env = null,
+}: {
+  monorepo: Monorepo;
+  tab: MonorepoTab;
+  env?: string | null;
+}) {
   const data = await loadMonorepo(monorepo, await getReportSource().listTeams());
   const { summary } = data;
   const pullRequests = listPullRequests(data.runs);
@@ -180,7 +182,7 @@ export async function MonorepoView({ monorepo, tab }: { monorepo: Monorepo; tab:
           },
         ]}
       />
-      <TabContent data={data} tab={tab} />
+      <TabContent data={data} tab={tab} env={env} />
     </>
   );
 }

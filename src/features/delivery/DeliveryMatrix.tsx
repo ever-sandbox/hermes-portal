@@ -1,0 +1,116 @@
+import { ArrowLeftRight, Undo2 } from "lucide-react";
+import Link from "next/link";
+import { Digest } from "@/components/Code";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { StatusPill, Tag } from "@/components/ui/StatusPill";
+import { Table } from "@/components/ui/Table";
+import { targetHref } from "@/lib/routes";
+import type { DeliveryCell, DeliveryEnvironment } from "./derive";
+import { BuildRef, OriginRef } from "./refs";
+
+function CellBadge({ cell }: { cell: DeliveryCell }) {
+  if (cell.rollback) {
+    return (
+      <StatusPill tone="warn" icon={Undo2}>
+        rollback
+      </StatusPill>
+    );
+  }
+  if (cell.matchesPrevious === false) {
+    return (
+      <StatusPill tone="warn" icon={ArrowLeftRight}>
+        difere do anterior
+      </StatusPill>
+    );
+  }
+  return null;
+}
+
+function MatrixCell({ cell }: { cell: DeliveryCell | undefined }) {
+  if (!cell?.digest) return <span className="muted">sem imagem</span>;
+  return (
+    <span className="stack-xs">
+      <Digest digest={cell.digest} />
+      <CellBadge cell={cell} />
+    </span>
+  );
+}
+
+/** Digest de cada target em cada ambiente (linhas = targets, colunas = ambientes). */
+export function DeliveryMatrix({
+  monorepo,
+  targets,
+  environments,
+}: {
+  monorepo: string;
+  targets: string[];
+  environments: DeliveryEnvironment[];
+}) {
+  if (targets.length === 0) {
+    return (
+      <EmptyState title="Nenhum target com imagem">
+        Os digests aparecem quando o Hermes publicar uma imagem e abrir o primeiro PR de promoção.
+      </EmptyState>
+    );
+  }
+  return (
+    <Table
+      caption="Digest por target e ambiente"
+      head={["Target", ...environments.map((e) => e.config.name)]}
+    >
+      {targets.map((target) => (
+        <tr key={target}>
+          <th scope="row">
+            <Link href={targetHref(monorepo, target)}>{target}</Link>
+          </th>
+          {environments.map((env) => (
+            <td key={env.config.name}>
+              <MatrixCell cell={env.cells.find((c) => c.target === target)} />
+            </td>
+          ))}
+        </tr>
+      ))}
+    </Table>
+  );
+}
+
+/** "O que está em <ambiente> e por quê": origem de cada digest, sem abrir o Actions. */
+export function WhyTable({ env, monorepo }: { env: DeliveryEnvironment; monorepo: string }) {
+  const cells = env.cells.filter((cell) => cell.digest);
+  if (cells.length === 0) {
+    return (
+      <EmptyState compact title={`Nada em ${env.config.name}`}>
+        Nenhum overlay deste ambiente declara um digest
+        {env.pending.length > 0 ? "; há PR de promoção aberto." : "."}
+      </EmptyState>
+    );
+  }
+  return (
+    <Table
+      caption={`O que está em ${env.config.name} e por quê`}
+      head={["Target", "Digest", "Construído em", "Chegou por", "Smoke"]}
+    >
+      {cells.map((cell) => (
+        <tr key={cell.target}>
+          <th scope="row">
+            <Link href={targetHref(monorepo, cell.target)}>{cell.target}</Link>
+          </th>
+          <td>
+            <Digest digest={cell.digest as string} />
+          </td>
+          <td>
+            <BuildRef cell={cell} monorepo={monorepo} />
+          </td>
+          <td>
+            <OriginRef cell={cell} />
+          </td>
+          <td>
+            <Tag title={cell.smoke ? "smoke configurado e ligado no ambiente" : "sem smoke"}>
+              {cell.smoke ? "on" : "off"}
+            </Tag>
+          </td>
+        </tr>
+      ))}
+    </Table>
+  );
+}

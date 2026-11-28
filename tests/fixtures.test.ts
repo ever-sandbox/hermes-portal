@@ -41,6 +41,6 @@ describe("fixtures", () => {
 
   it("monorepo sem execuções devolve listas vazias", async () => {
     expect(await source.listRuns("relatorios")).toEqual([]);
-    expect(await source.listDeployments("relatorios")).toEqual([]);
+    expect((await source.getDelivery("relatorios")).overlays).toEqual([]);
   });
 });

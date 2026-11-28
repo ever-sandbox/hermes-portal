@@ -1,6 +1,6 @@
 import type { CheckStatus } from "@/lib/contracts";
 import type { Tone } from "@/lib/labels";
-import type { EnvironmentFlow } from "@/features/environments/derive";
+import type { DeliveryEnvironment, DeliveryView } from "@/features/delivery/derive";
 
 /** Saúde do monorepo, no espírito do Argo CD, derivada do veredito da última execução. */
 export type Health = "healthy" | "degraded" | "unknown";
@@ -24,7 +24,7 @@ export function healthFromVerdict(verdict: CheckStatus | null | undefined): Heal
   return "degraded";
 }
 
-/** Sincronia de um ambiente: igual ao estágio anterior, com promoção pendente ou sem dados. */
+/** Sincronia de um ambiente: igual ao anterior, com promoção pendente ou sem dados. */
 export type Sync = "synced" | "pending" | "unknown";
 
 export const SYNC_LABEL: Record<Sync, string> = {
@@ -42,22 +42,22 @@ export const SYNC_TONE: Record<Sync, Tone> = {
 export interface EnvironmentSync {
   name: string;
   sync: Sync;
-  sha: string | null;
 }
 
-export function environmentSync(flow: EnvironmentFlow): EnvironmentSync[] {
-  const pendingTargets = new Set(flow.pending.map((p) => p.to));
-  return flow.environments.map((stage) => {
-    let sync: Sync = "synced";
-    if (!stage.sha) sync = "unknown";
-    else if (pendingTargets.has(stage.name)) sync = "pending";
-    return { name: stage.name, sync, sha: stage.sha };
-  });
+function syncOf(env: DeliveryEnvironment): Sync {
+  if (!env.cells.some((cell) => cell.digest)) return env.pending.length > 0 ? "pending" : "unknown";
+  if (env.pending.length > 0) return "pending";
+  // Ambiente seguinte com digest diferente (ou ainda sem digest) = algo a promover.
+  return env.cells.some((cell) => cell.matchesPrevious === false) ? "pending" : "synced";
 }
 
-/** Resumo do monorepo: pendente vence; sincronizado só se todos os ambientes têm dados. */
+/** Sincronia de cada ambiente a partir dos overlays e dos PRs abertos. */
+export function environmentSync(view: DeliveryView): EnvironmentSync[] {
+  return view.environments.map((env) => ({ name: env.config.name, sync: syncOf(env) }));
+}
+
+/** Resumo: pendente vence; sincronizado só se algum ambiente tem dados e nenhum pende. */
 export function overallSync(envs: EnvironmentSync[]): Sync {
   if (envs.some((env) => env.sync === "pending")) return "pending";
-  if (envs.length > 0 && envs.every((env) => env.sync === "synced")) return "synced";
-  return "unknown";
+  return envs.some((env) => env.sync === "synced") ? "synced" : "unknown";
 }

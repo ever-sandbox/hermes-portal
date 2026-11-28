@@ -1,5 +1,4 @@
 import type { CacheStatus, CheckStatus, Enforcement, Event, Severity } from "@/lib/contracts";
-import type { DeploymentState } from "@/lib/data/types";
 
 export type Tone = "ok" | "bad" | "warn" | "neutral";
 
@@ -51,17 +50,6 @@ export const EVENT_LABEL: Record<Event, string> = {
   schedule: "agendado",
   dispatch: "disparo manual",
   local: "local",
-};
-
-export const DEPLOYMENT_STATE_LABEL: Record<DeploymentState, string> = {
-  success: "implantado",
-  failure: "falhou",
-  error: "erro",
-  in_progress: "em andamento",
-  queued: "na fila",
-  pending: "pendente",
-  inactive: "substituído",
-  unknown: "desconhecido",
 };
 
 /** Rótulo de cada tom, para quem não distingue as cores (leitores de tela, legendas). */

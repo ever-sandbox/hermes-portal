@@ -1,13 +1,8 @@
 import type { CacheStatus, GateResult, TargetPlan } from "@/lib/contracts";
-import type { Deployment, RunRecord, Team } from "@/lib/data/types";
-import { deriveEnvironmentFlow } from "@/features/environments/derive";
+import type { RunRecord, Team } from "@/lib/data/types";
+import type { DeliveryCell, DeliveryView } from "@/features/delivery/derive";
 import { healthFromVerdict, type Health } from "@/features/monorepos/health";
 import { worstTone } from "@/features/tree/layout";
-
-/** Overlay GitOps onde o digest de cada ambiente é declarado (convenção do Hermes). */
-export function overlayPath(target: string, environment: string): string {
-  return `infra/kubernetes/kustomize/${target}/overlays/${environment}`;
-}
 
 /** Saúde do target numa execução: pelos gates dele; sem gates próprios, pelo veredito. */
 export function targetHealth(run: RunRecord, target: string): Health {
@@ -16,13 +11,6 @@ export function targetHealth(run: RunRecord, target: string): Health {
   const tone = worstTone(gates);
   if (tone === "bad") return "degraded";
   return tone === "neutral" ? "unknown" : "healthy";
-}
-
-export interface TargetEnvironment {
-  name: string;
-  digest: string | null;
-  sha: string | null;
-  overlay: string;
 }
 
 export interface TargetSummary {
@@ -34,7 +22,8 @@ export interface TargetSummary {
   lastRun: RunRecord | null;
   health: Health;
   cache: CacheStatus;
-  environments: TargetEnvironment[];
+  /** Digest e origem em cada ambiente (vazio se o target não publica imagem). */
+  environments: DeliveryCell[];
 }
 
 export interface TargetHistoryEntry {
@@ -62,18 +51,9 @@ export function targetHistory(runs: RunRecord[], target: string): TargetHistoryE
   });
 }
 
-/** Digest do target em cada ambiente (implantação → relatório de push → artefato). */
-export function targetEnvironments(
-  runs: RunRecord[],
-  deployments: Deployment[],
-  target: string,
-): TargetEnvironment[] {
-  return deriveEnvironmentFlow(runs, deployments).environments.map((stage) => ({
-    name: stage.name,
-    sha: stage.sha,
-    digest: stage.artifacts.find((a) => a.target === target)?.digest ?? null,
-    overlay: overlayPath(target, stage.name),
-  }));
+/** Células do target em cada ambiente (vazio se o target não publica imagem). */
+export function targetEnvironments(view: DeliveryView, target: string): DeliveryCell[] {
+  return view.environments.flatMap((env) => env.cells.filter((cell) => cell.target === target));
 }
 
 /** Todos os targets conhecidos do monorepo (definição mais recente de cada um). */
@@ -81,7 +61,7 @@ export function listTargets(
   monorepo: string,
   team: Team | null,
   runs: RunRecord[],
-  deployments: Deployment[],
+  view: DeliveryView,
 ): TargetSummary[] {
   const seen = new Map<string, TargetPlan>();
   for (const run of runs) {
@@ -99,7 +79,7 @@ export function listTargets(
         lastRun: last?.run ?? null,
         health: last?.health ?? "unknown",
         cache: last?.cache ?? "unknown",
-        environments: targetEnvironments(runs, deployments, plan.id),
+        environments: targetEnvironments(view, plan.id),
       };
     });
 }

@@ -1,10 +1,9 @@
 import "server-only";
 import { Octokit } from "@octokit/rest";
 import { validateReport } from "@/lib/contracts/validate";
-import { sortDeployments, sortRuns } from "@/lib/data/sort";
+import { sortRuns } from "@/lib/data/sort";
 import type {
   DeliveryData,
-  Deployment,
   Governance,
   Monorepo,
   Team,
@@ -18,7 +17,7 @@ import { extractReportJson, REPORT_ARTIFACT_NAME } from "./artifact";
 import { TtlCache } from "./cache";
 import type { GitHubConfig } from "./config";
 import { readDelivery, readFile } from "./delivery";
-import { toDeployment, toReleases } from "./mappers";
+import { toReleases } from "./mappers";
 
 const PAGE_SIZE = 30;
 /** Overlays e PRs mudam a cada promoção: cache curto. */
@@ -93,26 +92,6 @@ export class GitHubSource implements ReportSource {
     if (!target) return [];
     const { data } = await this.octokit.rest.repos.listReleases({ ...target, per_page: PAGE_SIZE });
     return toReleases(data);
-  }
-
-  async listDeployments(monorepo: string): Promise<Deployment[]> {
-    const target = this.resolve(monorepo);
-    if (!target) return [];
-    const { data } = await this.octokit.rest.repos.listDeployments({
-      ...target,
-      per_page: PAGE_SIZE,
-    });
-    const deployments = await Promise.all(
-      data.map(async (deployment) => {
-        const statuses = await this.octokit.rest.repos.listDeploymentStatuses({
-          ...target,
-          deployment_id: deployment.id,
-          per_page: 1,
-        });
-        return toDeployment(deployment, statuses.data[0]);
-      }),
-    );
-    return sortDeployments(deployments);
   }
 
   async getDelivery(monorepo: string): Promise<DeliveryData> {

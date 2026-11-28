@@ -43,19 +43,6 @@ export interface Release {
   body: string;
 }
 
-export type DeploymentState =
-  "success" | "failure" | "error" | "in_progress" | "queued" | "pending" | "inactive" | "unknown";
-
-export interface Deployment {
-  id: string;
-  environment: string;
-  sha: string;
-  ref: string;
-  createdAt: string;
-  state: DeploymentState;
-  url: string | null;
-}
-
 /** Fonte de dados do portal. Somente leitura, sempre. */
 export interface ReportSource {
   readonly kind: "fixtures" | "github";
@@ -66,8 +53,6 @@ export interface ReportSource {
   listRuns(monorepo: string): Promise<RunRecord[]>;
   getRun(monorepo: string, id: string): Promise<RunRecord | null>;
   listReleases(monorepo: string): Promise<Release[]>;
-  /** Implantações do monorepo, da mais recente para a mais antiga. */
-  listDeployments(monorepo: string): Promise<Deployment[]>;
   /** `hermes.yml`, digest de cada overlay GitOps e PRs de promoção/rollback do Hermes. */
   getDelivery(monorepo: string): Promise<DeliveryData>;
   /** Governança da org (`hermes-org.yml`): hoje, o modo desenvolvimento. */

@@ -18,11 +18,13 @@ function Environments({ target }: { target: TargetSummary }) {
     <ul className="env-dots" aria-label="Imagem por ambiente">
       {target.environments.map((env) => (
         <li
-          key={env.name}
-          title={env.digest ? `${env.name}: ${env.digest}` : `${env.name}: sem imagem`}
+          key={env.environment}
+          title={
+            env.digest ? `${env.environment}: ${env.digest}` : `${env.environment}: sem imagem`
+          }
         >
-          <Dot tone={env.digest ? "ok" : "neutral"} />
-          <span>{env.name}</span>
+          <Dot tone={env.digest ? (env.rollback ? "warn" : "ok") : "neutral"} />
+          <span>{env.environment}</span>
           <span className="visually-hidden">{env.digest ? ": com imagem" : ": sem imagem"}</span>
         </li>
       ))}

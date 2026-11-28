@@ -83,10 +83,10 @@ export default async function TargetPage({ params }: Props) {
         <Panel
           title="Imagem por ambiente"
           icon={<ImageIcon size={16} aria-hidden />}
-          hint="Digest declarado no overlay GitOps de cada ambiente (implantação → build de push)."
+          hint="Digest lido do overlay GitOps de cada ambiente, com o build que o publicou e o PR que o levou até lá."
           flush
         >
-          <TargetEnvironmentsTable environments={target.environments} />
+          <TargetEnvironmentsTable monorepo={monorepo.name} environments={target.environments} />
         </Panel>
         <div className="grid-2">
           <Panel title="Por que entrou no último plano">
