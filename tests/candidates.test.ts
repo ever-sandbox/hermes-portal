@@ -74,7 +74,7 @@ describe("candidatas", () => {
       from: "homolog",
       to: "prod",
       commit: null,
-      targets: [{ target: "api", image: null, digest: "sha256:a" }],
+      targets: [{ target: "api", image: null, digest: "sha256:a", version: "1.2.0" }],
       merged: true,
       prNumber: 3,
     };

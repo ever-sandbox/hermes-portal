@@ -101,3 +101,16 @@ describe("origem do overlay", () => {
     expect(originOf(origin, null)).toBeNull();
   });
 });
+
+describe("versão liberada", () => {
+  it("tag e link do GitHub Release por target", async () => {
+    const { releaseTag, releaseUrl } = await import("@/lib/data/releases");
+    expect(releaseTag("loja-api", "1.2.0")).toBe("loja-api/v1.2.0");
+    expect(releaseTag("root", "0.1.0")).toBe("v0.1.0");
+    expect(releaseUrl("https://github.com/acme/loja/actions/runs/9", "loja-api", "1.2.0")).toBe(
+      "https://github.com/acme/loja/releases/tag/loja-api/v1.2.0",
+    );
+    expect(releaseUrl(null, "loja-api", "1.2.0")).toBeNull();
+    expect(parseOrigin("alvo: x\nversao: 1.2.0\n").version).toBe("1.2.0");
+  });
+});

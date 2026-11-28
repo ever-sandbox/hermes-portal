@@ -9,10 +9,11 @@ export type Image = string;
 export type Signed = boolean;
 export type Tags = string[];
 export type Target = string;
+export type Version = string | null;
 export type Artifacts = Artifact[];
 export type Delivery = string[];
 export type Ref = string;
-export type Version = string;
+export type Version1 = string;
 /**
  * Códigos de saída documentados, iguais em todo comando do Hermes.
  *
@@ -138,6 +139,11 @@ export type Environment = string;
 export type Ok = boolean;
 export type Target2 = string;
 export type Smoke = SmokeEntry[];
+export type Level = "" | "patch" | "minor" | "major";
+export type Previous = string | null;
+export type Target3 = string;
+export type Version2 = string;
+export type Versions = VersionInfo[];
 /**
  * Se o resultado veio de cache ou foi executado agora; independente de ``CheckStatus``.
  *
@@ -163,6 +169,7 @@ export interface HermesReportV1 {
   security?: SecurityInfo | null;
   smoke?: Smoke;
   verdict: CheckStatus;
+  versions?: Versions;
 }
 /**
  * Imagem publicada; referenciada sempre por digest.
@@ -176,6 +183,7 @@ export interface Artifact {
   signed?: Signed;
   tags?: Tags;
   target: Target;
+  version?: Version;
 }
 /**
  * Versão do engine que produziu o relatório.
@@ -185,7 +193,7 @@ export interface Artifact {
  */
 export interface EngineInfo {
   ref: Ref;
-  version: Version;
+  version: Version1;
 }
 /**
  * Achado serializado.
@@ -287,4 +295,16 @@ export interface SmokeEntry {
   environment: Environment;
   ok: Ok;
   target: Target2;
+}
+/**
+ * Versão SemVer calculada para um target do plano (no PR, é a versão prevista).
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "VersionInfo".
+ */
+export interface VersionInfo {
+  level?: Level;
+  previous?: Previous;
+  target: Target3;
+  version: Version2;
 }

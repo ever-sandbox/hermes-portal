@@ -26,6 +26,8 @@ export interface DeliveryCell {
   buildSha: string | null;
   /** Imagem assinada (cosign keyless): da origem, senão do relatório; `null` sem dados. */
   signed: boolean | null;
+  /** Versão SemVer do build: da origem, senão do artefato no relatório (engine v0.17+). */
+  version: string | null;
   /** Candidata aceita que levou este digest ao ambiente (ADR 0012), se houver. */
   candidate: CandidateView | null;
   change: OverlayChange | null;
@@ -101,6 +103,17 @@ function runFromOrigin(runs: RunRecord[], origin: OverlayOrigin | null): RunReco
   return runs.find((run) => run.id === runId) ?? null;
 }
 
+function versionOf(
+  origin: OverlayOrigin | null,
+  build: RunRecord | null,
+  target: string,
+  digest: string | null,
+): string | null {
+  if (origin?.version) return origin.version;
+  const artifacts = build?.report.artifacts ?? [];
+  return artifacts.find((a) => a.target === target && a.digest === digest)?.version ?? null;
+}
+
 /** Build pela origem do overlay (fonte primária) ou pela busca nos relatórios. */
 function buildOf(
   runs: RunRecord[],
@@ -114,6 +127,7 @@ function buildOf(
     build,
     buildSha: origin?.commit ?? build?.report.run.sha ?? null,
     signed: origin?.signed ?? fromReport,
+    version: versionOf(origin, build, target, digest),
   };
 }
 
