@@ -47,6 +47,7 @@ export function toPromotion(raw: RawPull): PromotionPullRequest | null {
     hermesCi: "missing",
     mergeState: "unknown",
     autoMerge: Boolean(raw.auto_merge),
+    targets: [],
   };
 }
 
@@ -111,7 +112,9 @@ export function hermesCiState(statuses: RawStatus[], checkRuns: RawCheckRun[]): 
   const status = statuses.find((s) => s.context === HERMES_CI);
   if (status) return fromStatus(status.state);
   const run = checkRuns.find((r) => r.name === HERMES_CI);
-  return run ? fromCheckRun(run) : "missing";
+  if (run) return fromCheckRun(run);
+  // O status só é publicado no fim; com jobs do workflow ainda rodando, está a caminho.
+  return checkRuns.some((r) => r.status !== "completed") ? "pending" : "missing";
 }
 
 const MERGE_STATES: Record<string, MergeState> = {

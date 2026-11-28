@@ -149,6 +149,8 @@ describe("PRs do Hermes", () => {
     expect(hermesCiState([], [run])).toBe("failure");
     expect(hermesCiState([], [{ ...run, status: "in_progress" }])).toBe("pending");
     expect(hermesCiState([{ context: "outro", state: "error" }], [])).toBe("missing");
+    const other = { name: "hermes / plano e gates", status: "in_progress", conclusion: null };
+    expect(hermesCiState([], [other])).toBe("pending");
     expect(toMergeState("dirty")).toBe("conflict");
     expect(toMergeState(undefined)).toBe("unknown");
   });

@@ -16,7 +16,8 @@
     "approvals": [],
     "hermesCi": "failure",
     "mergeState": "blocked",
-    "autoMerge": false
+    "autoMerge": false,
+    "targets": ["app-motorista", "rastreio-api", "roteirizador"]
   },
   {
     "number": 18,
@@ -35,7 +36,8 @@
     "approvals": [],
     "hermesCi": "missing",
     "mergeState": "unknown",
-    "autoMerge": false
+    "autoMerge": false,
+    "targets": []
   },
   {
     "number": 17,
@@ -54,7 +56,8 @@
     "approvals": [],
     "hermesCi": "missing",
     "mergeState": "unknown",
-    "autoMerge": false
+    "autoMerge": false,
+    "targets": []
   },
   {
     "number": 16,
@@ -73,7 +76,8 @@
     "approvals": [],
     "hermesCi": "missing",
     "mergeState": "unknown",
-    "autoMerge": false
+    "autoMerge": false,
+    "targets": []
   },
   {
     "number": 15,
@@ -92,7 +96,8 @@
     "approvals": [],
     "hermesCi": "missing",
     "mergeState": "unknown",
-    "autoMerge": true
+    "autoMerge": true,
+    "targets": []
   },
   {
     "number": 12,
@@ -117,6 +122,7 @@
     ],
     "hermesCi": "missing",
     "mergeState": "unknown",
-    "autoMerge": false
+    "autoMerge": false,
+    "targets": []
   }
 ]

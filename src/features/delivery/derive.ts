@@ -25,6 +25,8 @@ export interface DeliveryCell {
   /** PR que levou o digest ao ambiente (promoção ou rollback). */
   pullRequest: PromotionPullRequest | null;
   rollback: boolean;
+  /** PR aberto que vai trocar este digest (altera o overlay deste target neste ambiente). */
+  incoming: PromotionPullRequest | null;
   /** Mesmo digest do ambiente anterior; `null` no primeiro ambiente ou sem digest. */
   matchesPrevious: boolean | null;
   /** Smoke roda neste ambiente para este target (`smoke: true` + `alvos.smoke`). */
@@ -124,6 +126,10 @@ function overlayFor(data: DeliveryData, target: string, env: string): Overlay {
   );
 }
 
+function isIncoming(pr: PromotionPullRequest, target: string, env: string): boolean {
+  return pr.state === "open" && pr.environment === env && pr.targets.includes(target);
+}
+
 function cellFor(
   target: string,
   env: EnvironmentConfig,
@@ -143,6 +149,7 @@ function cellFor(
     change,
     pullRequest,
     rollback: isRollback(pullRequest, change),
+    incoming: data.promotions.find((p) => isIncoming(p, target, env.name)) ?? null,
     matchesPrevious: sameDigest(previous, digest),
     smoke: env.smoke && Boolean(data.config?.smokeTargets.includes(target)),
   };

@@ -122,12 +122,15 @@ async function enrich(
   const enriched = { ...pr, approvals, mergedBy: pull.data.merged_by?.login ?? null };
   if (pr.state !== "open") return enriched;
   const ref = { ...repo, ref: pull.data.head.sha };
-  const [statuses, checks] = await Promise.all([
+  const [statuses, checks, files] = await Promise.all([
     octokit.rest.repos.getCombinedStatusForRef({ ...ref, per_page: 100 }),
     octokit.rest.checks.listForRef({ ...ref, per_page: 100 }),
+    octokit.rest.pulls.listFiles({ ...n, per_page: 100 }),
   ]);
+  const targets = files.data.flatMap((f) => parseOverlayFile(f.filename)?.target ?? []);
   return {
     ...enriched,
+    targets: [...new Set(targets)].sort(),
     hermesCi: hermesCiState(statuses.data.statuses, checks.data.check_runs),
     mergeState: toMergeState(pull.data.mergeable_state),
   };

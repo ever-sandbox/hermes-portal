@@ -88,6 +88,8 @@ export interface PromotionPullRequest {
   hermesCi: CheckState;
   mergeState: MergeState;
   autoMerge: boolean;
+  /** Targets cujos overlays o PR altera (só para PRs abertos). */
+  targets: string[];
 }
 
 export interface DeliveryData {

@@ -1,8 +1,10 @@
-import { Users } from "lucide-react";
+import { GitPullRequestArrow, Users } from "lucide-react";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Panel } from "@/components/ui/Panel";
+import { PendingPromotions, pendingItems } from "@/features/delivery/PendingPromotions";
+import { loadGovernance } from "@/features/governance/load";
 import { loadPortal } from "@/features/monorepos/load";
 import { MonorepoTiles } from "@/features/monorepos/MonorepoTiles";
 import { HEALTH_LABEL, HEALTH_TONE } from "@/features/monorepos/health";
@@ -17,13 +19,20 @@ import { OverviewBand } from "./OverviewBand";
 
 /** Visão geral: todos os times e seus monorepos, com filtro por time (`?time=`). */
 export async function OverviewView({ team }: { team: string }) {
-  const { teams, monorepos } = await loadPortal();
+  const [{ teams, monorepos }, { status }] = await Promise.all([loadPortal(), loadGovernance()]);
   const scoped = team ? monorepos.filter((m) => teamSlug(m.team) === team) : monorepos;
   const summaries = scoped.map((m) => m.summary);
   const targets = scoped.reduce((sum, m) => sum + m.targets.length, 0);
   const groups = groupByTeam(summaries, teams).filter((g) => !team || teamSlug(g.team) === team);
   const runs = sortRuns(scoped.flatMap((m) => m.runs)).slice(0, 8);
   const now = Date.now();
+  const pending = scoped.flatMap((m) =>
+    pendingItems(
+      m.monorepo.name,
+      m.delivery.pending,
+      m.delivery.environments.map((e) => e.config),
+    ),
+  );
   const source = getReportSource().kind === "github" ? "GitHub" : "exemplos locais";
   return (
     <div className="stack">
@@ -57,6 +66,13 @@ export async function OverviewView({ team }: { team: string }) {
           </Link>
         ))}
       </nav>
+      <Panel
+        title="Promoções pendentes"
+        icon={<GitPullRequestArrow size={16} aria-hidden />}
+        hint="PRs abertos pelo Hermes em todos os monorepos do escopo e o que falta para entrarem."
+      >
+        <PendingPromotions items={pending} devMode={status === "active"} showMonorepo />
+      </Panel>
       {groups.map((group) => (
         <Panel
           key={teamSlug(group.team)}
