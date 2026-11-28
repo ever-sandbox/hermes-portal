@@ -1,0 +1,15 @@
+# Exemplo fictício (org acme). Formato: hermes-org.yml v1 do hermes-engine.
+version: 1
+engine:
+  repo: acme/hermes-engine
+  ref: hermes/v0.9.1
+registry: ghcr.io/acme
+aprovadores_padrao: [acme/plataforma]
+seguranca:
+  nivel_minimo: wood
+governanca:
+  repositorios: [loja-web, loja, estoque, frota, relatorios]
+  aprovacoes_minimas: 1
+  modo_dev:
+    expira: 2026-12-31
+    motivo: validação inicial da plataforma com uma única pessoa

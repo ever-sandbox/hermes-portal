@@ -1,0 +1,110 @@
+[
+  {
+    "target": "app-motorista",
+    "environment": "dev",
+    "image": "ghcr.io/acme/frota/app-motorista",
+    "digest": "sha256:8301994a9d5684a704b060a381888276faa33223c4b5351e0d256e37d14b5509",
+    "change": {
+      "sha": "d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2",
+      "message": "hermes: promover dev (9c2f4e1) (#15)",
+      "committedAt": "2026-11-26T09:20:00Z",
+      "prNumber": 15
+    }
+  },
+  {
+    "target": "app-motorista",
+    "environment": "homolog",
+    "image": "ghcr.io/acme/frota/app-motorista",
+    "digest": "sha256:8301994a9d5684a704b060a381888276faa33223c4b5351e0d256e37d14b5509",
+    "change": {
+      "sha": "e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3",
+      "message": "hermes: promover homolog (f3a91c0) (#16)",
+      "committedAt": "2026-11-26T10:40:00Z",
+      "prNumber": 16
+    }
+  },
+  {
+    "target": "app-motorista",
+    "environment": "prod",
+    "image": "ghcr.io/acme/frota/app-motorista",
+    "digest": "sha256:2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b",
+    "change": {
+      "sha": "a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5",
+      "message": "hermes: promover prod (0b4e8a1) (#12)",
+      "committedAt": "2026-11-19T16:10:00Z",
+      "prNumber": 12
+    }
+  },
+  {
+    "target": "rastreio-api",
+    "environment": "dev",
+    "image": "ghcr.io/acme/frota/rastreio-api",
+    "digest": "sha256:ffa990e0eb56092cb90a98939da5c5b6b5c961622fd6a62bc51dd4ad44a353ff",
+    "change": {
+      "sha": "d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2",
+      "message": "hermes: promover dev (9c2f4e1) (#15)",
+      "committedAt": "2026-11-26T09:20:00Z",
+      "prNumber": 15
+    }
+  },
+  {
+    "target": "rastreio-api",
+    "environment": "homolog",
+    "image": "ghcr.io/acme/frota/rastreio-api",
+    "digest": "sha256:ffa990e0eb56092cb90a98939da5c5b6b5c961622fd6a62bc51dd4ad44a353ff",
+    "change": {
+      "sha": "e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3",
+      "message": "hermes: promover homolog (f3a91c0) (#16)",
+      "committedAt": "2026-11-26T10:40:00Z",
+      "prNumber": 16
+    }
+  },
+  {
+    "target": "rastreio-api",
+    "environment": "prod",
+    "image": "ghcr.io/acme/frota/rastreio-api",
+    "digest": "sha256:7c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d",
+    "change": {
+      "sha": "a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5",
+      "message": "hermes: promover prod (0b4e8a1) (#12)",
+      "committedAt": "2026-11-19T16:10:00Z",
+      "prNumber": 12
+    }
+  },
+  {
+    "target": "roteirizador",
+    "environment": "dev",
+    "image": "ghcr.io/acme/frota/roteirizador",
+    "digest": "sha256:68e8e73bc8f214c709c480d8ff2f03f33e964d25eff6c5145693e27cbd5aaf62",
+    "change": {
+      "sha": "d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2",
+      "message": "hermes: promover dev (9c2f4e1) (#15)",
+      "committedAt": "2026-11-26T09:20:00Z",
+      "prNumber": 15
+    }
+  },
+  {
+    "target": "roteirizador",
+    "environment": "homolog",
+    "image": "ghcr.io/acme/frota/roteirizador",
+    "digest": "sha256:4b0e7d2c9a8f6e5d4c3b2a1908f7e6d5c4b3a2918f7e6d5c4b3a29180f7e6d5c",
+    "change": {
+      "sha": "f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4",
+      "message": "hermes: rollback homolog (a7d02be) (#18)",
+      "committedAt": "2026-11-26T11:30:00Z",
+      "prNumber": 18
+    }
+  },
+  {
+    "target": "roteirizador",
+    "environment": "prod",
+    "image": "ghcr.io/acme/frota/roteirizador",
+    "digest": "sha256:4b0e7d2c9a8f6e5d4c3b2a1908f7e6d5c4b3a2918f7e6d5c4b3a29180f7e6d5c",
+    "change": {
+      "sha": "a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5",
+      "message": "hermes: promover prod (0b4e8a1) (#12)",
+      "committedAt": "2026-11-19T16:10:00Z",
+      "prNumber": 12
+    }
+  }
+]

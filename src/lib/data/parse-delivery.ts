@@ -1,0 +1,141 @@
+import { parse } from "yaml";
+import {
+  SECURITY_LEVELS,
+  type DevMode,
+  type EnvironmentConfig,
+  type PromotionKind,
+  type RepoConfig,
+  type SecurityLevel,
+} from "./delivery";
+
+/** Raiz dos overlays GitOps (convenção do engine). */
+export const OVERLAY_ROOT = "infra/kubernetes/kustomize";
+const OVERLAY_FILE =
+  /^infra\/kubernetes\/kustomize\/([^/]+)\/overlays\/([^/]+)\/kustomization\.yaml$/;
+
+export function overlayFile(target: string, environment: string): string {
+  return `${OVERLAY_ROOT}/${target}/overlays/${environment}/kustomization.yaml`;
+}
+
+/** `(target, ambiente)` de um caminho de overlay, ou `null`. */
+export function parseOverlayFile(path: string): { target: string; environment: string } | null {
+  const match = OVERLAY_FILE.exec(path);
+  return match?.[1] && match[2] ? { target: match[1], environment: match[2] } : null;
+}
+
+type Dict = Record<string, unknown>;
+
+function dict(value: unknown): Dict {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Dict) : {};
+}
+
+function list(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
+function text(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+/** YAML que não é um mapa vira `{}`; YAML inválido lança com a mensagem do parser. */
+function parseYamlDict(source: string): Dict {
+  return dict(parse(source));
+}
+
+/** Imagem e digest do overlay (primeira imagem com `digest`). */
+export function parseOverlay(source: string): { image: string | null; digest: string | null } {
+  const images = list(parseYamlDict(source).images).map(dict);
+  const pinned = images.find((image) => text(image.digest)) ?? images[0];
+  return { image: text(pinned?.name), digest: text(pinned?.digest) };
+}
+
+function securityLevel(value: unknown): SecurityLevel | null {
+  return SECURITY_LEVELS.find((level) => level === value) ?? null;
+}
+
+function environment(raw: Dict, frozen: Set<string>): EnvironmentConfig | null {
+  const name = text(raw.nome);
+  if (!name) return null;
+  return {
+    name,
+    promotesFrom: text(raw.promove_de),
+    automatic: raw.automatico === true,
+    production: raw.producao === true,
+    smoke: raw.smoke === true,
+    approvers: list(raw.aprovadores).filter((a): a is string => typeof a === "string"),
+    frozen: frozen.has(name),
+  };
+}
+
+/** O que o portal usa do `hermes.yml` v2 (campos desconhecidos são ignorados). */
+export function parseRepoConfig(source: string): RepoConfig {
+  const root = parseYamlDict(source);
+  const cycle = dict(root.ciclo);
+  const frozen = new Set(list(dict(cycle.entrega).pausar).map(String));
+  const security = dict(root.seguranca);
+  return {
+    product: text(root.produto),
+    environments: list(cycle.ambientes)
+      .map((raw) => environment(dict(raw), frozen))
+      .filter((env): env is EnvironmentConfig => env !== null),
+    securityLevel: securityLevel(security.nivel),
+    securityMode: text(security.modo),
+    smokeTargets: Object.keys(dict(dict(root.alvos).smoke)).sort(),
+    engineRef: text(dict(root.engine).ref),
+  };
+}
+
+function isoDate(value: unknown): string | null {
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  const raw = text(value);
+  return raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : null;
+}
+
+/** `governanca.modo_dev` do `hermes-org.yml`, ou `null` se não declarado. */
+export function parseDevMode(source: string): DevMode | null {
+  const devMode = dict(dict(parseYamlDict(source).governanca).modo_dev);
+  const expires = isoDate(devMode.expira);
+  if (!expires) return null;
+  return {
+    expires,
+    reason: text(devMode.motivo),
+    selfApproval: devMode.autoaprovacao !== false,
+  };
+}
+
+const PROMOTION_TITLE = /^hermes: promover ([a-z0-9-]+) \(([0-9a-f]{7,40})\)/;
+const ROLLBACK_TITLE =
+  /^(?:hermes|chore\(hermes\)): rollback\b(?: ([a-z0-9-]+))?(?: \(([0-9a-f]{7,40})\))?/;
+
+/** Tipo, ambiente e commit de um PR do Hermes pelo título; `null` se não for do Hermes. */
+export function parsePromotionTitle(
+  title: string,
+): { kind: PromotionKind; environment: string | null; sha7: string | null } | null {
+  const promotion = PROMOTION_TITLE.exec(title);
+  if (promotion) {
+    return { kind: "promotion", environment: promotion[1] ?? null, sha7: promotion[2] ?? null };
+  }
+  const rollback = ROLLBACK_TITLE.exec(title);
+  if (rollback) {
+    return { kind: "rollback", environment: rollback[1] ?? null, sha7: rollback[2] ?? null };
+  }
+  return null;
+}
+
+/** Número do PR no fim da primeira linha de um commit de squash (`… (#36)`). */
+export function prNumberFromMessage(message: string): number | null {
+  const match = /\(#(\d+)\)\s*$/.exec(message.split("\n")[0] ?? "");
+  return match?.[1] ? Number(match[1]) : null;
+}
+
+/** Validade do modo dev do engine: ativo só até a data e nunca por mais de 90 dias. */
+export const DEV_MODE_MAX_DAYS = 90;
+
+export type DevModeStatus = "active" | "expired" | "too-long" | "off";
+
+export function devModeStatus(devMode: DevMode | null, today: string): DevModeStatus {
+  if (!devMode) return "off";
+  if (devMode.expires < today) return "expired";
+  const days = (Date.parse(devMode.expires) - Date.parse(today)) / 86_400_000;
+  return days > DEV_MODE_MAX_DAYS ? "too-long" : "active";
+}

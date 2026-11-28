@@ -1,0 +1,14 @@
+[
+  {
+    "target": "apps-api",
+    "environment": "dev",
+    "image": "ghcr.io/acme/loja/apps-api",
+    "digest": "sha256:9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d",
+    "change": {
+      "sha": "b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6",
+      "message": "hermes: promover dev (8f7829e) (#3)",
+      "committedAt": "2026-11-28T04:24:00Z",
+      "prNumber": 3
+    }
+  }
+]

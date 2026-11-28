@@ -1,4 +1,7 @@
 import type { HermesReport } from "@/lib/contracts";
+import type { DeliveryData, Governance } from "./delivery";
+
+export type * from "./delivery";
 
 /** Um monorepo é um repositório que publica relatórios do Hermes. */
 export interface Monorepo {
@@ -65,4 +68,8 @@ export interface ReportSource {
   listReleases(monorepo: string): Promise<Release[]>;
   /** Implantações do monorepo, da mais recente para a mais antiga. */
   listDeployments(monorepo: string): Promise<Deployment[]>;
+  /** `hermes.yml`, digest de cada overlay GitOps e PRs de promoção/rollback do Hermes. */
+  getDelivery(monorepo: string): Promise<DeliveryData>;
+  /** Governança da org (`hermes-org.yml`): hoje, o modo desenvolvimento. */
+  getGovernance(): Promise<Governance>;
 }

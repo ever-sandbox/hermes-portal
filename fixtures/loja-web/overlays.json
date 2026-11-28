@@ -1,0 +1,74 @@
+[
+  {
+    "target": "checkout-api",
+    "environment": "dev",
+    "image": "ghcr.io/acme/loja-web/checkout-api",
+    "digest": "sha256:83623d0ba8a6ffbed7e2c35940d88243ccbd3a3980bf18b58945b66212b8e460",
+    "change": {
+      "sha": "e1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4",
+      "message": "hermes: promover dev (d400c7e) (#45)",
+      "committedAt": "2026-11-27T10:28:00Z",
+      "prNumber": 45
+    }
+  },
+  {
+    "target": "checkout-api",
+    "environment": "homolog",
+    "image": "ghcr.io/acme/loja-web/checkout-api",
+    "digest": "sha256:a6200ccd32ff7619a49ae762222d9800b679949ba9004649937406601513e492",
+    "change": {
+      "sha": "b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0",
+      "message": "hermes: promover homolog (b28b7af) (#40)",
+      "committedAt": "2026-11-21T13:55:00Z",
+      "prNumber": 40
+    }
+  },
+  {
+    "target": "checkout-api",
+    "environment": "prod",
+    "image": "ghcr.io/acme/loja-web/checkout-api",
+    "digest": "sha256:a6200ccd32ff7619a49ae762222d9800b679949ba9004649937406601513e492",
+    "change": {
+      "sha": "c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1",
+      "message": "hermes: promover prod (b28b7af) (#41)",
+      "committedAt": "2026-11-24T10:58:00Z",
+      "prNumber": 41
+    }
+  },
+  {
+    "target": "vitrine",
+    "environment": "dev",
+    "image": "ghcr.io/acme/loja-web/vitrine",
+    "digest": "sha256:1f4c1f45fd47e57867694272ba393f5764226e86f1ed53652bc447118d6c11e0",
+    "change": {
+      "sha": "e1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4",
+      "message": "hermes: promover dev (d400c7e) (#45)",
+      "committedAt": "2026-11-27T10:28:00Z",
+      "prNumber": 45
+    }
+  },
+  {
+    "target": "vitrine",
+    "environment": "homolog",
+    "image": "ghcr.io/acme/loja-web/vitrine",
+    "digest": "sha256:1048b5410f9498d2ee4dcafd96cfa9e12c64e961afa83300f3cf4d6009d33d2d",
+    "change": {
+      "sha": "b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0",
+      "message": "hermes: promover homolog (b28b7af) (#40)",
+      "committedAt": "2026-11-21T13:55:00Z",
+      "prNumber": 40
+    }
+  },
+  {
+    "target": "vitrine",
+    "environment": "prod",
+    "image": "ghcr.io/acme/loja-web/vitrine",
+    "digest": "sha256:1048b5410f9498d2ee4dcafd96cfa9e12c64e961afa83300f3cf4d6009d33d2d",
+    "change": {
+      "sha": "c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1",
+      "message": "hermes: promover prod (b28b7af) (#41)",
+      "committedAt": "2026-11-24T10:58:00Z",
+      "prNumber": 41
+    }
+  }
+]
