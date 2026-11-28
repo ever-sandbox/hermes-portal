@@ -24,6 +24,14 @@ export interface Team {
   monorepos: string[];
 }
 
+/** Times e de onde vieram; `notice` explica uma degradação (mostrado na interface). */
+export interface TeamDirectory {
+  teams: Team[];
+  /** `github` (times da org), `file` (teams.json) ou `none`. */
+  origin: "github" | "file" | "none";
+  notice: string | null;
+}
+
 /** Uma execução do Hermes: o relatório e o contexto que vem do GitHub. */
 export interface RunRecord {
   /** ID da execução do workflow no GitHub. */
@@ -48,7 +56,7 @@ export interface ReportSource {
   readonly kind: "fixtures" | "github";
   listMonorepos(): Promise<Monorepo[]>;
   /** Times e seus monorepos; monorepo sem time aparece como "sem time". */
-  listTeams(): Promise<Team[]>;
+  listTeams(): Promise<TeamDirectory>;
   /** Execuções do monorepo, da mais recente para a mais antiga. */
   listRuns(monorepo: string): Promise<RunRecord[]>;
   getRun(monorepo: string, id: string): Promise<RunRecord | null>;

@@ -15,7 +15,7 @@ import { FixtureSource } from "@/lib/fixtures/fixture-source";
 const source = new FixtureSource("fixtures");
 
 async function everything() {
-  const [monorepos, teams] = await Promise.all([source.listMonorepos(), source.listTeams()]);
+  const [monorepos, { teams }] = await Promise.all([source.listMonorepos(), source.listTeams()]);
   const data = await Promise.all(
     monorepos.map(async (m) => {
       const [runs, delivery] = await Promise.all([

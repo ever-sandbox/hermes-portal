@@ -6,7 +6,7 @@ import type {
   DeliveryData,
   Governance,
   Monorepo,
-  Team,
+  TeamDirectory,
   Release,
   ReportSource,
   RunRecord,
@@ -17,6 +17,7 @@ import { extractReportJson, REPORT_ARTIFACT_NAME } from "./artifact";
 import { TtlCache } from "./cache";
 import type { GitHubConfig } from "./config";
 import { readDelivery, readFile } from "./delivery";
+import { readTeams } from "./teams";
 import { toReleases } from "./mappers";
 
 const PAGE_SIZE = 30;
@@ -45,6 +46,7 @@ export class GitHubSource implements ReportSource {
   private readonly reports = new Map<number, Promise<RunRecord | null>>();
   private readonly delivery = new TtlCache<DeliveryData>(DELIVERY_TTL_MS);
   private readonly governance = new TtlCache<Governance>(GOVERNANCE_TTL_MS);
+  private readonly teams = new TtlCache<TeamDirectory>(GOVERNANCE_TTL_MS);
 
   constructor(private readonly config: GitHubConfig) {
     this.octokit = new Octokit({ auth: config.token, userAgent: "hermes-portal" });
@@ -58,12 +60,11 @@ export class GitHubSource implements ReportSource {
     }));
   }
 
-  /**
-   * TODO(times): derivar de times do GitHub (`GET /orgs/{org}/teams/{team}/repos`) ou do
-   * CODEOWNERS de cada monorepo. Até lá, todos aparecem como "sem time".
-   */
-  async listTeams(): Promise<Team[]> {
-    return [];
+  /** Times da org (API de times), com reserva em arquivo; cache de 5 min. */
+  async listTeams(): Promise<TeamDirectory> {
+    return this.teams.get("teams", () =>
+      readTeams(this.octokit, this.config.repos, this.config.teamsFile),
+    );
   }
 
   async listRuns(monorepo: string): Promise<RunRecord[]> {

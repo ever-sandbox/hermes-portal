@@ -22,7 +22,7 @@ import { RunList } from "@/features/runs/RunList";
 import { TargetTable } from "@/features/targets/TargetTable";
 import { teamName, teamSlug } from "@/features/teams/derive";
 import { ResourceTree } from "@/features/tree/ResourceTree";
-import { getReportSource } from "@/lib/data";
+import { loadTeams } from "@/features/teams/load";
 import type { Monorepo } from "@/lib/data/types";
 import { EVENT_LABEL } from "@/lib/labels";
 import { monorepoHref, releasesHref, runHref, targetHref } from "@/lib/routes";
@@ -110,7 +110,7 @@ export async function MonorepoView({
   tab: MonorepoTab;
   env?: string | null;
 }) {
-  const data = await loadMonorepo(monorepo, await getReportSource().listTeams());
+  const data = await loadMonorepo(monorepo, (await loadTeams()).teams);
   const { summary } = data;
   const pullRequests = listPullRequests(data.runs);
   const base = monorepoHref(monorepo.name);

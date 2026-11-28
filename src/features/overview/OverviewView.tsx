@@ -11,6 +11,7 @@ import { HEALTH_LABEL, HEALTH_TONE } from "@/features/monorepos/health";
 import { HEALTHS } from "@/features/monorepos/filters";
 import { RunList } from "@/features/runs/RunList";
 import { groupByTeam, teamName, teamSlug } from "@/features/teams/derive";
+import { TeamsNotice } from "@/features/teams/TeamsView";
 import { getBrand } from "@/lib/brand/manifest";
 import { getReportSource } from "@/lib/data";
 import { sortRuns } from "@/lib/data/sort";
@@ -19,7 +20,10 @@ import { OverviewBand } from "./OverviewBand";
 
 /** Visão geral: todos os times e seus monorepos, com filtro por time (`?time=`). */
 export async function OverviewView({ team }: { team: string }) {
-  const [{ teams, monorepos }, { status }] = await Promise.all([loadPortal(), loadGovernance()]);
+  const [{ teams, monorepos, teamsNotice }, { status }] = await Promise.all([
+    loadPortal(),
+    loadGovernance(),
+  ]);
   const scoped = team ? monorepos.filter((m) => teamSlug(m.team) === team) : monorepos;
   const summaries = scoped.map((m) => m.summary);
   const targets = scoped.reduce((sum, m) => sum + m.targets.length, 0);
@@ -51,6 +55,7 @@ export async function OverviewView({ team }: { team: string }) {
           })),
         ]}
       />
+      <TeamsNotice notice={teamsNotice} />
       <nav className="chips" aria-label="Filtrar por time">
         <Link href="/" className="chip" aria-current={!team ? "true" : undefined}>
           Todos os times

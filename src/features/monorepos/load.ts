@@ -3,7 +3,8 @@ import { listTargets, type TargetSummary } from "@/features/targets/derive";
 import { teamFor } from "@/features/teams/derive";
 import { getReportSource } from "@/lib/data";
 import { EMPTY_DELIVERY } from "@/lib/data/delivery";
-import type { DeliveryData, Monorepo, RunRecord, Team } from "@/lib/data/types";
+import type { DeliveryData, Monorepo, RunRecord, Team, TeamDirectory } from "@/lib/data/types";
+import { loadTeams } from "@/features/teams/load";
 import { summarizeMonorepo, type MonorepoSummary } from "./summary";
 
 export interface MonorepoData {
@@ -19,6 +20,9 @@ export interface MonorepoData {
 
 export interface PortalData {
   teams: Team[];
+  /** De onde vieram os times e, se degradou, por quê. */
+  teamsOrigin: TeamDirectory["origin"];
+  teamsNotice: string | null;
   monorepos: MonorepoData[];
 }
 
@@ -53,8 +57,14 @@ export async function loadMonorepo(monorepo: Monorepo, teams: Team[]): Promise<M
 /** Tudo o que as visões gerais precisam (times, monorepos e targets), em paralelo. */
 export async function loadPortal(): Promise<PortalData> {
   const source = getReportSource();
-  const [monorepos, teams] = await Promise.all([source.listMonorepos(), source.listTeams()]);
-  return { teams, monorepos: await Promise.all(monorepos.map((m) => loadMonorepo(m, teams))) };
+  const [monorepos, directory] = await Promise.all([source.listMonorepos(), loadTeams()]);
+  const { teams, origin, notice } = directory;
+  return {
+    teams,
+    teamsOrigin: origin,
+    teamsNotice: notice,
+    monorepos: await Promise.all(monorepos.map((m) => loadMonorepo(m, teams))),
+  };
 }
 
 /** Resumo de todos os monorepos. */

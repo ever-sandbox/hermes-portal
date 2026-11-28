@@ -14,7 +14,7 @@ import { GateTable } from "@/features/pull-requests/GateTable";
 import { targetHistory } from "@/features/targets/derive";
 import { TargetEnvironmentsTable, TargetHistoryTable } from "@/features/targets/TargetHistory";
 import { teamName } from "@/features/teams/derive";
-import { getReportSource } from "@/lib/data";
+import { loadTeams } from "@/features/teams/load";
 import { CACHE_LABEL } from "@/lib/labels";
 import { monorepoHref, runHref } from "@/lib/routes";
 
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TargetPage({ params }: Props) {
   const { repo, target: rawTarget } = await params;
   const monorepo = await requireMonorepo(repo);
-  const data = await loadMonorepo(monorepo, await getReportSource().listTeams());
+  const data = await loadMonorepo(monorepo, (await loadTeams()).teams);
   const target = data.targets.find((t) => t.id === decodeURIComponent(rawTarget));
   if (!target) notFound();
   const history = targetHistory(data.runs, target.id);
