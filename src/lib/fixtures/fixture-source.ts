@@ -11,6 +11,7 @@ import type {
   Overlay,
   PromotionPullRequest,
   Team,
+  TeamDirectory,
   Release,
   ReportSource,
   RunRecord,
@@ -55,8 +56,11 @@ export class FixtureSource implements ReportSource {
     return readJson<Monorepo[]>(join(this.root, "monorepos.json"), []);
   }
 
-  async listTeams(): Promise<Team[]> {
-    return readJson<Team[]>(join(this.root, "teams.json"), []);
+  async listTeams(): Promise<TeamDirectory> {
+    const teams = await readJson<Team[]>(join(this.root, "teams.json"), []);
+    return teams.length > 0
+      ? { teams, origin: "file", notice: null }
+      : { teams, origin: "none", notice: "teams.json não encontrado ou vazio." };
   }
 
   async listRuns(monorepo: string): Promise<RunRecord[]> {

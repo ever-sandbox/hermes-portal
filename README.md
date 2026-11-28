@@ -33,6 +33,11 @@ npm run dev          # http://localhost:3000, lê os exemplos de fixtures/
 Os exemplos usam a org fictícia `acme` (3 times, 5 monorepos; um deles com relatórios reais do
 engine) e validam contra o schema (`npm test`). Times vêm de `fixtures/teams.json`.
 
+Com a fonte `github`, os times vêm da API de times da org (`GET /orgs/{org}/teams` e os repos
+de cada time). Se o token não puder ler times (precisa de **Members: read**), se a org não tiver
+times ou se nenhum time cobrir os monorepos, o portal usa `HERMES_PORTAL_TEAMS_FILE` e mostra o
+motivo nas páginas de times e na visão geral.
+
 ## Marca (pacote de identidade visual)
 
 O visual usa tokens CSS. A identidade vem de um **pacote de marca** escolhido no build:
@@ -48,14 +53,15 @@ externo apontado por `HERMES_BRAND_DIR`. Formato em [docs/marca.md](docs/marca.m
 
 ## Variáveis de ambiente
 
-| Variável                     | Padrão            | Uso                                                                                           |
-| ---------------------------- | ----------------- | --------------------------------------------------------------------------------------------- |
-| `HERMES_PORTAL_SOURCE`       | `fixtures`        | `fixtures` (exemplos locais) ou `github`                                                      |
-| `HERMES_PORTAL_FIXTURES_DIR` | `./fixtures`      | Diretório dos exemplos                                                                        |
-| `HERMES_PORTAL_TOKEN`        | —                 | Token do GitHub **somente leitura** (Actions, Contents, Pull requests: read). Só com `github` |
-| `HERMES_PORTAL_REPOS`        | —                 | Repositórios `<owner>/<nome>` separados por vírgula. Só com `github`                          |
-| `HERMES_PORTAL_ORG_REPO`     | `<owner>/.github` | Repositório com o `hermes-org.yml` (modo desenvolvimento). Só com `github`                    |
-| `HERMES_BRAND_DIR`           | `brand/default`   | Pacote de marca usado por `npm run brand` (roda antes de `dev` e `build`)                     |
+| Variável                     | Padrão                  | Uso                                                                                                    |
+| ---------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------ |
+| `HERMES_PORTAL_SOURCE`       | `fixtures`              | `fixtures` (exemplos locais) ou `github`                                                               |
+| `HERMES_PORTAL_FIXTURES_DIR` | `./fixtures`            | Diretório dos exemplos                                                                                 |
+| `HERMES_PORTAL_TOKEN`        | —                       | Token do GitHub **somente leitura** (Actions, Contents, Pull requests, Members: read). Só com `github` |
+| `HERMES_PORTAL_REPOS`        | —                       | Repositórios `<owner>/<nome>` separados por vírgula. Só com `github`                                   |
+| `HERMES_PORTAL_ORG_REPO`     | `<owner>/.github`       | Repositório com o `hermes-org.yml` (modo desenvolvimento). Só com `github`                             |
+| `HERMES_PORTAL_TEAMS_FILE`   | `<fixtures>/teams.json` | Times de reserva quando a API de times não serve. Só com `github`                                      |
+| `HERMES_BRAND_DIR`           | `brand/default`         | Pacote de marca usado por `npm run brand` (roda antes de `dev` e `build`)                              |
 
 O token só é lido no servidor; o navegador nunca fala com a API do GitHub.
 

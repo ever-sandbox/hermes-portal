@@ -1,4 +1,4 @@
-import { Users } from "lucide-react";
+import { Info, Users } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -10,9 +10,26 @@ import { plural } from "@/lib/format";
 import { monorepoHref } from "@/lib/routes";
 import { groupByTeam, teamName, teamSlug } from "./derive";
 
+const ORIGIN_LABEL = {
+  github: "times da organização no GitHub",
+  file: "arquivo de times (teams.json)",
+  none: "nenhum mapeamento (todos sem time)",
+} as const;
+
+/** Aviso de degradação dos times (sem permissão, sem times, arquivo ausente). */
+export function TeamsNotice({ notice }: { notice: string | null }) {
+  if (!notice) return null;
+  return (
+    <div className="notice notice-info" role="status">
+      <Info size={16} aria-hidden />
+      <p>Times: {notice}</p>
+    </div>
+  );
+}
+
 /** Times e os monorepos de cada um (um time costuma ter vários). */
 export async function TeamsView() {
-  const { teams, monorepos } = await loadPortal();
+  const { teams, monorepos, teamsOrigin, teamsNotice } = await loadPortal();
   const groups = groupByTeam(
     monorepos.map((m) => ({ ...m.summary, targets: m.targets.length })),
     teams,
@@ -20,9 +37,9 @@ export async function TeamsView() {
   return (
     <>
       <PageHeader title="Times">
-        Quem é dono de cada monorepo. Fonte:{" "}
-        {teams.length > 0 ? "mapeamento de times" : "nenhum mapeamento (todos sem time)"}.
+        Quem é dono de cada monorepo. Fonte: {ORIGIN_LABEL[teamsOrigin]}.
       </PageHeader>
+      <TeamsNotice notice={teamsNotice} />
       {groups.length === 0 && (
         <div className="panel">
           <EmptyState icon={Users} title="Nenhum time">

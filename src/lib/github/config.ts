@@ -1,4 +1,5 @@
 import "server-only";
+import { join } from "node:path";
 
 export interface GitHubConfig {
   token: string;
@@ -6,6 +7,8 @@ export interface GitHubConfig {
   repos: string[];
   /** Repositório com o `hermes-org.yml` (padrão: `<owner>/.github`). */
   orgRepo: string;
+  /** Times de reserva quando a API de times não serve (padrão: `<fixtures>/teams.json`). */
+  teamsFile: string;
 }
 
 const REPO_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+$/;
@@ -26,7 +29,7 @@ export function readGitHubConfig(env: NodeJS.ProcessEnv): GitHubConfig {
       `HERMES_PORTAL_REPOS inválido (${invalid.join(", ") || "vazio"}): use <owner>/<nome> separados por vírgula.`,
     );
   }
-  return { token, repos, orgRepo: readOrgRepo(env, repos) };
+  return { token, repos, orgRepo: readOrgRepo(env, repos), teamsFile: readTeamsFile(env) };
 }
 
 /** Repo do `hermes-org.yml`: `HERMES_PORTAL_ORG_REPO` ou `<owner do 1º repo>/.github`. */
@@ -37,4 +40,9 @@ function readOrgRepo(env: NodeJS.ProcessEnv, repos: string[]): string {
     throw new Error(`HERMES_PORTAL_ORG_REPO inválido (${orgRepo}): use <owner>/<nome>.`);
   }
   return orgRepo;
+}
+
+function readTeamsFile(env: NodeJS.ProcessEnv): string {
+  const fixtures = env.HERMES_PORTAL_FIXTURES_DIR || join(process.cwd(), "fixtures");
+  return env.HERMES_PORTAL_TEAMS_FILE?.trim() || join(fixtures, "teams.json");
 }

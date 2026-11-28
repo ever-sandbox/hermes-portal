@@ -47,8 +47,12 @@ sempre tem vários monorepos; cada monorepo tem vários targets (unidades constr
 `libs/`, `services/`), que o relatório lista em `plan.targets`. O `produto` do `hermes.yml` é só o
 nome de exibição do monorepo.
 
-- **Times:** `ReportSource.listTeams()`. Nos exemplos, `fixtures/teams.json`; no GitHub, ainda
-  não implementado (TODO: times da org ou CODEOWNERS), então todos aparecem como "Sem time".
+- **Times:** `ReportSource.listTeams()` devolve os times e a origem (`github`, `file`, `none`)
+  com um aviso quando degrada. Nos exemplos, `fixtures/teams.json`. No GitHub, a API de times
+  da(s) org(s) dos repositórios configurados (cada time e os repos a que tem acesso; só os
+  monorepos configurados contam). Sem permissão (403), org sem times ou nenhum time cobrindo os
+  monorepos: reserva em `HERMES_PORTAL_TEAMS_FILE` e o motivo aparece na interface; nunca é erro
+  de página. Cache de 5 min.
 - **Saúde** (Saudável/Degradado/Desconhecido): veredito da última execução do monorepo; para um
   target, os gates dele na última execução em que entrou no plano.
 - **Sincronia** por ambiente: sincronizado, promoção pendente (PR aberto ou digest diferente
