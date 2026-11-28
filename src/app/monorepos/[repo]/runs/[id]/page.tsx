@@ -10,6 +10,7 @@ import { pickTab } from "@/components/ui/Tabs";
 import { Time } from "@/components/ui/Time";
 import { requireMonorepo } from "@/features/monorepos/require-monorepo";
 import { REPORT_TABS, ReportTabContent, ReportTabs } from "@/features/runs/ReportTabs";
+import { DeliveryActions } from "@/features/runs/DeliveryActions";
 import { RunSummary } from "@/features/runs/RunSummary";
 import { buildTimeline } from "@/features/runs/timeline";
 import { RunDevFindings } from "@/features/security/DevMode";
@@ -70,7 +71,10 @@ export default async function RunPage({ params, searchParams }: Props) {
       <RunDevFindings report={report} />
       <ReportTabs report={report} base={base} active={tab} />
       {tab === "resumo" ? (
-        <RunSummary timeline={timeline} />
+        <div className="stack">
+          <DeliveryActions report={report} />
+          <RunSummary timeline={timeline} />
+        </div>
       ) : (
         <ReportTabContent report={report} base={base} active={tab} security={security} />
       )}

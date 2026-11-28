@@ -174,3 +174,23 @@ export function EnvironmentFlags({ env }: { env: EnvironmentConfig }) {
     </span>
   );
 }
+
+/** Smoke do target no ambiente: resultado gravado (v0.12+) ou só se está ligado. */
+export function SmokeRef({ cell }: { cell: DeliveryCell }) {
+  const result = cell.smokeResult;
+  if (result) {
+    return (
+      <span title={result.detail}>
+        <StatusPill tone={result.ok ? "ok" : "bad"} icon={Zap}>
+          {result.ok ? "passou" : "falhou"}
+        </StatusPill>
+        <span className="visually-hidden">: {result.detail}</span>
+      </span>
+    );
+  }
+  return (
+    <Tag title={cell.smoke ? "smoke configurado e ligado no ambiente" : "sem smoke"}>
+      {cell.smoke ? "on" : "off"}
+    </Tag>
+  );
+}

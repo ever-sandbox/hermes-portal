@@ -3,20 +3,35 @@ import type { RunRecord, SecurityLevel } from "@/lib/data/types";
 
 export interface SecurityContext {
   sbomUrl: string | null;
+  /** `null` quando o relatório (engine v0.12+) diz que a execução não gerou SBOM. */
+  sbomPath: string | null | undefined;
   level: SecurityLevel | null;
   mode: string | null;
+  /** `report`: aplicado na execução (v0.12+); `config`: `hermes.yml` atual (reserva). */
+  levelSource: "report" | "config" | null;
 }
 
-/** Nível do `hermes.yml` atual e o SBOM da execução; sem hermes.yml, nível desconhecido. */
+/**
+ * Nível e modo: os efetivos gravados no relatório (`security`, engine v0.12+) ou, em relatórios
+ * antigos, os do `hermes.yml` atual. SBOM: o artefato da execução e o caminho do relatório.
+ */
 export async function loadSecurityContext(run: RunRecord): Promise<SecurityContext> {
+  const { security, sbom } = run.report;
+  const sbomPath = sbom === undefined ? undefined : (sbom?.path ?? null);
+  const base = { sbomUrl: run.sbomUrl, sbomPath };
+  if (security) {
+    return { ...base, level: security.level, mode: security.mode, levelSource: "report" };
+  }
+  return { ...base, ...(await configLevel(run.monorepo)) };
+}
+
+async function configLevel(monorepo: string) {
   try {
-    const { config } = await getReportSource().getDelivery(run.monorepo);
-    return {
-      sbomUrl: run.sbomUrl,
-      level: config?.securityLevel ?? null,
-      mode: config?.securityMode ?? null,
-    };
+    const { config } = await getReportSource().getDelivery(monorepo);
+    const level = config?.securityLevel ?? null;
+    const mode = config?.securityMode ?? null;
+    return { level, mode, levelSource: level ? ("config" as const) : null };
   } catch {
-    return { sbomUrl: run.sbomUrl, level: null, mode: null };
+    return { level: null, mode: null, levelSource: null };
   }
 }

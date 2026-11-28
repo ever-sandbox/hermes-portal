@@ -4,6 +4,7 @@ import { Panel } from "@/components/ui/Panel";
 import { Tag } from "@/components/ui/StatusPill";
 import type { Gate, HermesReport } from "@/lib/contracts";
 import type { SecurityLevel } from "@/lib/data/types";
+import type { SecurityContext } from "./load";
 import { ENFORCEMENT_LABEL } from "@/lib/labels";
 import {
   expectedEnforcement,
@@ -13,7 +14,8 @@ import {
   type GateSummary,
 } from "@/lib/security";
 
-function SbomLink({ url }: { url: string | null }) {
+function SbomLink({ url, path }: { url: string | null; path: string | null | undefined }) {
+  if (path === null) return <span className="subtle">esta execução não gerou SBOM</span>;
   if (!url) {
     return (
       <span className="subtle">artefato hermes-sbom não encontrado (expirado ou ausente)</span>
@@ -21,7 +23,7 @@ function SbomLink({ url }: { url: string | null }) {
   }
   return (
     <a href={url} rel="noreferrer" target="_blank" className="row-inline">
-      <Download size={14} aria-hidden /> SBOM (CycloneDX)
+      <Download size={14} aria-hidden /> SBOM (CycloneDX{path ? `, ${path}` : ""})
       <span className="visually-hidden"> (abre o GitHub em nova aba)</span>
     </a>
   );
@@ -31,10 +33,12 @@ function GateCard({
   summary,
   level,
   sbomUrl,
+  sbomPath,
 }: {
   summary: GateSummary;
   level: SecurityLevel | null;
   sbomUrl: string | null;
+  sbomPath: string | null | undefined;
 }) {
   const expected = level ? expectedEnforcement(summary.gate, level) : null;
   return (
@@ -68,38 +72,43 @@ function GateCard({
           </>
         )}
       </dl>
-      {summary.gate === "sbom" && <SbomLink url={sbomUrl} />}
+      {summary.gate === "sbom" && <SbomLink url={sbomUrl} path={sbomPath} />}
     </article>
   );
 }
 
 /** Gates de cadeia de suprimentos (vulnerability, sca, sbom, signature) e o nível de segurança. */
+const LEVEL_HINT = {
+  report: "Comparado ao nível e modo aplicados nesta execução (wood → bronze → silver → gold).",
+  config: "Relatório sem nível gravado (engine < 0.12): comparado ao nível atual do hermes.yml.",
+  none: "Sem nível no relatório nem hermes.yml legível: nível de segurança desconhecido.",
+} as const;
+
 export function SecurityPanel({
   report,
   sbomUrl,
+  sbomPath,
   level,
   mode,
-}: {
-  report: HermesReport;
-  sbomUrl: string | null;
-  level: SecurityLevel | null;
-  mode: string | null;
-}) {
+  levelSource,
+}: { report: HermesReport } & SecurityContext) {
   const gates = SUPPLY_CHAIN_GATES.map((gate) => summarizeGate(report, gate as Gate));
   return (
     <Panel
       title="Segurança da cadeia de suprimentos"
       icon={<ShieldHalf size={16} aria-hidden />}
-      hint={
-        level
-          ? "Comparado ao nível atual do hermes.yml (wood → bronze → silver → gold)."
-          : "Sem hermes.yml legível: nível de segurança desconhecido."
-      }
+      hint={LEVEL_HINT[levelSource ?? "none"]}
       actions={level && <SecurityLevelTag level={level} mode={mode} />}
     >
       <div className="gate-grid">
         {gates.map((summary) => (
-          <GateCard key={summary.gate} summary={summary} level={level} sbomUrl={sbomUrl} />
+          <GateCard
+            key={summary.gate}
+            summary={summary}
+            level={level}
+            sbomUrl={sbomUrl}
+            sbomPath={sbomPath}
+          />
         ))}
       </div>
     </Panel>

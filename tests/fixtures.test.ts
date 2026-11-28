@@ -30,7 +30,7 @@ describe("fixtures", () => {
 
   it("lista execuções da mais recente para a mais antiga", async () => {
     const runs = await source.listRuns("loja-web");
-    expect(runs.map((r) => r.id)).toEqual(["9003", "9002", "9001", "8990"]);
+    expect(runs.map((r) => r.id)).toEqual(["9004", "9003", "9002", "9001", "8990"]);
   });
 
   it("monorepo desconhecido ou caminho estranho não lê o disco", async () => {

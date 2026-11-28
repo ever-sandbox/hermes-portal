@@ -73,7 +73,7 @@ describe("targets", () => {
 
   it("histórico do target, da execução mais recente para a mais antiga", async () => {
     const history = targetHistory(await source.listRuns("loja-web"), "checkout-api");
-    expect(history.map((h) => h.run.id)).toEqual(["9003", "9002", "9001", "8990"]);
+    expect(history.map((h) => h.run.id)).toEqual(["9004", "9003", "9002", "9001", "8990"]);
     expect(history.find((h) => h.run.id === "9001")?.health).toBe("degraded");
   });
 

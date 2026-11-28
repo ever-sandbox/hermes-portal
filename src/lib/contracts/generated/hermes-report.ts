@@ -10,6 +10,7 @@ export type Signed = boolean;
 export type Tags = string[];
 export type Target = string;
 export type Artifacts = Artifact[];
+export type Delivery = string[];
 export type Ref = string;
 export type Version = string;
 /**
@@ -115,7 +116,28 @@ export type Repo = string;
 export type Sha = string;
 export type StartedAt = string;
 export type Url = string | null;
+export type Artifact1 = string;
+export type Path1 = string;
 export type Schema = "hermes-report/v1";
+/**
+ * Nível de exigência de segurança de um repositório, do mais leve ao mais rígido.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "SecurityLevel".
+ */
+export type SecurityLevel = "wood" | "bronze" | "silver" | "gold";
+/**
+ * Como um gate bloqueante se comporta durante a adoção: observa, avisa ou bloqueia.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "GateMode".
+ */
+export type GateMode = "observe" | "warn" | "block";
+export type Detail = string;
+export type Environment = string;
+export type Ok = boolean;
+export type Target2 = string;
+export type Smoke = SmokeEntry[];
 /**
  * Se o resultado veio de cache ou foi executado agora; independente de ``CheckStatus``.
  *
@@ -129,13 +151,17 @@ export type CacheStatus1 = "reused" | "executed" | "unknown";
  */
 export interface HermesReportV1 {
   artifacts?: Artifacts;
+  delivery?: Delivery;
   engine: EngineInfo;
   exit_code: ExitCode;
   findings?: Findings;
   gates: Gates;
   plan: Plan;
   run: RunInfo;
+  sbom?: SbomInfo | null;
   schema: Schema;
+  security?: SecurityInfo | null;
+  smoke?: Smoke;
   verdict: CheckStatus;
 }
 /**
@@ -229,4 +255,36 @@ export interface RunInfo {
   sha: Sha;
   started_at: StartedAt;
   url?: Url;
+}
+/**
+ * Onde o SBOM desta execução foi publicado (artefato do Actions).
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "SbomInfo".
+ */
+export interface SbomInfo {
+  artifact: Artifact1;
+  path: Path1;
+}
+/**
+ * Nível e modo efetivos aplicados nesta execução (depois do piso da org).
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "SecurityInfo".
+ */
+export interface SecurityInfo {
+  level: SecurityLevel;
+  mode: GateMode;
+}
+/**
+ * Smoke de um target num ambiente, rodado depois de a promoção entrar.
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "SmokeEntry".
+ */
+export interface SmokeEntry {
+  detail: Detail;
+  environment: Environment;
+  ok: Ok;
+  target: Target2;
 }
