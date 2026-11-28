@@ -133,14 +133,15 @@ async function enrich(
   };
 }
 
-/** Último PR mergeado de cada ambiente (promoção e rollback), para explicar o histórico. */
+/** Último PR mergeado de cada ambiente e os rollbacks recentes, para explicar o histórico. */
 function latestMergedPerEnvironment(promotions: PromotionPullRequest[]): number[] {
   const seen = new Map<string, number>();
   for (const pr of promotions) {
     const key = `${pr.kind}:${pr.environment ?? ""}`;
     if (pr.state === "merged" && !seen.has(key)) seen.set(key, pr.number);
   }
-  return [...seen.values()];
+  const rollbacks = promotions.filter((p) => p.kind === "rollback" && p.state === "merged");
+  return [...seen.values(), ...rollbacks.slice(0, 10).map((p) => p.number)];
 }
 
 /**

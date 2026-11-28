@@ -1,12 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseReport } from "@/lib/contracts/validate";
-import { sortDeployments, sortRuns } from "@/lib/data/sort";
+import { sortRuns } from "@/lib/data/sort";
 import { EMPTY_DELIVERY } from "@/lib/data/delivery";
 import { overlayFile, parseDevMode, parseRepoConfig } from "@/lib/data/parse-delivery";
 import type {
   DeliveryData,
-  Deployment,
   Governance,
   Monorepo,
   Overlay,
@@ -82,12 +81,6 @@ export class FixtureSource implements ReportSource {
   async listReleases(monorepo: string): Promise<Release[]> {
     const dir = await this.monorepoDir(monorepo);
     return dir ? readJson<Release[]>(join(dir, "releases.json"), []) : [];
-  }
-
-  async listDeployments(monorepo: string): Promise<Deployment[]> {
-    const dir = await this.monorepoDir(monorepo);
-    if (!dir) return [];
-    return sortDeployments(await readJson<Deployment[]>(join(dir, "deployments.json"), []));
   }
 
   /** `hermes.yml`, `overlays.json` (sem `path`) e `promotions.json` do monorepo. */

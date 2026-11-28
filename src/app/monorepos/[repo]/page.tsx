@@ -7,7 +7,7 @@ import { requireMonorepo } from "@/features/monorepos/require-monorepo";
 
 interface Props {
   params: Promise<{ repo: string }>;
-  searchParams: Promise<{ aba?: string | string[] }>;
+  searchParams: Promise<{ aba?: string | string[]; amb?: string | string[] }>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -17,10 +17,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function MonorepoPage({ params, searchParams }: Props) {
   // Monorepo desconhecido responde 404 antes de qualquer streaming.
   const monorepo = await requireMonorepo((await params).repo);
-  const tab = pickTab((await searchParams).aba, MONOREPO_TABS);
+  const query = await searchParams;
+  const tab = pickTab(query.aba, MONOREPO_TABS);
+  const env = typeof query.amb === "string" ? query.amb : null;
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <MonorepoView monorepo={monorepo} tab={tab} />
+      <MonorepoView monorepo={monorepo} tab={tab} env={env} />
     </Suspense>
   );
 }

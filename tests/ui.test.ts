@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { activeSection, crumbsFor } from "@/components/shell/nav";
-import { deriveEnvironmentFlow } from "@/features/environments/derive";
+import { deriveDelivery } from "@/features/delivery/derive";
+import { EMPTY_DELIVERY } from "@/lib/data/delivery";
 import { applyFilters, facetCounts, parseFilters, toggleHref } from "@/features/monorepos/filters";
 import { environmentSync, healthFromVerdict, overallSync } from "@/features/monorepos/health";
 import { summarizeMonorepo } from "@/features/monorepos/summary";
@@ -14,7 +15,7 @@ async function summaries() {
   const monorepos = await source.listMonorepos();
   return Promise.all(
     monorepos.map(async (p) =>
-      summarizeMonorepo(p, await source.listRuns(p.name), await source.listDeployments(p.name)),
+      summarizeMonorepo(p, await source.listRuns(p.name), await source.getDelivery(p.name)),
     ),
   );
 }
@@ -30,20 +31,20 @@ describe("saúde e sincronia", () => {
     expect(healthFromVerdict(null)).toBe("unknown");
   });
 
-  it("ambiente com promoção pendente fica pendente; sem implantação, sem dados", async () => {
-    const flow = deriveEnvironmentFlow(
+  it("ambiente com promoção pendente fica pendente; sem overlay, sem dados", async () => {
+    const view = deriveDelivery(
       await source.listRuns("loja-web"),
-      await source.listDeployments("loja-web"),
+      await source.getDelivery("loja-web"),
     );
-    const envs = environmentSync(flow);
+    const envs = environmentSync(view);
     expect(envs.map((e) => [e.name, e.sync])).toEqual([
       ["dev", "synced"],
       ["homolog", "pending"],
       ["prod", "synced"],
     ]);
     expect(overallSync(envs)).toBe("pending");
-    expect(overallSync(environmentSync(deriveEnvironmentFlow([], [])))).toBe("unknown");
-    expect(overallSync([{ name: "dev", sync: "synced", sha: "a" }])).toBe("synced");
+    expect(overallSync(environmentSync(deriveDelivery([], EMPTY_DELIVERY)))).toBe("unknown");
+    expect(overallSync([{ name: "dev", sync: "synced" }])).toBe("synced");
   });
 
   it("resume cada monorepo com saúde e sincronia", async () => {

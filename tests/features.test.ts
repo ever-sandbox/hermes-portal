@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { deriveEnvironmentFlow, environmentOrder } from "@/features/environments/derive";
+import { deriveDelivery, environmentList } from "@/features/delivery/derive";
+import { EMPTY_DELIVERY } from "@/lib/data/delivery";
 import { collectFixes, listPullRequests, sortGates } from "@/features/pull-requests/explain";
 import { summarizeMonorepo } from "@/features/monorepos/summary";
 import { buildTimeline } from "@/features/runs/timeline";
@@ -7,47 +8,51 @@ import { FixtureSource } from "@/lib/fixtures/fixture-source";
 
 const source = new FixtureSource("fixtures");
 
-describe("fluxo de ambientes", () => {
-  it("mostra o que está em cada ambiente e a promoção pendente", async () => {
-    const [runs, deployments] = await Promise.all([
+describe("entrega por overlays", () => {
+  it("diz o que está em cada ambiente e por quê", async () => {
+    const [runs, delivery] = await Promise.all([
       source.listRuns("loja-web"),
-      source.listDeployments("loja-web"),
+      source.getDelivery("loja-web"),
     ]);
-    const flow = deriveEnvironmentFlow(runs, deployments);
-    expect(flow.candidate?.run?.id).toBe("9003");
-    const [dev, homolog, prod] = flow.environments;
-    expect(dev?.run?.id).toBe("9003");
-    expect(homolog?.run?.id).toBe("8990");
-    expect(prod?.artifacts).toHaveLength(2);
-    expect(flow.pending.map((p) => `${p.from}->${p.to}`)).toEqual(["dev->homolog"]);
+    const view = deriveDelivery(runs, delivery);
+    expect(view.targets).toEqual(["checkout-api", "vitrine"]);
+    const [dev, homolog, prod] = view.environments;
+    expect(dev?.cells.every((c) => c.build?.id === "9003")).toBe(true);
+    expect(homolog?.cells.every((c) => c.matchesPrevious === false)).toBe(true);
+    expect(prod?.cells.every((c) => c.matchesPrevious === true)).toBe(true);
+    expect(prod?.lastPromotion?.approvals[0]?.user).toBe("carla-vendas");
+    expect(homolog?.pending.map((p) => p.number)).toEqual([46]);
   });
 
-  it("sem dados: ambientes padrão vazios e nada pendente", () => {
-    const flow = deriveEnvironmentFlow([], []);
-    expect(flow.candidate).toBeNull();
-    expect(flow.environments.map((e) => [e.name, e.sha])).toEqual([
-      ["dev", null],
-      ["homolog", null],
-      ["prod", null],
-    ]);
-    expect(flow.pending).toEqual([]);
+  it("marca rollback, congelado e digest sem execução conhecida", async () => {
+    const frota = deriveDelivery(await source.listRuns("frota"), await source.getDelivery("frota"));
+    const homolog = frota.environments[1];
+    const roteirizador = homolog?.cells.find((c) => c.target === "roteirizador");
+    expect(roteirizador).toMatchObject({ rollback: true, build: null, smoke: true });
+    expect(homolog?.lastRollback?.number).toBe(18);
+    expect(frota.rollbacks.map((p) => p.number)).toEqual([18]);
+    const loja = deriveDelivery([], await source.getDelivery("loja"));
+    expect(loja.environments.find((e) => e.config.name === "prod")?.config.frozen).toBe(true);
   });
 
-  it("ambientes extras entram depois dos padrão", () => {
-    const extra = {
-      id: "1",
-      sha: "a",
-      ref: "main",
-      createdAt: "",
-      state: "success" as const,
-      url: null,
+  it("sem hermes.yml: ambientes padrão e extras dos overlays", () => {
+    const overlay = {
+      target: "api",
+      environment: "sandbox",
+      path: "p",
+      image: null,
+      digest: null,
+      change: null,
     };
-    expect(environmentOrder([{ ...extra, environment: "sandbox" }])).toEqual([
+    expect(environmentList(null, [overlay]).map((e) => e.config.name)).toEqual([
       "dev",
       "homolog",
       "prod",
       "sandbox",
     ]);
+    const empty = deriveDelivery([], EMPTY_DELIVERY);
+    expect(empty.targets).toEqual([]);
+    expect(empty.environments.every((e) => !e.declared)).toBe(true);
   });
 });
 

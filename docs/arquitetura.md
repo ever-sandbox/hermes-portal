@@ -2,13 +2,14 @@
 
 ## Princípio
 
-O portal é uma **superfície de leitura**. A fonte de verdade é o `hermes-report.json` de cada
-execução (o mesmo arquivo que alimenta o resumo do job e o comentário do PR) e os dados do GitHub.
+O portal é uma **superfície de leitura**. As fontes de verdade são o `hermes-report.json` de cada
+execução (o mesmo arquivo que alimenta o resumo do job e o comentário do PR) e o Git: o
+`hermes.yml`, os overlays GitOps e os PRs que o Hermes abre.
 Nada aqui decide, aprova ou promove: isso é do engine e de PRs no Git.
 
 ```
  GitHub Actions ── artefato "hermes-report" (hermes-report.json)
- GitHub API ────── releases, deployments, workflow runs
+ GitHub API ────── hermes.yml, overlays (Contents API), PRs hermes:*, releases, workflow runs
         │
         ▼
  ReportSource (servidor)          FixtureSource ── fixtures/ (exemplos acme)
@@ -50,11 +51,11 @@ nome de exibição do monorepo.
   não implementado (TODO: times da org ou CODEOWNERS), então todos aparecem como "Sem time".
 - **Saúde** (Saudável/Degradado/Desconhecido): veredito da última execução do monorepo; para um
   target, os gates dele na última execução em que entrou no plano.
-- **Sincronia** por ambiente: sincronizado, promoção pendente (commit diferente do estágio
-  anterior) ou sem dados.
-- **Digest por ambiente de um target:** implantação do ambiente → relatório de push daquele
-  commit → artefato do target. O overlay GitOps é
-  `infra/kubernetes/kustomize/<target>/overlays/<ambiente>`.
+- **Sincronia** por ambiente: sincronizado, promoção pendente (PR aberto ou digest diferente
+  do ambiente anterior) ou sem dados (nenhum overlay com digest).
+- **Digest por ambiente de um target:** lido de
+  `infra/kubernetes/kustomize/<target>/overlays/<ambiente>/kustomization.yaml` (`images[].digest`),
+  como o engine grava na promoção.
 - **Árvore do plano** (`features/tree/layout.ts`, função pura): colunas = execução + waves +
   fora do plano; arestas de dependência vêm de "depende de X" nos motivos (`--why`); sem isso,
   seguem a ordem das waves. Gates ficam pendurados abaixo do dono.
@@ -70,10 +71,24 @@ nome de exibição do monorepo.
 
 ## Como os dados são derivados
 
-- **Fluxo de ambientes:** ordem `dev → homolog → prod` (ambientes extras vêm depois). Em cada
-  ambiente, a implantação bem-sucedida mais recente dá o commit; o relatório de `push` desse
-  commit dá as imagens por digest. A "main" é o último build aprovado com imagens. Se dois
-  estágios vizinhos têm commits diferentes, há promoção pendente. Sem implantação: "sem dados".
+- **Entrega (o que está em cada ambiente e por quê)** — `features/delivery/derive.ts`, puro:
+  - ambientes e ordem vêm de `ciclo.ambientes` do `hermes.yml` (com `smoke`, `producao`,
+    `automatico` e `entrega.pausar` = congelado); sem `hermes.yml`, `dev → homolog → prod` e os
+    ambientes extras que aparecem nos overlays;
+  - **digest** de cada overlay pela Contents API (árvore do branch padrão para achar os overlays);
+  - **build:** a execução de `push` cujo relatório lista aquele digest em `artifacts` (se o
+    artefato expirou ou está fora da janela lida, "execução não encontrada");
+  - **chegou por:** o último commit que mexeu no overlay; o número do PR vem do `(#N)` do
+    squash (ou da API de PRs do commit). O PR diz se foi promoção ou rollback (título
+    `hermes: promover <env> (<sha7>)` / `hermes: rollback …`), quem fez merge e quem aprovou:
+    revisões APPROVED e a etiqueta `hermes:aprovado` (quem a colocou e não a tirou depois, como
+    o engine conta);
+  - **smoke** de um target num ambiente: `smoke: true` no ambiente e o target em `alvos.smoke`.
+
+  O GitHub só é detalhado (aprovações, quem fez merge, CI) para PRs abertos, os que explicam um
+  overlay atual, o último de cada ambiente e os rollbacks recentes. Overlays e PRs ficam 60 s em
+  cache por processo; o modo dev (`hermes-org.yml`), 5 min.
+
 - **PR explicado:** a execução mais recente do PR; alvos com `reasons` (o `--why` do engine),
   waves, gates (problemas primeiro) e todos os achados com o campo `fix` ("como corrigir").
 - **Linha do tempo:** waves em ordem, cada alvo com o `cache` (`reused`/`executed`) e seus gates.

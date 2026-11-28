@@ -1,5 +1,6 @@
-import { deriveEnvironmentFlow } from "@/features/environments/derive";
-import type { Deployment, Monorepo, RunRecord, Team } from "@/lib/data/types";
+import { deriveDelivery } from "@/features/delivery/derive";
+import { EMPTY_DELIVERY } from "@/lib/data/delivery";
+import type { DeliveryData, Monorepo, RunRecord, Team } from "@/lib/data/types";
 import {
   environmentSync,
   healthFromVerdict,
@@ -26,16 +27,16 @@ function countTargets(runs: RunRecord[]): number {
   return new Set(runs.flatMap((run) => run.report.plan.targets.map((t) => t.id))).size;
 }
 
-/** `runs` e `deployments` vêm do mais recente para o mais antigo. */
+/** `runs` vêm do mais recente para o mais antigo. */
 export function summarizeMonorepo(
   monorepo: Monorepo,
   runs: RunRecord[],
-  deployments: Deployment[] = [],
+  delivery: DeliveryData = EMPTY_DELIVERY,
   team: Team | null = null,
 ): MonorepoSummary {
   const prs = new Set(runs.flatMap((run) => (run.prNumber === null ? [] : [run.prNumber])));
   const latest = runs[0] ?? null;
-  const environments = environmentSync(deriveEnvironmentFlow(runs, deployments));
+  const environments = environmentSync(deriveDelivery(runs, delivery));
   return {
     monorepo,
     team,

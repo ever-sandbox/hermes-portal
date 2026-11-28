@@ -1,0 +1,74 @@
+/* Entrega: cadeia de ambientes, matriz de digests, PRs pendentes e avisos. */
+.env-card.tone-bad {
+  border-top-color: var(--degraded-solid);
+}
+
+.env-card.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.env-name a {
+  color: inherit;
+}
+
+.row-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.row-inline.wrap {
+  display: flex;
+}
+
+.stack-xs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--border);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--text-sm);
+}
+
+.notice > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.notice p + p {
+  margin-top: var(--space-1);
+}
+
+.notice-warn {
+  border-left-color: var(--progressing-solid);
+  background: var(--progressing-bg);
+}
+
+.notice-bad {
+  border-left-color: var(--degraded-solid);
+  background: var(--degraded-bg);
+}
+
+.notice-info {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}

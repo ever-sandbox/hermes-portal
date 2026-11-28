@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { createReportSource } from "@/lib/data";
 import { extractReportJson } from "@/lib/github/artifact";
 import { readGitHubConfig } from "@/lib/github/config";
-import { toDeployment, toReleases } from "@/lib/github/mappers";
+import { toReleases } from "@/lib/github/mappers";
 
 describe("configuração do GitHub", () => {
   it("exige token e repositórios válidos", () => {
@@ -72,15 +72,12 @@ describe("artefato hermes-report", () => {
 });
 
 describe("mapeamento do GitHub", () => {
-  it("ignora rascunhos de release e normaliza estados", () => {
+  it("ignora rascunhos de release", () => {
     const base = { name: null, published_at: null, prerelease: false, html_url: "u", body: null };
     const releases = toReleases([
       { ...base, tag_name: "v1", draft: false },
       { ...base, tag_name: "v2", draft: true },
     ]);
     expect(releases.map((r) => r.name)).toEqual(["v1"]);
-    const raw = { id: 1, environment: "dev", sha: "a", ref: "main", created_at: "t" };
-    expect(toDeployment(raw, { state: "weird" }).state).toBe("unknown");
-    expect(toDeployment(raw, undefined).url).toBeNull();
   });
 });

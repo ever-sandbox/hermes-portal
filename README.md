@@ -1,23 +1,25 @@
 # hermes-portal
 
 Portal **somente leitura** do Hermes. Mostra o que está nos relatórios `hermes-report.json`
-publicados pelo engine e os dados do GitHub (releases e implantações). Não age fora do Git: não
-aprova, não promove e não dispara nada.
+publicados pelo engine e, do GitHub, o `hermes.yml`, o digest de cada overlay GitOps, os PRs de
+promoção e rollback e as releases. Não age fora do Git: não aprova, não promove e não dispara
+nada.
 
 Hierarquia: **Time → Monorepos → Targets** (as unidades `apps/`, `libs/`, `services/` de cada
 monorepo, listadas em `plan.targets` do relatório). Visual inspirado no Argo CD (código próprio).
 
-| Página                                | O que mostra                                                                          |
-| ------------------------------------- | ------------------------------------------------------------------------------------- |
-| `/`                                   | Visão geral: times, seus monorepos e execuções recentes (filtro `?time=`)             |
-| `/times`                              | Cada time e os monorepos dele                                                         |
-| `/monorepos`                          | Monorepos em blocos ou lista, com filtros de time, saúde e sincronia                  |
-| `/monorepos/<repo>`                   | Resumo, árvore do plano (waves → targets → gates), targets, ambientes, PRs, execuções |
-| `/monorepos/<repo>/targets/<target>`  | Digest por ambiente (overlay GitOps), gates e histórico do target                     |
-| `/monorepos/<repo>/pr/<n>`            | PR explicado em abas: resumo (por quê), árvore, gates, achados ("como corrigir")      |
-| `/monorepos/<repo>/runs/<id>`         | Execução em abas: resumo (cache × executado), árvore, gates, achados, imagens         |
-| `/monorepos/<repo>/releases`          | Releases do GitHub (candidatas e liberadas)                                           |
-| `/targets`, `/execucoes`, `/releases` | Visões cruzadas de todos os monorepos                                                 |
+| Página                                | O que mostra                                                                           |
+| ------------------------------------- | -------------------------------------------------------------------------------------- |
+| `/`                                   | Visão geral: times, seus monorepos e execuções recentes (filtro `?time=`)              |
+| `/times`                              | Cada time e os monorepos dele                                                          |
+| `/monorepos`                          | Monorepos em blocos ou lista, com filtros de time, saúde e sincronia                   |
+| `/monorepos/<repo>`                   | Resumo, árvore do plano (waves → targets → gates), targets, ambientes, PRs, execuções  |
+| `/monorepos/<repo>?aba=ambientes`     | Cadeia de ambientes e "o que está em `<amb>` e por quê" (`&amb=`), digests e rollbacks |
+| `/monorepos/<repo>/targets/<target>`  | Digest por ambiente com build, PR, merge, aprovação e smoke; gates e histórico         |
+| `/monorepos/<repo>/pr/<n>`            | PR explicado em abas: resumo (por quê), árvore, gates, achados ("como corrigir")       |
+| `/monorepos/<repo>/runs/<id>`         | Execução em abas: resumo (cache × executado), árvore, gates, achados, imagens          |
+| `/monorepos/<repo>/releases`          | Releases do GitHub (candidatas e liberadas)                                            |
+| `/targets`, `/execucoes`, `/releases` | Visões cruzadas de todos os monorepos                                                  |
 
 ## Rodar localmente (com exemplos)
 
@@ -46,14 +48,14 @@ externo apontado por `HERMES_BRAND_DIR`. Formato em [docs/marca.md](docs/marca.m
 
 ## Variáveis de ambiente
 
-| Variável                     | Padrão            | Uso                                                                                         |
-| ---------------------------- | ----------------- | ------------------------------------------------------------------------------------------- |
-| `HERMES_PORTAL_SOURCE`       | `fixtures`        | `fixtures` (exemplos locais) ou `github`                                                    |
-| `HERMES_PORTAL_FIXTURES_DIR` | `./fixtures`      | Diretório dos exemplos                                                                      |
-| `HERMES_PORTAL_TOKEN`        | —                 | Token do GitHub **somente leitura** (Actions, Contents, Deployments: read). Só com `github` |
-| `HERMES_PORTAL_REPOS`        | —                 | Repositórios `<owner>/<nome>` separados por vírgula. Só com `github`                        |
-| `HERMES_PORTAL_ORG_REPO`     | `<owner>/.github` | Repositório com o `hermes-org.yml` (modo desenvolvimento). Só com `github`                  |
-| `HERMES_BRAND_DIR`           | `brand/default`   | Pacote de marca usado por `npm run brand` (roda antes de `dev` e `build`)                   |
+| Variável                     | Padrão            | Uso                                                                                           |
+| ---------------------------- | ----------------- | --------------------------------------------------------------------------------------------- |
+| `HERMES_PORTAL_SOURCE`       | `fixtures`        | `fixtures` (exemplos locais) ou `github`                                                      |
+| `HERMES_PORTAL_FIXTURES_DIR` | `./fixtures`      | Diretório dos exemplos                                                                        |
+| `HERMES_PORTAL_TOKEN`        | —                 | Token do GitHub **somente leitura** (Actions, Contents, Pull requests: read). Só com `github` |
+| `HERMES_PORTAL_REPOS`        | —                 | Repositórios `<owner>/<nome>` separados por vírgula. Só com `github`                          |
+| `HERMES_PORTAL_ORG_REPO`     | `<owner>/.github` | Repositório com o `hermes-org.yml` (modo desenvolvimento). Só com `github`                    |
+| `HERMES_BRAND_DIR`           | `brand/default`   | Pacote de marca usado por `npm run brand` (roda antes de `dev` e `build`)                     |
 
 O token só é lido no servidor; o navegador nunca fala com a API do GitHub.
 

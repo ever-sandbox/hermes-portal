@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { summarizeMonorepo } from "@/features/monorepos/summary";
-import {
-  listTargets,
-  overlayPath,
-  targetEnvironments,
-  targetHistory,
-} from "@/features/targets/derive";
+import { deriveDelivery } from "@/features/delivery/derive";
+import { listTargets, targetEnvironments, targetHistory } from "@/features/targets/derive";
+import { EMPTY_DELIVERY } from "@/lib/data/delivery";
 import {
   filterTargets,
   parseTargetFilters,
@@ -21,14 +18,14 @@ async function everything() {
   const [monorepos, teams] = await Promise.all([source.listMonorepos(), source.listTeams()]);
   const data = await Promise.all(
     monorepos.map(async (m) => {
-      const [runs, deployments] = await Promise.all([
+      const [runs, delivery] = await Promise.all([
         source.listRuns(m.name),
-        source.listDeployments(m.name),
+        source.getDelivery(m.name),
       ]);
       const team = teamFor(m, teams);
       return {
-        summary: summarizeMonorepo(m, runs, deployments, team),
-        targets: listTargets(m.name, team, runs, deployments),
+        summary: summarizeMonorepo(m, runs, delivery, team),
+        targets: listTargets(m.name, team, runs, deriveDelivery(runs, delivery)),
       };
     }),
   );
@@ -61,7 +58,7 @@ describe("times", () => {
 describe("targets", () => {
   it("lista targets do monorepo com saúde pela última execução em que entraram", async () => {
     const runs = await source.listRuns("estoque");
-    const targets = listTargets("estoque", null, runs, []);
+    const targets = listTargets("estoque", null, runs, deriveDelivery(runs, EMPTY_DELIVERY));
     expect(targets.map((t) => t.id)).toEqual([
       "estoque-api",
       "painel",
@@ -80,17 +77,18 @@ describe("targets", () => {
     expect(history.find((h) => h.run.id === "9001")?.health).toBe("degraded");
   });
 
-  it("digest por ambiente vem da implantação + build de push", async () => {
-    const [runs, deployments] = await Promise.all([
+  it("digest por ambiente vem do overlay, ligado ao build e ao PR", async () => {
+    const [runs, delivery] = await Promise.all([
       source.listRuns("loja-web"),
-      source.listDeployments("loja-web"),
+      source.getDelivery("loja-web"),
     ]);
-    const envs = targetEnvironments(runs, deployments, "checkout-api");
-    expect(envs.map((e) => e.name)).toEqual(["dev", "homolog", "prod"]);
-    expect(envs.every((e) => e.digest?.startsWith("sha256:"))).toBe(true);
-    expect(envs[0]?.digest).not.toBe(envs[2]?.digest);
-    expect(overlayPath("checkout-api", "prod")).toBe(
-      "infra/kubernetes/kustomize/checkout-api/overlays/prod",
+    const envs = targetEnvironments(deriveDelivery(runs, delivery), "checkout-api");
+    expect(envs.map((e) => e.environment)).toEqual(["dev", "homolog", "prod"]);
+    expect(envs.map((e) => e.build?.id)).toEqual(["9003", "8990", "8990"]);
+    expect(envs.map((e) => e.pullRequest?.number)).toEqual([45, 40, 41]);
+    expect(envs[0]?.smoke).toBe(true);
+    expect(envs[2]?.overlay).toBe(
+      "infra/kubernetes/kustomize/checkout-api/overlays/prod/kustomization.yaml",
     );
   });
 

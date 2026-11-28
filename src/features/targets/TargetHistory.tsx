@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { StatusBadge } from "@/components/Badge";
-import { Digest, Sha } from "@/components/Code";
+import { Digest } from "@/components/Code";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Table } from "@/components/ui/Table";
@@ -8,16 +8,29 @@ import { Time } from "@/components/ui/Time";
 import { HealthPill } from "@/features/monorepos/StatusPills";
 import { CACHE_LABEL, EVENT_LABEL } from "@/lib/labels";
 import { prHref, runHref } from "@/lib/routes";
-import type { TargetEnvironment, TargetHistoryEntry } from "./derive";
+import type { DeliveryCell } from "@/features/delivery/derive";
+import { BuildRef, OriginRef } from "@/features/delivery/refs";
+import type { TargetHistoryEntry } from "./derive";
 
-export function TargetEnvironmentsTable({ environments }: { environments: TargetEnvironment[] }) {
+/** Digest do target em cada ambiente e por quê (build, PR, merge, aprovação, smoke). */
+export function TargetEnvironmentsTable({
+  monorepo,
+  environments,
+}: {
+  monorepo: string;
+  environments: DeliveryCell[];
+}) {
+  if (environments.length === 0) {
+    return <EmptyState>Este target não publica imagem: não há overlay por ambiente.</EmptyState>;
+  }
   return (
-    <Table caption="Imagem por ambiente" head={["Ambiente", "Digest", "Commit", "Overlay"]}>
+    <Table
+      caption="Imagem por ambiente"
+      head={["Ambiente", "Digest", "Construído em", "Chegou por", "Smoke", "Overlay"]}
+    >
       {environments.map((env) => (
-        <tr key={env.name}>
-          <td>
-            <strong>{env.name}</strong>
-          </td>
+        <tr key={env.environment}>
+          <th scope="row">{env.environment}</th>
           <td>
             {env.digest ? (
               <Digest digest={env.digest} />
@@ -26,8 +39,12 @@ export function TargetEnvironmentsTable({ environments }: { environments: Target
             )}
           </td>
           <td>
-            {env.sha ? <Sha sha={env.sha} /> : <span className="muted">sem implantação</span>}
+            <BuildRef cell={env} monorepo={monorepo} />
           </td>
+          <td>
+            <OriginRef cell={env} />
+          </td>
+          <td>{env.smoke ? "on" : <span className="muted">off</span>}</td>
           <td className="mono subtle">{env.overlay}</td>
         </tr>
       ))}
