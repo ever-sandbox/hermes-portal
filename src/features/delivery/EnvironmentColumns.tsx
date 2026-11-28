@@ -1,4 +1,7 @@
 import { GitPullRequest } from "lucide-react";
+import { Fragment } from "react";
+import { CandidateStatePill } from "@/features/releases/CandidateTable";
+import { CANDIDATE_STATE_TONE, type CandidateView } from "@/features/releases/candidates";
 import Link from "next/link";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { SYNC_LABEL, SYNC_TONE, type EnvironmentSync } from "@/features/monorepos/health";
@@ -76,13 +79,58 @@ function EnvironmentCard({
   );
 }
 
+/** Passo "candidata/aceite" (UAT) entre o ambiente anterior e a produção (ADR 0012). */
+function CandidateStep({ env, candidates }: { env: string; candidates: CandidateView[] }) {
+  const latest = candidates.find((c) => c.to === env) ?? null;
+  const tone = latest ? CANDIDATE_STATE_TONE[latest.state] : "neutral";
+  return (
+    <article className={`env-card env-step tone-${tone}`} aria-labelledby={`passo-${env}`}>
+      <div className="row-between">
+        <h3 className="env-name" id={`passo-${env}`}>
+          candidata → {env}
+        </h3>
+        {latest && <CandidateStatePill state={latest.state} />}
+      </div>
+      {latest ? (
+        <dl className="meta">
+          <dt>Candidata</dt>
+          <dd className="row-inline">
+            {latest.number}
+            {latest.pr && <PrLink pr={latest.pr} />}
+          </dd>
+          <dt>Aceite</dt>
+          <dd>
+            {latest.acceptedBy.length > 0 ? (
+              latest.acceptedBy.join(", ")
+            ) : (
+              <span className="muted">ninguém ainda</span>
+            )}
+          </dd>
+          {latest.prodPr && (
+            <>
+              <dt>PR de {env}</dt>
+              <dd>
+                <PrLink pr={latest.prodPr} />
+              </dd>
+            </>
+          )}
+        </dl>
+      ) : (
+        <p className="subtle">Nenhuma candidata ainda: aparece depois da promoção anterior.</p>
+      )}
+    </article>
+  );
+}
+
 /** Um cartão por ambiente, na ordem da cadeia de promoção (estilo Argo CD). */
 export function EnvironmentColumns({
   environments,
   sync,
   hrefFor,
   selected,
+  candidates = [],
 }: {
+  candidates?: CandidateView[];
   environments: DeliveryEnvironment[];
   sync: EnvironmentSync[];
   hrefFor: (env: string) => string;
@@ -91,14 +139,21 @@ export function EnvironmentColumns({
   return (
     <div className="env-flow" role="list" aria-label="Ambientes na ordem de promoção">
       {environments.map((env) => (
-        <div role="listitem" key={env.config.name}>
-          <EnvironmentCard
-            env={env}
-            sync={sync.find((s) => s.name === env.config.name)}
-            href={hrefFor(env.config.name)}
-            selected={selected === env.config.name}
-          />
-        </div>
+        <Fragment key={env.config.name}>
+          {env.config.production && env.config.promotesFrom && (
+            <div role="listitem">
+              <CandidateStep env={env.config.name} candidates={candidates} />
+            </div>
+          )}
+          <div role="listitem">
+            <EnvironmentCard
+              env={env}
+              sync={sync.find((s) => s.name === env.config.name)}
+              href={hrefFor(env.config.name)}
+              selected={selected === env.config.name}
+            />
+          </div>
+        </Fragment>
       ))}
     </div>
   );

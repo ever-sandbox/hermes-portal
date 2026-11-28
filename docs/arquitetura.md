@@ -126,6 +126,16 @@ nome de exibição do monorepo.
     v0.10+); sem build conhecido, "assinatura desconhecida";
   - **smoke** de um target num ambiente: `smoke: true` no ambiente e o target em `alvos.smoke`.
 
+- **Candidatas** (`features/releases/candidates.ts`, puro): uma linha por PR de candidata (o
+  número só fica fixo depois do merge) mais manifestos sem PR conhecido. Estado: aguardando
+  aceite (PR aberto), aceita (mergeada, PR de produção ainda não entrou), em prod (registro de
+  aceite gravado e os digests do manifesto são os atuais do ambiente de destino), liberada
+  (esteve em prod, já substituída), substituída (fechada com uma candidata mais nova para o
+  mesmo ambiente) ou reprovada (fechada sem merge). "Aceita por" vem do registro de aceite;
+  antes dele, de quem aprovou o PR. Cada célula de produção aponta a candidata aceita que
+  levou aquele digest; o fluxo de ambientes mostra o passo "candidata → prod" antes da
+  produção; o PR de candidata aberto entra nos pendentes com o checklist do aceite (ACE001:
+  APPROVED de quem está em `aceite`, ou `aprovadores`; o autor não conta; etiqueta no modo dev).
 - **PRs de promoção pendentes** (`features/delivery/requirements.ts`, puro): para cada PR
   aberto do Hermes, o que falta, na ordem do engine: `Hermes CI` (status do commit; com jobs do
   workflow rodando, "rodando"), rascunho, aprovação de produção (revisão APPROVED de um

@@ -80,8 +80,8 @@ describe("fixtures de candidatas", () => {
     const web = await source.getDelivery("loja-web");
     expect(web.acceptances[0]?.prodPrNumber).toBe(41);
     expect(web.promotions.filter((p) => p.kind === "candidate").map((p) => p.state)).toEqual([
-      "merged",
       "closed",
+      "merged",
     ]);
     const frota = await source.getDelivery("frota");
     expect(frota.candidates[0]).toMatchObject({ merged: false, prNumber: 20 });

@@ -2,38 +2,18 @@ import type {
   DeliveryData,
   EnvironmentConfig,
   Overlay,
-  OverlayChange,
   PromotionPullRequest,
   RepoConfig,
   RunRecord,
 } from "@/lib/data/types";
-import { overlayFile } from "@/lib/data/parse-delivery";
+import { candidateFor, deriveCandidates, type CandidateView } from "@/features/releases/candidates";
+import { cellFor, type DeliveryCell } from "./cell";
+
+export type { DeliveryCell } from "./cell";
+export { buildFor } from "./cell";
 
 /** Ordem padrão do ciclo do Hermes, usada quando não há `hermes.yml`. */
 export const DEFAULT_ENVIRONMENTS = ["dev", "homolog", "prod"] as const;
-
-/** O que está num ambiente para um target, e por quê. */
-export interface DeliveryCell {
-  target: string;
-  environment: string;
-  overlay: string;
-  image: string | null;
-  digest: string | null;
-  /** Execução de push cujo relatório publicou este digest. */
-  build: RunRecord | null;
-  /** Imagem assinada (cosign keyless) segundo o relatório do build; `null` sem build. */
-  signed: boolean | null;
-  change: OverlayChange | null;
-  /** PR que levou o digest ao ambiente (promoção ou rollback). */
-  pullRequest: PromotionPullRequest | null;
-  rollback: boolean;
-  /** PR aberto que vai trocar este digest (altera o overlay deste target neste ambiente). */
-  incoming: PromotionPullRequest | null;
-  /** Mesmo digest do ambiente anterior; `null` no primeiro ambiente ou sem digest. */
-  matchesPrevious: boolean | null;
-  /** Smoke roda neste ambiente para este target (`smoke: true` + `alvos.smoke`). */
-  smoke: boolean;
-}
 
 export interface DeliveryEnvironment {
   config: EnvironmentConfig;
@@ -55,6 +35,8 @@ export interface DeliveryView {
   pending: PromotionPullRequest[];
   /** Rollbacks mergeados, mais recente primeiro. */
   rollbacks: PromotionPullRequest[];
+  /** Candidatas (UAT), mais recente primeiro. */
+  candidates: CandidateView[];
 }
 
 function inferredEnvironment(name: string, previous: string | null): EnvironmentConfig {
@@ -88,84 +70,10 @@ export function environmentList(
   }));
 }
 
-/** Execução de push que publicou o digest do target (a mais antiga, se houver várias). */
-export function buildFor(runs: RunRecord[], target: string, digest: string | null) {
-  if (!digest) return null;
-  const matches = runs.filter(
-    (run) =>
-      run.report.run.event === "push" &&
-      (run.report.artifacts ?? []).some((a) => a.target === target && a.digest === digest),
-  );
-  return matches.at(-1) ?? null;
-}
-
 /** Targets com imagem: os que têm overlay ou publicaram imagem em alguma execução. */
 function deliveryTargets(runs: RunRecord[], overlays: Overlay[]): string[] {
   const fromRuns = runs.flatMap((run) => (run.report.artifacts ?? []).map((a) => a.target));
   return [...new Set([...overlays.map((o) => o.target), ...fromRuns])].sort();
-}
-
-const ROLLBACK_SUBJECT = /^(hermes|chore\(hermes\)): rollback/;
-
-function isRollback(pr: PromotionPullRequest | null, change: OverlayChange | null): boolean {
-  return pr ? pr.kind === "rollback" : ROLLBACK_SUBJECT.test(change?.message ?? "");
-}
-
-function sameDigest(previous: DeliveryCell | null, digest: string | null): boolean | null {
-  return previous?.digest && digest ? previous.digest === digest : null;
-}
-
-function overlayFor(data: DeliveryData, target: string, env: string): Overlay {
-  const found = data.overlays.find((o) => o.target === target && o.environment === env);
-  return (
-    found ?? {
-      target,
-      environment: env,
-      path: overlayFile(target, env),
-      image: null,
-      digest: null,
-      change: null,
-      origin: null,
-    }
-  );
-}
-
-function signedIn(run: RunRecord, target: string, digest: string | null): boolean {
-  const artifact = (run.report.artifacts ?? []).find(
-    (a) => a.target === target && a.digest === digest,
-  );
-  return artifact?.signed === true;
-}
-
-function isIncoming(pr: PromotionPullRequest, target: string, env: string): boolean {
-  return pr.state === "open" && pr.environment === env && pr.targets.includes(target);
-}
-
-function cellFor(
-  target: string,
-  env: EnvironmentConfig,
-  previous: DeliveryCell | null,
-  data: DeliveryData,
-  runs: RunRecord[],
-): DeliveryCell {
-  const { path, image, digest, change } = overlayFor(data, target, env.name);
-  const pullRequest = data.promotions.find((p) => p.number === change?.prNumber) ?? null;
-  const build = buildFor(runs, target, digest);
-  return {
-    target,
-    environment: env.name,
-    overlay: path,
-    image,
-    digest,
-    build,
-    signed: build ? signedIn(build, target, digest) : null,
-    change,
-    pullRequest,
-    rollback: isRollback(pullRequest, change),
-    incoming: data.promotions.find((p) => isIncoming(p, target, env.name)) ?? null,
-    matchesPrevious: sameDigest(previous, digest),
-    smoke: env.smoke && Boolean(data.config?.smokeTargets.includes(target)),
-  };
 }
 
 const latest = (prs: PromotionPullRequest[], kind: string, env: string) =>
@@ -191,11 +99,21 @@ export function deriveDelivery(runs: RunRecord[], data: DeliveryData): DeliveryV
       lastRollback: latest(forEnv, "rollback", config.name),
     };
   });
+  const digestIn = (env: string, target: string) =>
+    environments.find((e) => e.config.name === env)?.cells.find((c) => c.target === target)
+      ?.digest ?? null;
+  const candidates = deriveCandidates(data, digestIn);
+  for (const env of environments) {
+    for (const cell of env.cells) {
+      cell.candidate = candidateFor(candidates, env.config.name, cell.target, cell.digest);
+    }
+  }
   return {
     config: data.config,
     configError: data.configError,
     targets,
     environments,
+    candidates,
     pending: data.promotions.filter((p) => p.state === "open"),
     rollbacks: data.promotions.filter((p) => p.kind === "rollback" && p.state === "merged"),
   };

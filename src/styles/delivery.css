@@ -193,3 +193,10 @@
     padding: var(--space-3);
   }
 }
+
+/* Passo de candidata/aceite entre ambientes: tracejado para não parecer um ambiente. */
+.env-card.env-step {
+  border-style: dashed;
+  border-top-style: solid;
+  background: var(--surface-2);
+}

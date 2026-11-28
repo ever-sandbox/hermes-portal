@@ -35,6 +35,7 @@ export async function OverviewView({ team }: { team: string }) {
       m.monorepo.name,
       m.delivery.pending,
       m.delivery.environments.map((e) => e.config),
+      m.delivery.candidates,
     ),
   );
   const source = getReportSource().kind === "github" ? "GitHub" : "exemplos locais";

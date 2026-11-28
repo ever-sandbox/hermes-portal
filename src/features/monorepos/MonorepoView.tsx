@@ -1,4 +1,5 @@
 import {
+  BadgeCheck,
   Crosshair,
   ExternalLink,
   GitPullRequest,
@@ -15,6 +16,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Panel } from "@/components/ui/Panel";
 import { Tabs } from "@/components/ui/Tabs";
 import { DeliveryPanel } from "@/features/delivery/DeliveryPanel";
+import { CandidateTable } from "@/features/releases/CandidateTable";
 import { SecurityLevelTag } from "@/features/security/SecurityPanel";
 import { listPullRequests } from "@/features/pull-requests/explain";
 import { PullRequestList } from "@/features/pull-requests/PullRequestList";
@@ -31,7 +33,14 @@ import { loadMonorepo, type MonorepoData } from "./load";
 import { HealthPill, SyncPill } from "./StatusPills";
 import { SummaryCards } from "./SummaryCards";
 
-export const MONOREPO_TABS = ["arvore", "targets", "ambientes", "prs", "execucoes"] as const;
+export const MONOREPO_TABS = [
+  "arvore",
+  "targets",
+  "ambientes",
+  "candidatas",
+  "prs",
+  "execucoes",
+] as const;
 export type MonorepoTab = (typeof MONOREPO_TABS)[number];
 
 function TreePanel({ data }: { data: MonorepoData }) {
@@ -87,6 +96,17 @@ function TabContent({
     );
   }
   if (tab === "ambientes") return <DeliveryPanel data={data} requested={env} />;
+  if (tab === "candidatas") {
+    return (
+      <Panel
+        title="Candidatas"
+        hint="Conjunto congelado para produção (infra/releases/candidata-N.yaml), aceite (UAT) e PR de produção."
+        flush
+      >
+        <CandidateTable rows={data.delivery.candidates.map((c) => ({ ...c, monorepo: name }))} />
+      </Panel>
+    );
+  }
   if (tab === "prs") {
     return (
       <Panel title="Pull requests" flush>
@@ -172,6 +192,13 @@ export async function MonorepoView({
             href: `${base}?aba=ambientes`,
             icon: icon(Layers),
             count: summary.environments.length,
+          },
+          {
+            id: "candidatas",
+            label: "Candidatas",
+            href: `${base}?aba=candidatas`,
+            icon: icon(BadgeCheck),
+            count: data.delivery.candidates.length,
           },
           {
             id: "prs",

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BadgeCheck,
   Boxes,
   Crosshair,
   LayoutDashboard,
@@ -18,6 +19,7 @@ const ICONS: Record<Section, LucideIcon> = {
   times: Users,
   monorepos: Boxes,
   targets: Crosshair,
+  candidatas: BadgeCheck,
   execucoes: Rocket,
   releases: Tag,
 };

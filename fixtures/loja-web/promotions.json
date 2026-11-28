@@ -40,6 +40,27 @@
     "targets": []
   },
   {
+    "draft": false,
+    "mergedAt": null,
+    "mergedBy": null,
+    "labels": [],
+    "approvals": [],
+    "hermesCi": "missing",
+    "mergeState": "unknown",
+    "autoMerge": false,
+    "targets": [],
+    "number": 43,
+    "title": "hermes: candidata 2 para prod (c0ffee1)",
+    "url": "https://github.com/acme/loja-web/pull/43",
+    "kind": "candidate",
+    "environment": "prod",
+    "sha7": "c0ffee1",
+    "candidate": 2,
+    "state": "closed",
+    "author": "acme-hermes[bot]",
+    "createdAt": "2026-11-25T09:00:00Z"
+  },
+  {
     "number": 41,
     "title": "hermes: promover prod (b28b7af)",
     "url": "https://github.com/acme/loja-web/pull/41",
@@ -111,26 +132,5 @@
     "state": "merged",
     "author": "acme-hermes[bot]",
     "createdAt": "2026-11-21T14:00:00Z"
-  },
-  {
-    "draft": false,
-    "mergedAt": null,
-    "mergedBy": null,
-    "labels": [],
-    "approvals": [],
-    "hermesCi": "missing",
-    "mergeState": "unknown",
-    "autoMerge": false,
-    "targets": [],
-    "number": 38,
-    "title": "hermes: candidata 1 para prod (9a1b2c3)",
-    "url": "https://github.com/acme/loja-web/pull/38",
-    "kind": "candidate",
-    "environment": "prod",
-    "sha7": "9a1b2c3",
-    "candidate": 1,
-    "state": "closed",
-    "author": "acme-hermes[bot]",
-    "createdAt": "2026-11-19T10:00:00Z"
   }
 ]
