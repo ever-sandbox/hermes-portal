@@ -80,6 +80,17 @@ describe("configuração do disparo", () => {
     });
     expect(same.dispatchToken).toBeNull();
     expect(same.notice).toMatch(/mesmo token de leitura/);
+    const optIn = readAuthConfig({
+      NODE_ENV: "test",
+      HERMES_PORTAL_TOKEN: "r",
+      HERMES_PORTAL_DISPATCH_USES_READ_TOKEN: "true",
+    });
+    expect(optIn.dispatchToken).toBe("r");
+    expect(optIn.notice).toBeNull();
+    expect(
+      readAuthConfig({ NODE_ENV: "test", HERMES_PORTAL_DISPATCH_USES_READ_TOKEN: "true" })
+        .dispatchToken,
+    ).toBeNull();
     expect(readAuthConfig({ NODE_ENV: "test" })).toEqual({
       oauth: null,
       dispatchToken: null,
