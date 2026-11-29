@@ -74,19 +74,21 @@ com `{ ref: <branch padrão>, inputs: { ambiente, target, motivo } }`. O Hermes 
 CI e merge continuam no PR. Antes de mostrar o botão, o portal confere (com o token de leitura) se o
 workflow existe; se não existe, avisa "atualize o engine".
 
-| Variável                            | Uso                                                                                                                            |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `HERMES_PORTAL_OAUTH_CLIENT_ID`     | Login com GitHub (OAuth web flow). Callback registrado no app: `https://<portal>/auth/callback`                                |
-| `HERMES_PORTAL_OAUTH_CLIENT_SECRET` | Segredo do app OAuth (ou GitHub App). Só no servidor                                                                           |
-| `HERMES_PORTAL_SESSION_SECRET`      | 32+ caracteres. Chave (HKDF) do cookie de sessão cifrado com AES-256-GCM (httpOnly, `SameSite=Lax`, 8 h)                       |
-| `HERMES_PORTAL_DISPATCH_TOKEN`      | **Só desenvolvimento**, usado quando não há OAuth: token com Actions: write. A interface mostra "disparo com token de serviço" |
+| Variável                                 | Uso                                                                                                                            |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `HERMES_PORTAL_OAUTH_CLIENT_ID`          | Login com GitHub (OAuth web flow). Callback registrado no app: `https://<portal>/auth/callback`                                |
+| `HERMES_PORTAL_OAUTH_CLIENT_SECRET`      | Segredo do app OAuth (ou GitHub App). Só no servidor                                                                           |
+| `HERMES_PORTAL_SESSION_SECRET`           | 32+ caracteres. Chave (HKDF) do cookie de sessão cifrado com AES-256-GCM (httpOnly, `SameSite=Lax`, 8 h)                       |
+| `HERMES_PORTAL_DISPATCH_TOKEN`           | **Só desenvolvimento**, usado quando não há OAuth: token com Actions: write. A interface mostra "disparo com token de serviço" |
+| `HERMES_PORTAL_DISPATCH_USES_READ_TOKEN` | **Só desenvolvimento**: `true` faz o `HERMES_PORTAL_TOKEN` também disparar, quando há um só token (precisa de Actions: write)  |
 
 - **Com OAuth** (as três variáveis): o disparo sai em nome de quem clicou, com o token da pessoa (fica
   só no servidor). Quem não tem escrita no repositório recebe 403 do GitHub e uma mensagem clara.
   Com OAuth App, o escopo pedido é `repo`; com GitHub App, dê só **Actions: write** (o escopo é
   ignorado e o token da pessoa vale a interseção com o que ela pode).
 - **Sem OAuth, com `HERMES_PORTAL_DISPATCH_TOKEN`**: o disparo sai em nome do token (faixa de aviso).
-  Se for igual a `HERMES_PORTAL_TOKEN`, é ignorado: o token de leitura nunca escreve.
+  Se for igual a `HERMES_PORTAL_TOKEN`, é ignorado: o token de leitura só escreve com a opção explícita
+  `HERMES_PORTAL_DISPATCH_USES_READ_TOKEN=true` (desenvolvimento local com um só token).
 - **Sem nenhum dos dois**: o botão vira um link para o workflow no GitHub, com a instrução "Run workflow".
 - **Com `HERMES_PORTAL_SOURCE=fixtures`**: o disparo é simulado (nada sai do portal).
 

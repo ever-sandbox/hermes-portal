@@ -35,11 +35,18 @@ function readOAuth(env: NodeJS.ProcessEnv): { oauth: AuthConfig["oauth"]; notice
 export function readAuthConfig(env: NodeJS.ProcessEnv): AuthConfig {
   const { oauth, notice } = readOAuth(env);
   const notices = notice ? [notice] : [];
+  const readToken = value(env.HERMES_PORTAL_TOKEN);
   let dispatchToken = value(env.HERMES_PORTAL_DISPATCH_TOKEN);
-  // O token de leitura nunca escreve: se alguém repetir o mesmo valor aqui, ele é ignorado.
-  if (dispatchToken && dispatchToken === value(env.HERMES_PORTAL_TOKEN)) {
+  // Opção explícita de desenvolvimento: o token de leitura também dispara (sem OAuth).
+  if (!dispatchToken && readToken && value(env.HERMES_PORTAL_DISPATCH_USES_READ_TOKEN) === "true") {
+    return { oauth, dispatchToken: readToken, notice: notices.join(" ") || null };
+  }
+  // Sem a opção, o token de leitura nunca escreve: repetir o mesmo valor aqui não basta.
+  if (dispatchToken && dispatchToken === readToken) {
     dispatchToken = null;
-    notices.push("HERMES_PORTAL_DISPATCH_TOKEN ignorado: é o mesmo token de leitura.");
+    notices.push(
+      "HERMES_PORTAL_DISPATCH_TOKEN ignorado: é o mesmo token de leitura (para usá-lo, defina HERMES_PORTAL_DISPATCH_USES_READ_TOKEN=true).",
+    );
   }
   return { oauth, dispatchToken, notice: notices.join(" ") || null };
 }
