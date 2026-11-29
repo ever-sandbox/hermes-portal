@@ -4,10 +4,11 @@ import { PageSkeleton } from "@/components/ui/PageSkeleton";
 import { pickTab } from "@/components/ui/Tabs";
 import { MONOREPO_TABS, MonorepoView } from "@/features/monorepos/MonorepoView";
 import { requireMonorepo } from "@/features/monorepos/require-monorepo";
+import { parsePromotionQuery } from "@/features/promotion/query";
 
 interface Props {
   params: Promise<{ repo: string }>;
-  searchParams: Promise<{ aba?: string | string[]; amb?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -22,7 +23,12 @@ export default async function MonorepoPage({ params, searchParams }: Props) {
   const env = typeof query.amb === "string" ? query.amb : null;
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <MonorepoView monorepo={monorepo} tab={tab} env={env} />
+      <MonorepoView
+        monorepo={monorepo}
+        tab={tab}
+        env={env}
+        promotion={parsePromotionQuery(query)}
+      />
     </Suspense>
   );
 }

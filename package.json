@@ -2,7 +2,7 @@
   "name": "hermes-portal",
   "version": "0.1.0",
   "private": true,
-  "description": "Portal somente leitura do Hermes.",
+  "description": "Portal do Hermes: só lê, exceto pedir a promoção, que só abre PR.",
   "license": "MIT",
   "engines": {
     "node": ">=18.18"

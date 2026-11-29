@@ -16,13 +16,15 @@ import "@/styles/overview.css";
 import "@/styles/monorepos.css";
 import "@/styles/tree.css";
 import "@/styles/delivery.css";
+import "@/styles/promotion.css";
 
 const brand = getBrand();
 
 // Estático por processo: o pacote de marca é escolhido no build (npm run brand).
 export const metadata: Metadata = {
   title: { default: `${brand.name} · portal`, template: `%s · ${brand.name}` },
-  description: "Portal somente leitura: relatórios de CI, plano por waves e fluxo de ambientes.",
+  description:
+    "Portal do Hermes: relatórios de CI, plano por waves, versões por ambiente e pedido de promoção.",
   icons: brand.favicon ? { icon: brand.favicon } : undefined,
 };
 

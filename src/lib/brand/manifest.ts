@@ -6,7 +6,7 @@ import type { BrandManifest } from "./brand";
 /** Usado se `npm run brand` ainda não rodou: só texto, sem imagens. */
 export const FALLBACK_BRAND: BrandManifest = {
   name: "Hermes",
-  tagline: "portal somente leitura",
+  tagline: "portal de entrega",
   organization: null,
   logos: { onDark: "", onLight: "", mark: "", organization: null },
   favicon: "",

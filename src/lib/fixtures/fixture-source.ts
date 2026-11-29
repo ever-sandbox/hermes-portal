@@ -4,6 +4,7 @@ import { parseReport } from "@/lib/contracts/validate";
 import { sortRuns } from "@/lib/data/sort";
 import { EMPTY_DELIVERY } from "@/lib/data/delivery";
 import { overlayFile, parseDevMode, parseRepoConfig } from "@/lib/data/parse-delivery";
+import { PROMOTE_WORKFLOW, type WorkflowState } from "@/lib/data/promotion";
 import type {
   DeliveryData,
   Governance,
@@ -128,6 +129,14 @@ export class FixtureSource implements ReportSource {
     const text = await readText(join(this.root, "hermes-org.yml"));
     if (text === null) return { devMode: null, source, error: "hermes-org.yml não encontrado." };
     return { devMode: parseDevMode(text), source, error: null };
+  }
+
+  /** `workflows.json` do monorepo: nomes dos arquivos em `.github/workflows/`. */
+  async getPromoteWorkflow(monorepo: string): Promise<WorkflowState> {
+    const dir = await this.monorepoDir(monorepo);
+    if (!dir) return "unknown";
+    const workflows = await readJson<string[]>(join(dir, "workflows.json"), []);
+    return workflows.includes(PROMOTE_WORKFLOW) ? "present" : "missing";
   }
 
   /** Só monorepos listados viram caminho no disco (o nome vem da URL). */

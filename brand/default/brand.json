@@ -1,7 +1,7 @@
 {
   "$schema": "../brand.schema.json",
   "name": "Hermes",
-  "tagline": "portal somente leitura",
+  "tagline": "portal de entrega",
   "organization": null,
   "logos": {
     "onDark": "logo-on-dark.svg",

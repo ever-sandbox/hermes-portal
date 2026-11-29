@@ -39,7 +39,9 @@ export function AppShell({
             <span>
               {brand.name} · {brand.tagline}
             </span>
-            <span>somente leitura: nada aqui aprova, promove ou dispara execuções</span>
+            <span>
+              só lê, exceto pedir a promoção, que só abre PR: nada aqui aprova nem faz merge
+            </span>
           </footer>
         </div>
       </div>

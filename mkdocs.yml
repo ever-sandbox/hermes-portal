@@ -1,6 +1,6 @@
 # TechDocs do hermes-portal (Backstage). Os documentos ficam onde sempre estiveram em docs/.
 site_name: hermes-portal
-site_description: Portal somente leitura do Hermes.
+site_description: Portal do Hermes (só lê, exceto pedir a promoção, que só abre PR).
 docs_dir: docs
 
 nav:

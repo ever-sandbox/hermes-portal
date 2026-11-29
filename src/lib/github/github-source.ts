@@ -2,6 +2,7 @@ import "server-only";
 import { Octokit } from "@octokit/rest";
 import { validateReport } from "@/lib/contracts/validate";
 import { sortRuns } from "@/lib/data/sort";
+import type { WorkflowState } from "@/lib/data/promotion";
 import type {
   DeliveryData,
   Governance,
@@ -17,6 +18,7 @@ import { extractReportJson, REPORT_ARTIFACT_NAME, SBOM_ARTIFACT_NAME } from "./a
 import { TtlCache } from "./cache";
 import type { GitHubConfig } from "./config";
 import { readDelivery, readFile } from "./delivery";
+import { readPromoteWorkflow } from "./promote";
 import { readTeams } from "./teams";
 import { artifactUrls, toReleases } from "./mappers";
 
@@ -37,7 +39,8 @@ interface ArtifactRef {
 
 /**
  * Lê relatórios dos artefatos `hermes-report` e releases/implantações do GitHub.
- * Somente leitura: nenhuma chamada altera nada. Roda apenas no servidor.
+ * Somente leitura: nenhuma chamada altera nada (o disparo da promoção fica em promote.ts, com
+ * outro token). Roda apenas no servidor.
  */
 export class GitHubSource implements ReportSource {
   readonly kind = "github" as const;
@@ -47,6 +50,7 @@ export class GitHubSource implements ReportSource {
   private readonly delivery = new TtlCache<DeliveryData>(DELIVERY_TTL_MS);
   private readonly governance = new TtlCache<Governance>(GOVERNANCE_TTL_MS);
   private readonly teams = new TtlCache<TeamDirectory>(GOVERNANCE_TTL_MS);
+  private readonly workflows = new TtlCache<WorkflowState>(DELIVERY_TTL_MS);
 
   constructor(private readonly config: GitHubConfig) {
     this.octokit = new Octokit({ auth: config.token, userAgent: "hermes-portal" });
@@ -130,6 +134,13 @@ export class GitHubSource implements ReportSource {
         };
       }
     });
+  }
+
+  /** Leitura com o token somente leitura; cache curto (o engine pode chegar a qualquer hora). */
+  async getPromoteWorkflow(monorepo: string): Promise<WorkflowState> {
+    const target = this.resolve(monorepo);
+    if (!target) return "unknown";
+    return this.workflows.get(monorepo, () => readPromoteWorkflow(this.octokit, target));
   }
 
   /** Só repositórios configurados são consultados (o nome vem da URL). */

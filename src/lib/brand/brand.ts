@@ -76,7 +76,7 @@ function url(file: string | null | undefined): string | null {
 export function toManifest(brand: BrandPack): BrandManifest {
   return {
     name: brand.name,
-    tagline: brand.tagline ?? "portal somente leitura",
+    tagline: brand.tagline ?? "portal de entrega",
     organization: brand.organization ?? null,
     logos: {
       onDark: `${BRAND_URL_PREFIX}${brand.logos.onDark}`,
