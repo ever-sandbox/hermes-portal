@@ -213,7 +213,7 @@ describe("fixtures de entrega", () => {
     expect(loja.config?.environments.find((e) => e.name === "prod")?.frozen).toBe(true);
     const web = await source.getDelivery("loja-web");
     expect(web.promotions.filter((p) => p.state === "open")).toHaveLength(1);
-    const estoque = await source.getDelivery("estoque");
+    const estoque = await source.getDelivery("relatorios");
     expect(estoque.config).toBeNull();
     expect(estoque.configError).toMatch(/hermes.yml/);
     expect((await source.getGovernance()).devMode?.expires).toBe("2026-12-31");

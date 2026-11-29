@@ -1,0 +1,182 @@
+[
+  {
+    "target": "estoque-api",
+    "environment": "dev",
+    "image": "ghcr.io/acme/estoque/estoque-api",
+    "digest": "sha256:ec80c7b7b9fba2b72ce8ba6e630ffce11ba0d94c78ed1cfd76651618be3c5530",
+    "change": {
+      "sha": "632667547e7cd3e0466547863e1207a8c0c0c549",
+      "message": "hermes: promover dev (9a0b1c2) (#31)",
+      "committedAt": "2026-11-26T09:40:00Z",
+      "prNumber": 31
+    },
+    "origin": {
+      "target": "estoque-api",
+      "image": "ghcr.io/acme/estoque/estoque-api",
+      "digest": "sha256:ec80c7b7b9fba2b72ce8ba6e630ffce11ba0d94c78ed1cfd76651618be3c5530",
+      "commit": "ccbad780d694dbe57b057e1ca5144a72c7168f68",
+      "runUrl": null,
+      "signed": true,
+      "version": "1.5.0"
+    }
+  },
+  {
+    "target": "estoque-api",
+    "environment": "homolog",
+    "image": "ghcr.io/acme/estoque/estoque-api",
+    "digest": "sha256:fe64a7d21153b7c9d45cca1f07c8a2b403d4d4140692cd59f009878cac447c1a",
+    "change": {
+      "sha": "22d200f8670dbdb3e253a90eee5098477c95c23d",
+      "message": "hermes: promover homolog (5d6e7f8) (#30)",
+      "committedAt": "2026-11-18T11:05:00Z",
+      "prNumber": 30
+    },
+    "origin": {
+      "target": "estoque-api",
+      "image": "ghcr.io/acme/estoque/estoque-api",
+      "digest": "sha256:fe64a7d21153b7c9d45cca1f07c8a2b403d4d4140692cd59f009878cac447c1a",
+      "commit": "d6bb434be5f0e7462677c9632e3ec268fb621ccf",
+      "runUrl": null,
+      "signed": true,
+      "version": "1.4.1"
+    }
+  },
+  {
+    "target": "estoque-api",
+    "environment": "perf",
+    "image": "ghcr.io/acme/estoque/estoque-api",
+    "digest": "sha256:fe64a7d21153b7c9d45cca1f07c8a2b403d4d4140692cd59f009878cac447c1a",
+    "change": {
+      "sha": "7719a1c782a1ba91c031a682a0a2f8658209adbf",
+      "message": "hermes: promover perf (5d6e7f8) (#29)",
+      "committedAt": "2026-11-18T16:20:00Z",
+      "prNumber": 29
+    },
+    "origin": {
+      "target": "estoque-api",
+      "image": "ghcr.io/acme/estoque/estoque-api",
+      "digest": "sha256:fe64a7d21153b7c9d45cca1f07c8a2b403d4d4140692cd59f009878cac447c1a",
+      "commit": "d6bb434be5f0e7462677c9632e3ec268fb621ccf",
+      "runUrl": null,
+      "signed": true,
+      "version": "1.4.1"
+    }
+  },
+  {
+    "target": "estoque-api",
+    "environment": "prod",
+    "image": "ghcr.io/acme/estoque/estoque-api",
+    "digest": "sha256:f9811b73ac5d1a8db842634fc0f871e03207ae44105fc9c2b7f1985e70f90d5a",
+    "change": {
+      "sha": "12c6fc06c99a462375eeb3f43dfd832b08ca9e17",
+      "message": "hermes: promover prod (1a2b3c4) (#22)",
+      "committedAt": "2026-11-10T14:00:00Z",
+      "prNumber": 22
+    },
+    "origin": {
+      "target": "estoque-api",
+      "image": "ghcr.io/acme/estoque/estoque-api",
+      "digest": "sha256:f9811b73ac5d1a8db842634fc0f871e03207ae44105fc9c2b7f1985e70f90d5a",
+      "commit": "1c860cd71249e967347ea69c23dfb58aad22d2fa",
+      "runUrl": null,
+      "signed": true,
+      "version": "1.4.0"
+    }
+  },
+  {
+    "target": "sincronizador",
+    "environment": "dev",
+    "image": "ghcr.io/acme/estoque/sincronizador",
+    "digest": "sha256:6aa72c760220e0da95766f00c188f260591a6581139199f75fed9c2d2ddf4e40",
+    "change": {
+      "sha": "632667547e7cd3e0466547863e1207a8c0c0c549",
+      "message": "hermes: promover dev (9a0b1c2) (#31)",
+      "committedAt": "2026-11-26T09:40:00Z",
+      "prNumber": 31
+    },
+    "origin": {
+      "target": "sincronizador",
+      "image": "ghcr.io/acme/estoque/sincronizador",
+      "digest": "sha256:6aa72c760220e0da95766f00c188f260591a6581139199f75fed9c2d2ddf4e40",
+      "commit": "87ba1f4c3f1d075a144d04100886713da1b3d687",
+      "runUrl": null,
+      "signed": true,
+      "version": "0.9.0"
+    }
+  },
+  {
+    "target": "sincronizador",
+    "environment": "homolog",
+    "image": "ghcr.io/acme/estoque/sincronizador",
+    "digest": "sha256:6aa72c760220e0da95766f00c188f260591a6581139199f75fed9c2d2ddf4e40",
+    "change": {
+      "sha": "22d200f8670dbdb3e253a90eee5098477c95c23d",
+      "message": "hermes: promover homolog (5d6e7f8) (#30)",
+      "committedAt": "2026-11-18T11:05:00Z",
+      "prNumber": 30
+    },
+    "origin": {
+      "target": "sincronizador",
+      "image": "ghcr.io/acme/estoque/sincronizador",
+      "digest": "sha256:6aa72c760220e0da95766f00c188f260591a6581139199f75fed9c2d2ddf4e40",
+      "commit": "87ba1f4c3f1d075a144d04100886713da1b3d687",
+      "runUrl": null,
+      "signed": true,
+      "version": "0.9.0"
+    }
+  },
+  {
+    "target": "sincronizador",
+    "environment": "perf",
+    "image": "ghcr.io/acme/estoque/sincronizador",
+    "digest": "sha256:25c9f956bc0696b57d3bb817b184d6741a5cb3e3d72c432a70f35476d2dfbc80",
+    "change": {
+      "sha": "12c6fc06c99a462375eeb3f43dfd832b08ca9e17",
+      "message": "hermes: promover prod (1a2b3c4) (#22)",
+      "committedAt": "2026-11-10T14:00:00Z",
+      "prNumber": 22
+    },
+    "origin": {
+      "target": "sincronizador",
+      "image": "ghcr.io/acme/estoque/sincronizador",
+      "digest": "sha256:25c9f956bc0696b57d3bb817b184d6741a5cb3e3d72c432a70f35476d2dfbc80",
+      "commit": "2dac749a3b1a59d07ae384bd7419d83a86a06d90",
+      "runUrl": null,
+      "signed": true,
+      "version": "0.8.2"
+    }
+  },
+  {
+    "target": "sincronizador",
+    "environment": "prod",
+    "image": "ghcr.io/acme/estoque/sincronizador",
+    "digest": "sha256:25c9f956bc0696b57d3bb817b184d6741a5cb3e3d72c432a70f35476d2dfbc80",
+    "change": {
+      "sha": "12c6fc06c99a462375eeb3f43dfd832b08ca9e17",
+      "message": "hermes: promover prod (1a2b3c4) (#22)",
+      "committedAt": "2026-11-10T14:00:00Z",
+      "prNumber": 22
+    },
+    "origin": {
+      "target": "sincronizador",
+      "image": "ghcr.io/acme/estoque/sincronizador",
+      "digest": "sha256:25c9f956bc0696b57d3bb817b184d6741a5cb3e3d72c432a70f35476d2dfbc80",
+      "commit": "2dac749a3b1a59d07ae384bd7419d83a86a06d90",
+      "runUrl": null,
+      "signed": true,
+      "version": "0.8.2"
+    }
+  },
+  {
+    "target": "painel",
+    "environment": "dev",
+    "image": "ghcr.io/acme/estoque/painel",
+    "digest": "sha256:f4ace3d4126cedd280a7b323c33e1ee516dc38d51b27f6455826fa8411c8dc7f",
+    "change": {
+      "sha": "632667547e7cd3e0466547863e1207a8c0c0c549",
+      "message": "hermes: promover dev (9a0b1c2) (#31)",
+      "committedAt": "2026-11-26T09:40:00Z",
+      "prNumber": 31
+    }
+  }
+]

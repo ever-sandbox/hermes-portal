@@ -1,15 +1,22 @@
-import { CircleAlert, GitPullRequestArrow, Grid3x3, HelpCircle, Layers, Undo2 } from "lucide-react";
+import { CircleAlert, GitPullRequestArrow, HelpCircle, Layers, Tags, Undo2 } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Panel } from "@/components/ui/Panel";
 import { environmentSync } from "@/features/monorepos/health";
 import type { MonorepoData } from "@/features/monorepos/load";
 import { monorepoHref } from "@/lib/routes";
 import type { DeliveryEnvironment, DeliveryView } from "./derive";
-import { DeliveryMatrix, WhyTable } from "./DeliveryMatrix";
+import { WhyTable } from "./WhyTable";
 import { EnvironmentColumns } from "./EnvironmentColumns";
 import { loadGovernance } from "@/features/governance/load";
 import { PendingPromotions, pendingItems } from "./PendingPromotions";
 import { MergeInfo, PrLink } from "./refs";
+import { getPromoteCapability } from "@/lib/data/dispatch";
+import { promotionPlans } from "@/features/promotion/eligibility";
+import { versionMatrix } from "@/features/promotion/matrix";
+import { PromotionPanel } from "@/features/promotion/PromotionPanel";
+import type { PromotionQuery } from "@/features/promotion/query";
+import { VersionsHint } from "@/features/promotion/VersionsHint";
+import { VersionMatrix } from "@/features/promotion/VersionMatrix";
 
 /** Ambiente explicado por padrão: o pedido na URL, senão a produção, senão o último. */
 export function focusEnvironment(
@@ -69,14 +76,19 @@ function RollbackList({ view }: { view: DeliveryView }) {
 export async function DeliveryPanel({
   data,
   requested,
+  promotion,
 }: {
   data: MonorepoData;
   requested: string | null;
+  promotion: PromotionQuery;
 }) {
   const view = data.delivery;
   const name = data.monorepo.name;
   const focus = focusEnvironment(view, requested);
-  const { status } = await loadGovernance();
+  const [{ status }, capability] = await Promise.all([
+    loadGovernance(),
+    getPromoteCapability(data.monorepo),
+  ]);
   const configs = view.environments.map((e) => e.config);
   const hrefFor = (env: string) =>
     `${monorepoHref(name)}?aba=ambientes&amb=${encodeURIComponent(env)}#porque`;
@@ -92,6 +104,26 @@ export async function DeliveryPanel({
   return (
     <div className="stack">
       <Notices data={data} />
+      <Panel
+        title="Versões por ambiente"
+        icon={<Tags size={16} aria-hidden />}
+        hint={<VersionsHint />}
+        flush
+      >
+        <VersionMatrix
+          monorepo={name}
+          repo={data.monorepo.repo}
+          environments={configs.map((c) => ({ name: c.name, production: c.production }))}
+          rows={versionMatrix(view)}
+        />
+      </Panel>
+      <PromotionPanel
+        monorepo={name}
+        plans={promotionPlans(view)}
+        capability={capability}
+        query={promotion}
+        here={`${monorepoHref(name)}?aba=ambientes`}
+      />
       <Panel
         title="PRs de promoção pendentes"
         icon={<GitPullRequestArrow size={16} aria-hidden />}
@@ -126,9 +158,6 @@ export async function DeliveryPanel({
           <WhyTable env={focus} monorepo={name} />
         </Panel>
       )}
-      <Panel title="Digest por ambiente" icon={<Grid3x3 size={16} aria-hidden />} flush>
-        <DeliveryMatrix monorepo={name} targets={view.targets} environments={view.environments} />
-      </Panel>
       <RollbackList view={view} />
     </div>
   );

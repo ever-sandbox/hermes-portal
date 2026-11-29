@@ -3,7 +3,7 @@ kind: Component
 metadata:
   name: hermes-portal
   title: hermes-portal
-  description: Portal somente leitura do Hermes (relatórios, ambientes, candidatas e releases).
+  description: Portal do Hermes (relatórios, ambientes, versões, candidatas, releases e pedido de promoção).
   annotations:
     backstage.io/techdocs-ref: dir:.
     github.com/project-slug: ever-sandbox/hermes-portal

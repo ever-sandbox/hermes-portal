@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Panel } from "@/components/ui/Panel";
 import { Tabs } from "@/components/ui/Tabs";
 import { DeliveryPanel } from "@/features/delivery/DeliveryPanel";
+import { EMPTY_PROMOTION_QUERY, type PromotionQuery } from "@/features/promotion/query";
 import { CandidateTable } from "@/features/releases/CandidateTable";
 import { SecurityLevelTag } from "@/features/security/SecurityPanel";
 import { listPullRequests } from "@/features/pull-requests/explain";
@@ -77,10 +78,12 @@ function TabContent({
   data,
   tab,
   env,
+  promotion,
 }: {
   data: MonorepoData;
   tab: MonorepoTab;
   env: string | null;
+  promotion: PromotionQuery;
 }) {
   const name = data.monorepo.name;
   if (tab === "arvore") return <TreePanel data={data} />;
@@ -95,7 +98,9 @@ function TabContent({
       </Panel>
     );
   }
-  if (tab === "ambientes") return <DeliveryPanel data={data} requested={env} />;
+  if (tab === "ambientes") {
+    return <DeliveryPanel data={data} requested={env} promotion={promotion} />;
+  }
   if (tab === "candidatas") {
     return (
       <Panel
@@ -126,10 +131,12 @@ export async function MonorepoView({
   monorepo,
   tab,
   env = null,
+  promotion = EMPTY_PROMOTION_QUERY,
 }: {
   monorepo: Monorepo;
   tab: MonorepoTab;
   env?: string | null;
+  promotion?: PromotionQuery;
 }) {
   const data = await loadMonorepo(monorepo, (await loadTeams()).teams);
   const { summary } = data;
@@ -216,7 +223,7 @@ export async function MonorepoView({
           },
         ]}
       />
-      <TabContent data={data} tab={tab} env={env} />
+      <TabContent data={data} tab={tab} env={env} promotion={promotion} />
     </>
   );
 }

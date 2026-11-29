@@ -1,0 +1,25 @@
+# Exemplo fictício (org acme). Formato: hermes.yml v2 do hermes-engine.
+version: 2
+produto: estoque
+
+ciclo:
+  canais: [pull_request, merge_main]
+  ambientes:
+    - nome: dev
+      automatico: true
+    - nome: homolog
+      promove_de: dev
+      smoke: true
+    - nome: perf
+      promove_de: homolog
+    - nome: prod
+      promove_de: homolog
+      producao: true
+      aceite: [bia-qa]
+
+seguranca:
+  nivel: bronze
+  modo: warn
+
+engine:
+  ref: hermes/v0.23.1

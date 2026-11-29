@@ -11,6 +11,8 @@ import { loadMonorepo } from "@/features/monorepos/load";
 import { requireMonorepo } from "@/features/monorepos/require-monorepo";
 import { HealthPill } from "@/features/monorepos/StatusPills";
 import { GateTable } from "@/features/pull-requests/GateTable";
+import { parsePromotionQuery } from "@/features/promotion/query";
+import { TargetPromotion } from "@/features/promotion/TargetPromotion";
 import { targetHistory } from "@/features/targets/derive";
 import { TargetEnvironmentsTable, TargetHistoryTable } from "@/features/targets/TargetHistory";
 import { teamName } from "@/features/teams/derive";
@@ -20,6 +22,7 @@ import { monorepoHref, runHref } from "@/lib/routes";
 
 interface Props {
   params: Promise<{ repo: string; target: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -27,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${decodeURIComponent(target)} · ${decodeURIComponent(repo)}` };
 }
 
-export default async function TargetPage({ params }: Props) {
+export default async function TargetPage({ params, searchParams }: Props) {
   const { repo, target: rawTarget } = await params;
   const monorepo = await requireMonorepo(repo);
   const data = await loadMonorepo(monorepo, (await loadTeams()).teams);
@@ -80,6 +83,11 @@ export default async function TargetPage({ params }: Props) {
         </StatCard>
       </StatGrid>
       <div className="stack">
+        <TargetPromotion
+          data={data}
+          target={target.id}
+          query={parsePromotionQuery(await searchParams)}
+        />
         <Panel
           title="Imagem por ambiente"
           icon={<ImageIcon size={16} aria-hidden />}

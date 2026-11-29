@@ -1,5 +1,6 @@
 import type { HermesReport } from "@/lib/contracts";
 import type { DeliveryData, Governance } from "./delivery";
+import type { WorkflowState } from "./promotion";
 
 export type * from "./delivery";
 
@@ -53,7 +54,7 @@ export interface Release {
   body: string;
 }
 
-/** Fonte de dados do portal. Somente leitura, sempre. */
+/** Fonte de dados do portal. Somente leitura, sempre (o disparo da promoção fica fora daqui). */
 export interface ReportSource {
   readonly kind: "fixtures" | "github";
   listMonorepos(): Promise<Monorepo[]>;
@@ -67,4 +68,6 @@ export interface ReportSource {
   getDelivery(monorepo: string): Promise<DeliveryData>;
   /** Governança da org (`hermes-org.yml`): hoje, o modo desenvolvimento. */
   getGovernance(): Promise<Governance>;
+  /** O workflow `hermes-promover.yml` existe no repositório? (leitura) */
+  getPromoteWorkflow(monorepo: string): Promise<WorkflowState>;
 }

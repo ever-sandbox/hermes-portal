@@ -2,10 +2,11 @@
 
 ## Princípio
 
-O portal é uma **superfície de leitura**. As fontes de verdade são o `hermes-report.json` de cada
-execução (o mesmo arquivo que alimenta o resumo do job e o comentário do PR) e o Git: o
-`hermes.yml`, os overlays GitOps e os PRs que o Hermes abre.
-Nada aqui decide, aprova ou promove: isso é do engine e de PRs no Git.
+**O portal só lê, exceto disparar a promoção, que só abre PR.** As fontes de verdade são o
+`hermes-report.json` de cada execução (o mesmo arquivo que alimenta o resumo do job e o comentário
+do PR) e o Git: o `hermes.yml`, os overlays GitOps e os PRs que o Hermes abre.
+Nada aqui decide, aprova ou faz merge: isso é do engine e de PRs no Git. A única exceção, bem
+delimitada, é **pedir** ao Hermes que abra um PR de promoção (veja "Disparo da promoção").
 
 ```
  GitHub Actions ── artefato "hermes-report" (hermes-report.json)
@@ -23,22 +24,24 @@ Nada aqui decide, aprova ou promove: isso é do engine e de PRs no Git.
 
 ## Pastas
 
-| Pasta                | Responsabilidade                                                  |
-| -------------------- | ----------------------------------------------------------------- |
-| `contracts/`         | Schema copiado do engine (com a tag de origem)                    |
-| `src/lib/contracts/` | Tipos gerados do schema e validação com ajv                       |
-| `src/lib/data/`      | Interface `ReportSource` e escolha da fonte por ambiente          |
-| `src/lib/fixtures/`  | `FixtureSource`: lê e valida os exemplos                          |
-| `src/lib/github/`    | `GitHubSource`: único lugar que fala com o GitHub (`server-only`) |
-| `src/features/`      | Regras de apresentação puras e componentes por funcionalidade     |
-| `src/lib/brand/`     | Schema e geração do pacote de marca                               |
-| `brand/default/`     | Pacote de marca neutro (o único versionado)                       |
-| `src/components/`    | Componentes visuais pequenos e reutilizáveis                      |
-| `scripts/`           | Geração de tipos, guards e veredito do CI                         |
+| Pasta                | Responsabilidade                                                 |
+| -------------------- | ---------------------------------------------------------------- |
+| `contracts/`         | Schema copiado do engine (com a tag de origem)                   |
+| `src/lib/contracts/` | Tipos gerados do schema e validação com ajv                      |
+| `src/lib/data/`      | Interface `ReportSource` e escolha da fonte por ambiente         |
+| `src/lib/fixtures/`  | `FixtureSource`: lê e valida os exemplos                         |
+| `src/lib/github/`    | `GitHubSource`, OAuth e o disparo: únicos que falam com o GitHub |
+| `src/lib/auth/`      | Sessão cifrada (AES-GCM), `state` do OAuth e token anti-CSRF     |
+| `src/features/`      | Regras de apresentação puras e componentes por funcionalidade    |
+| `src/lib/brand/`     | Schema e geração do pacote de marca                              |
+| `brand/default/`     | Pacote de marca neutro (o único versionado)                      |
+| `src/components/`    | Componentes visuais pequenos e reutilizáveis                     |
+| `scripts/`           | Geração de tipos, guards e veredito do CI                        |
 
 O ESLint proíbe importar `@octokit/rest` ou `@/lib/github` fora de `src/lib/github` e
 `src/lib/data`; os módulos do GitHub importam `server-only`, então o build falha se algum
-componente de cliente tentar usá-los.
+componente de cliente tentar usá-los. O disparo e o OAuth também moram em `src/lib/github`; o
+resto do app chega neles por `@/lib/data/dispatch` e `@/lib/data/auth`.
 
 ## Domínio
 
@@ -111,6 +114,52 @@ Relatórios antigos não têm estes campos e o portal mantém o comportamento an
 - Responsivo: em telas estreitas os cartões de ambiente empilham e as tabelas rolam dentro do
   painel, sem rolagem lateral da página.
 - Pacote de marca: veja [marca.md](marca.md).
+
+## Disparo da promoção
+
+A exceção ao "só lê". O portal nunca escreve no Git nem aprova: só pede ao Hermes que abra o PR.
+
+```
+ botão Promover ─► confirmação (?promover=<amb>&alvo=<target>, renderizada no servidor)
+        │  motivo + token CSRF
+        ▼
+ Server Action (features/promotion/actions.ts)
+        │  CSRF (double submit) · entradas validadas · destino recalculado (pode receber?)
+        ▼
+ lib/data/dispatch.ts ── escolhe o token: o da sessão (OAuth) ou HERMES_PORTAL_DISPATCH_TOKEN
+        ▼                 (nunca HERMES_PORTAL_TOKEN)
+ lib/github/promote.ts ── POST …/actions/workflows/hermes-promover.yml/dispatches
+        │                 { ref: <branch padrão>, inputs: { ambiente, target, motivo } }
+        ▼
+ volta com ?promocao=ok&execucao=<id> (link da execução) ou ?promocao=<erro> (mensagem amigável)
+```
+
+- **Versões por ambiente** (`features/promotion/matrix.ts`, puro): matriz target × ambiente com a
+  versão, o digest curto e quando/por qual PR entrou. A versão vem de `hermes-origem.yaml`
+  (`versao`) ou do artefato do build. Rótulos: `v1.4.0` (liberada, em produção), `v1.5.0` (build),
+  `v1.5.0-rc.2` ou `rc.2` (o digest está numa candidata ainda não liberada) e "sem versão" (engine
+  antigo; vale o digest).
+- **Pode receber** (`features/promotion/eligibility.ts`, puro): para cada ambiente com
+  `promove_de`, os targets cujo digest na origem difere do destino (de → para). Estado, nesta
+  ordem: congelado (`ciclo.entrega.pausar`, sem botão), PR aberto (promoção ou candidata para o
+  destino: mostra o PR no lugar do botão), em dia, pode receber. Produção (`producao: true`)
+  recebe uma **candidata**, e a interface diz isso.
+- **Workflow:** `ReportSource.getPromoteWorkflow` (leitura, cache de 60 s) confere se o
+  `hermes-promover.yml` existe; nos exemplos, `fixtures/<monorepo>/workflows.json`. Ausente:
+  "atualize o engine" e nenhum botão.
+- **Quem dispara:** com OAuth (`/auth/login` → GitHub → `/auth/callback`), o token de quem clicou,
+  guardado num cookie httpOnly `SameSite=Lax` cifrado com AES-256-GCM (chave HKDF de
+  `HERMES_PORTAL_SESSION_SECRET`, 8 h); o `state` do OAuth vai cifrado em outro cookie (10 min).
+  Sem OAuth, o token de desenvolvimento (faixa de aviso). Sem nenhum, o botão vira link para o
+  "Run workflow" do GitHub. Com fixtures, o disparo é simulado.
+- **CSRF:** o middleware garante o cookie `hermes_csrf`; cada formulário leva o mesmo valor
+  escondido e a action compara em tempo constante. As Server Actions do Next também conferem a
+  origem.
+- **Erros:** 401 (sessão expirou), 403 (sem escrita no repositório), 404 (workflow ausente ou sem
+  acesso) e 422 (workflow desatualizado) viram mensagens em pt-BR.
+- **Depois do pedido:** o portal procura a execução recém-criada (até ~4 s) e mostra o link; sem
+  ela, o link da lista de execuções do workflow. O PR aparece em "PRs de promoção pendentes"
+  quando o cache de 60 s vencer.
 
 ## Como os dados são derivados
 

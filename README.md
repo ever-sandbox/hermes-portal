@@ -1,9 +1,10 @@
 # hermes-portal
 
-Portal **somente leitura** do Hermes. Mostra o que está nos relatórios `hermes-report.json`
-publicados pelo engine e, do GitHub, o `hermes.yml`, o digest de cada overlay GitOps, os PRs de
-promoção e rollback e as releases. Não age fora do Git: não aprova, não promove e não dispara
-nada.
+Portal do Hermes. **Só lê, exceto disparar a promoção, que só abre PR.** Mostra o que está nos
+relatórios `hermes-report.json` publicados pelo engine e, do GitHub, o `hermes.yml`, o digest e a
+versão de cada overlay GitOps, os PRs de promoção e rollback e as releases. A única ação é pedir
+ao Hermes (workflow `hermes-promover.yml`) que abra um PR de promoção: o portal não escreve no
+Git, não aprova e não faz merge; todos os gates continuam no PR.
 
 Hierarquia: **Time → Monorepos → Targets** (as unidades `apps/`, `libs/`, `services/` de cada
 monorepo, listadas em `plan.targets` do relatório). Visual inspirado no Argo CD (código próprio).
@@ -14,9 +15,9 @@ monorepo, listadas em `plan.targets` do relatório). Visual inspirado no Argo CD
 | `/times`                                             | Cada time e os monorepos dele                                                                    |
 | `/monorepos`                                         | Monorepos em blocos ou lista, com filtros de time, saúde e sincronia                             |
 | `/monorepos/<repo>`                                  | Resumo, árvore do plano (waves → targets → gates), targets, ambientes, PRs, execuções            |
-| `/monorepos/<repo>?aba=ambientes`                    | PRs pendentes e o que falta; cadeia de ambientes; "o que está em `<amb>` e por quê" (`&amb=`)    |
+| `/monorepos/<repo>?aba=ambientes`                    | Versões por ambiente; "pode receber" e o botão Promover; PRs pendentes; "o que está e por quê"   |
 | `/monorepos/<repo>?aba=candidatas`                   | Candidatas (UAT): número, de → para, digests, estado, quem aceitou, PRs de candidata e prod      |
-| `/monorepos/<repo>/targets/<target>`                 | Digest por ambiente com build, PR, merge, aprovação e smoke; gates e histórico                   |
+| `/monorepos/<repo>/targets/<target>`                 | Versão e digest por ambiente, para onde pode ser promovido; build, PR, smoke, gates e histórico  |
 | `/monorepos/<repo>/pr/<n>`                           | PR explicado em abas: resumo (por quê), árvore, gates, achados ("como corrigir")                 |
 | `/monorepos/<repo>/runs/<id>`                        | Execução em abas: resumo, árvore, gates (segurança, nível e SBOM), achados, imagens (assinatura) |
 | `/monorepos/<repo>/releases`                         | Releases do GitHub (candidatas e liberadas)                                                      |
@@ -65,6 +66,32 @@ externo apontado por `HERMES_BRAND_DIR`. Formato em [docs/marca.md](docs/marca.m
 | `HERMES_BRAND_DIR`           | `brand/default`         | Pacote de marca usado por `npm run brand` (roda antes de `dev` e `build`)                              |
 
 O token só é lido no servidor; o navegador nunca fala com a API do GitHub.
+
+### Promover pelo portal (opcional)
+
+O botão **Promover** dispara `POST /repos/{owner}/{repo}/actions/workflows/hermes-promover.yml/dispatches`
+com `{ ref: <branch padrão>, inputs: { ambiente, target, motivo } }`. O Hermes abre o PR; aprovação,
+CI e merge continuam no PR. Antes de mostrar o botão, o portal confere (com o token de leitura) se o
+workflow existe; se não existe, avisa "atualize o engine".
+
+| Variável                            | Uso                                                                                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `HERMES_PORTAL_OAUTH_CLIENT_ID`     | Login com GitHub (OAuth web flow). Callback registrado no app: `https://<portal>/auth/callback`                                |
+| `HERMES_PORTAL_OAUTH_CLIENT_SECRET` | Segredo do app OAuth (ou GitHub App). Só no servidor                                                                           |
+| `HERMES_PORTAL_SESSION_SECRET`      | 32+ caracteres. Chave (HKDF) do cookie de sessão cifrado com AES-256-GCM (httpOnly, `SameSite=Lax`, 8 h)                       |
+| `HERMES_PORTAL_DISPATCH_TOKEN`      | **Só desenvolvimento**, usado quando não há OAuth: token com Actions: write. A interface mostra "disparo com token de serviço" |
+
+- **Com OAuth** (as três variáveis): o disparo sai em nome de quem clicou, com o token da pessoa (fica
+  só no servidor). Quem não tem escrita no repositório recebe 403 do GitHub e uma mensagem clara.
+  Com OAuth App, o escopo pedido é `repo`; com GitHub App, dê só **Actions: write** (o escopo é
+  ignorado e o token da pessoa vale a interseção com o que ela pode).
+- **Sem OAuth, com `HERMES_PORTAL_DISPATCH_TOKEN`**: o disparo sai em nome do token (faixa de aviso).
+  Se for igual a `HERMES_PORTAL_TOKEN`, é ignorado: o token de leitura nunca escreve.
+- **Sem nenhum dos dois**: o botão vira um link para o workflow no GitHub, com a instrução "Run workflow".
+- **Com `HERMES_PORTAL_SOURCE=fixtures`**: o disparo é simulado (nada sai do portal).
+
+CSRF: o `state` do OAuth vai cifrado num cookie e é conferido na volta; os formulários levam um token
+igual ao do cookie `hermes_csrf` (double submit), além da checagem de origem das Server Actions.
 
 ## Qualidade
 
