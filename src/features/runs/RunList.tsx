@@ -8,16 +8,10 @@ import { Time } from "@/components/ui/Time";
 import type { RunRecord } from "@/lib/data/types";
 import { formatDuration, durationMs } from "@/lib/format";
 import { EVENT_LABEL } from "@/lib/labels";
-import { monorepoHref, prHref, runHref } from "@/lib/routes";
+import { prHref, runHref } from "@/lib/routes";
 
-/** Tabela de execuções; `showMonorepo` para a visão global. */
-export function RunList({
-  runs,
-  showMonorepo = false,
-}: {
-  runs: RunRecord[];
-  showMonorepo?: boolean;
-}) {
+/** Tabela de execuções de um monorepo. */
+export function RunList({ runs }: { runs: RunRecord[] }) {
   if (runs.length === 0) {
     return (
       <EmptyState icon={Rocket} title="Nenhuma execução">
@@ -25,15 +19,7 @@ export function RunList({
       </EmptyState>
     );
   }
-  const head = [
-    "Execução",
-    ...(showMonorepo ? ["Monorepo"] : []),
-    "Veredito",
-    "Evento",
-    "Commit",
-    "Início",
-    "Duração",
-  ];
+  const head = ["Execução", "Veredito", "Evento", "Commit", "Início", "Duração"];
   return (
     <Table caption="Execuções" head={head}>
       {runs.map((run) => {
@@ -44,11 +30,6 @@ export function RunList({
                 <strong>{run.id}</strong>
               </Link>
             </td>
-            {showMonorepo && (
-              <td>
-                <Link href={monorepoHref(run.monorepo)}>{run.monorepo}</Link>
-              </td>
-            )}
             <td>
               <StatusBadge status={run.report.verdict} />
             </td>

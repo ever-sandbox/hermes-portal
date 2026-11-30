@@ -1,11 +1,9 @@
 import { BadgeCheck } from "lucide-react";
-import Link from "next/link";
 import { Digest } from "@/components/Code";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Table } from "@/components/ui/Table";
 import { MergeInfo, PrLink } from "@/features/delivery/refs";
-import { candidatesHref } from "@/lib/routes";
 import {
   CANDIDATE_STATE_LABEL,
   CANDIDATE_STATE_TONE,
@@ -51,13 +49,7 @@ function PrCell({ pr }: { pr: CandidateView["pr"] }) {
 }
 
 /** Candidatas (UAT): número, de → para, digests, estado, aceite e os PRs de candidata e prod. */
-export function CandidateTable({
-  rows,
-  showMonorepo = false,
-}: {
-  rows: CandidateRow[];
-  showMonorepo?: boolean;
-}) {
+export function CandidateTable({ rows }: { rows: CandidateRow[] }) {
   if (rows.length === 0) {
     return (
       <EmptyState icon={BadgeCheck} title="Nenhuma candidata">
@@ -68,7 +60,6 @@ export function CandidateTable({
   }
   const head = [
     "Candidata",
-    ...(showMonorepo ? ["Monorepo"] : []),
     "De → para",
     "Targets e digests",
     "Estado",
@@ -83,11 +74,6 @@ export function CandidateTable({
           <th scope="row" className="num">
             {c.number}
           </th>
-          {showMonorepo && (
-            <td>
-              <Link href={candidatesHref(c.monorepo)}>{c.monorepo}</Link>
-            </td>
-          )}
           <td>
             {c.from ?? "?"} → <strong>{c.to ?? "?"}</strong>
           </td>

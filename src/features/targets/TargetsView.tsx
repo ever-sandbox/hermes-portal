@@ -58,7 +58,7 @@ export function TargetsView({ data, filters }: { data: MonorepoData; filters: Ta
         hint="Unidades do monorepo (apps, libs, services) e a imagem de cada uma por ambiente."
         flush
       >
-        <TargetTable targets={visible} scoped />
+        <TargetTable targets={visible} />
       </Panel>
     </div>
   );

@@ -15,13 +15,14 @@ import type { ReactNode } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { Tabs } from "@/components/ui/Tabs";
-import { listPullRequests } from "@/features/pull-requests/explain";
 import { SecurityLevelTag } from "@/features/security/SecurityPanel";
 import { teamName, teamSlug } from "@/features/teams/derive";
+import { loadReleases } from "@/features/releases/load";
 import { loadTeams } from "@/features/teams/load";
 import type { Monorepo } from "@/lib/data/types";
 import { MONOREPO_SECTIONS, sectionHref, type MonorepoSection } from "@/lib/routes";
 import { loadMonorepo, type MonorepoData } from "./load";
+import { sectionCounts } from "./section-page";
 import { HealthPill, SyncPill } from "./StatusPills";
 
 const ICONS: Record<MonorepoSection, LucideIcon> = {
@@ -33,17 +34,6 @@ const ICONS: Record<MonorepoSection, LucideIcon> = {
   execucoes: Rocket,
   releases: Tag,
 };
-
-/** Quantos itens cada seção tem (vai no rótulo da aba); releases vêm de outra fonte. */
-function sectionCounts(data: MonorepoData): Partial<Record<MonorepoSection, number>> {
-  return {
-    targets: data.targets.length,
-    ambientes: data.summary.environments.length,
-    candidatas: data.delivery.candidates.length,
-    prs: listPullRequests(data.runs).length,
-    execucoes: data.runs.length,
-  };
-}
 
 function MonorepoHeader({ data }: { data: MonorepoData }) {
   const { monorepo, summary } = data;
@@ -91,8 +81,11 @@ export async function MonorepoFrame({
   section: MonorepoSection;
   children: (data: MonorepoData) => ReactNode;
 }) {
-  const data = await loadMonorepo(monorepo, (await loadTeams()).teams);
-  const counts = sectionCounts(data);
+  const [data, releases] = await Promise.all([
+    loadTeams().then(({ teams }) => loadMonorepo(monorepo, teams)),
+    loadReleases(monorepo.name).catch(() => null),
+  ]);
+  const counts = sectionCounts(data, releases);
   return (
     <>
       <MonorepoHeader data={data} />

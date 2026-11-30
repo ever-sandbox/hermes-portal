@@ -6,10 +6,13 @@ import {
   HOME_ITEM,
   monorepoNav,
 } from "@/components/shell/nav";
+import { findTrigger, trapFocusIndex } from "@/components/ui/focus";
 import { deriveDelivery } from "@/features/delivery/derive";
 import { EMPTY_DELIVERY } from "@/lib/data/delivery";
 import { applyFilters, facetCounts, parseFilters, toggleHref } from "@/features/monorepos/filters";
 import { environmentSync, healthFromVerdict, overallSync } from "@/features/monorepos/health";
+import { loadMonorepo } from "@/features/monorepos/load";
+import { sectionCounts } from "@/features/monorepos/section-page";
 import { summarizeMonorepo } from "@/features/monorepos/summary";
 import { stackAbbr } from "@/features/tree/stack";
 import { formatRelative } from "@/lib/format";
@@ -198,5 +201,50 @@ describe("formatação", () => {
     expect(stackAbbr("dotnet")).toBe(".N");
     expect(stackAbbr("Elixir")).toBe("EL");
     expect(stackAbbr("")).toBe("?");
+  });
+});
+
+describe("abas do monorepo", () => {
+  it("cada seção mostra a contagem, releases inclusive (da mesma leitura da seção)", async () => {
+    const monorepo = (await source.listMonorepos()).find((m) => m.name === "loja-web");
+    if (!monorepo) throw new Error("fixture loja-web ausente");
+    const data = await loadMonorepo(monorepo, []);
+    const releases = await source.listReleases("loja-web");
+    expect(releases.length).toBeGreaterThan(0);
+    const counts = sectionCounts(data, releases);
+    expect(counts).toMatchObject({
+      targets: data.targets.length,
+      candidatas: data.delivery.candidates.length,
+      execucoes: data.runs.length,
+      releases: releases.length,
+    });
+    expect(counts.visao).toBeUndefined();
+    // Falha ao ler as releases: a aba fica sem número em vez de mostrar 0.
+    expect(sectionCounts(data, null).releases).toBeUndefined();
+    expect(sectionCounts(data, []).releases).toBe(0);
+  });
+});
+
+describe("diálogo pelo teclado", () => {
+  it("Tab e Shift+Tab dão a volta sem sair do diálogo", () => {
+    expect(trapFocusIndex(3, 2, false)).toBe(0);
+    expect(trapFocusIndex(3, 0, true)).toBe(2);
+    expect(trapFocusIndex(3, 1, false)).toBeNull();
+    expect(trapFocusIndex(3, 1, true)).toBeNull();
+    expect(trapFocusIndex(3, -1, false)).toBe(0);
+    expect(trapFocusIndex(3, -1, true)).toBe(2);
+    expect(trapFocusIndex(0, -1, false)).toBeNull();
+  });
+
+  it("acha o botão que abriu o diálogo pelo href, para devolver o foco", () => {
+    const link = (href: string) => ({ getAttribute: () => href }) as unknown as HTMLElement;
+    const open = link("/monorepos/loja/ambientes?promover=prod#promover-dialogo");
+    const root = {
+      querySelectorAll: () => [link("/monorepos/loja/ambientes"), open],
+    } as unknown as ParentNode;
+    expect(findTrigger(root, "/monorepos/loja/ambientes?promover=prod#promover-dialogo")).toBe(
+      open,
+    );
+    expect(findTrigger(root, "/outro")).toBeNull();
   });
 });

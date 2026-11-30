@@ -1,16 +1,10 @@
 import { ExternalLink, Tag as TagIcon } from "lucide-react";
-import Link from "next/link";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Time } from "@/components/ui/Time";
 import type { Release } from "@/lib/data/types";
-import { monorepoHref } from "@/lib/routes";
 
-export interface ReleaseRow extends Release {
-  monorepo?: string;
-}
-
-export function ReleaseList({ releases }: { releases: ReleaseRow[] }) {
+export function ReleaseList({ releases }: { releases: Release[] }) {
   if (releases.length === 0) {
     return (
       <EmptyState icon={TagIcon} title="Nenhuma release publicada">
@@ -21,7 +15,7 @@ export function ReleaseList({ releases }: { releases: ReleaseRow[] }) {
   return (
     <ul className="item-list">
       {releases.map((release) => (
-        <li key={`${release.monorepo ?? ""}-${release.tag}`}>
+        <li key={release.tag}>
           <div className="item-head">
             <strong className="item-title">{release.name}</strong>
             <code className="subtle">{release.tag}</code>
@@ -29,9 +23,6 @@ export function ReleaseList({ releases }: { releases: ReleaseRow[] }) {
               <StatusPill tone="warn">candidata</StatusPill>
             ) : (
               <StatusPill tone="ok">liberada</StatusPill>
-            )}
-            {release.monorepo && (
-              <Link href={monorepoHref(release.monorepo)}>{release.monorepo}</Link>
             )}
             <span className="subtle">
               <Time iso={release.publishedAt} />
