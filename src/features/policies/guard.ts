@@ -1,11 +1,11 @@
 import "server-only";
 import { notFound } from "next/navigation";
-import { isAdmin } from "@/features/account/admin";
+import { canSeePolicies } from "./flag";
 
 /**
- * Páginas de políticas: quem não é admin recebe 404 (a área nem "existe" para os outros).
- * Conferido no servidor em cada página, não só no menu. `check` é trocável nos testes.
+ * Páginas de políticas: com a flag desligada, ou para quem não é admin, 404 (a área nem
+ * "existe"). Conferido no servidor em cada página, não só no menu. `check` é trocável nos testes.
  */
-export async function requireAdmin(check: () => Promise<boolean> = isAdmin): Promise<void> {
+export async function requireAdmin(check: () => Promise<boolean> = canSeePolicies): Promise<void> {
   if (!(await check())) notFound();
 }
