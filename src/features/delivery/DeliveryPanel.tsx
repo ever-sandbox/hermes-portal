@@ -7,7 +7,7 @@ import { environmentsHref } from "@/lib/routes";
 import type { DeliveryEnvironment, DeliveryView } from "./derive";
 import { WhyTable } from "./WhyTable";
 import { EnvironmentColumns } from "./EnvironmentColumns";
-import { loadGovernance } from "@/features/governance/load";
+import { loadGovernance, repoDevModeFor } from "@/features/governance/load";
 import { PendingPromotions, pendingItems } from "./PendingPromotions";
 import { MergeInfo, PrLink } from "./refs";
 import { getPromoteCapability } from "@/lib/data/dispatch";
@@ -85,7 +85,7 @@ export async function DeliveryPanel({
   const view = data.delivery;
   const name = data.monorepo.name;
   const focus = focusEnvironment(view, requested);
-  const [{ status }, capability] = await Promise.all([
+  const [governance, capability] = await Promise.all([
     loadGovernance(),
     getPromoteCapability(data.monorepo),
   ]);
@@ -131,7 +131,7 @@ export async function DeliveryPanel({
       >
         <PendingPromotions
           items={pendingItems(name, view.pending, configs, view.candidates)}
-          devMode={status === "active"}
+          devMode={repoDevModeFor(governance, view.config).effective}
         />
       </Panel>
       <Panel

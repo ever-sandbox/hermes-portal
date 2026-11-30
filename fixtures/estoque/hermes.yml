@@ -23,3 +23,8 @@ seguranca:
 
 engine:
   ref: hermes/v0.23.1
+
+# Expirado: o engine ignora (DEV002) e vale a aprovação normal.
+modo_dev:
+  expira: 2026-10-31
+  motivo: piloto da equipe de estoque

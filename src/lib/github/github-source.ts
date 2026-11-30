@@ -13,7 +13,7 @@ import type {
   RunRecord,
 } from "@/lib/data/types";
 import { EMPTY_DELIVERY } from "@/lib/data/delivery";
-import { parseDevMode } from "@/lib/data/parse-delivery";
+import { parseDevMode, parseRepoDevModeAllowed } from "@/lib/data/parse-delivery";
 import { extractReportJson, REPORT_ARTIFACT_NAME, SBOM_ARTIFACT_NAME } from "./artifact";
 import { TtlCache } from "./cache";
 import type { GitHubConfig } from "./config";
@@ -131,11 +131,22 @@ export class GitHubSource implements ReportSource {
       try {
         const text = await readFile(this.octokit, { owner, repo }, "hermes-org.yml");
         if (text === null)
-          return { devMode: null, source, error: "hermes-org.yml não encontrado." };
-        return { devMode: parseDevMode(text), source, error: null };
+          return {
+            devMode: null,
+            repoDevModeAllowed: false,
+            source,
+            error: "hermes-org.yml não encontrado.",
+          };
+        return {
+          devMode: parseDevMode(text),
+          repoDevModeAllowed: parseRepoDevModeAllowed(text),
+          source,
+          error: null,
+        };
       } catch (error) {
         return {
           devMode: null,
+          repoDevModeAllowed: false,
           source,
           error: `não foi possível ler: ${(error as Error).message}`,
         };

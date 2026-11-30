@@ -28,3 +28,9 @@ alvos:
 
 engine:
   ref: hermes/v0.9.1
+
+# Modo desenvolvimento deste repositório: só vale se a org permitir
+# (governanca.modo_dev_no_repo) e até a data. Para sair, apague este bloco num PR.
+modo_dev:
+  expira: 2027-02-28
+  motivo: projeto novo com uma pessoa só

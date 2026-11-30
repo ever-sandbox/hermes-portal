@@ -1,7 +1,7 @@
 import { SearchX } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { loadGovernance } from "@/features/governance/load";
+import { loadGovernance, repoDevModeFor } from "@/features/governance/load";
 import { OverviewBand } from "@/features/overview/OverviewBand";
 import { TeamsNotice } from "@/features/teams/TeamsNotice";
 import { getBrand } from "@/lib/brand/manifest";
@@ -57,7 +57,7 @@ function NoResults({ filters, total }: { filters: Filters; total: number }) {
  * execuções, releases) mora dentro de cada monorepo.
  */
 export async function MonoreposView({ filters }: { filters: Filters }) {
-  const [{ teams, monorepos, teamsOrigin, teamsNotice }, { status }, viewer] = await Promise.all([
+  const [{ teams, monorepos, teamsOrigin, teamsNotice }, governance, viewer] = await Promise.all([
     loadPortal(),
     loadGovernance(),
     viewerTeams(),
@@ -67,6 +67,9 @@ export async function MonoreposView({ filters }: { filters: Filters }) {
   const summaries = monorepos.map((m) => m.summary);
   const visible = applyFilters(summaries, scoped);
   const inTeams = inScope(monorepos, scope);
+  const devModes = Object.fromEntries(
+    monorepos.map((m) => [m.monorepo.name, repoDevModeFor(governance, m.delivery.config)]),
+  );
   const now = Date.now();
   const source = getReportSource().kind === "github" ? "GitHub" : "exemplos locais";
   return (
@@ -86,7 +89,7 @@ export async function MonoreposView({ filters }: { filters: Filters }) {
         ]}
       />
       <TeamsNotice notice={teamsNotice} />
-      <AttentionPanel attention={attentionItems(inTeams)} devMode={status === "active"} />
+      <AttentionPanel attention={attentionItems(inTeams)} devModes={devModes} />
       <div className="monorepos-layout">
         <MonorepoFilters
           filters={scoped}
@@ -104,9 +107,9 @@ export async function MonoreposView({ filters }: { filters: Filters }) {
           {visible.length === 0 ? (
             <NoResults filters={scoped} total={summaries.length} />
           ) : filters.view === "list" ? (
-            <MonorepoRows summaries={visible} now={now} />
+            <MonorepoRows summaries={visible} now={now} devModes={devModes} />
           ) : (
-            <MonorepoTiles summaries={visible} now={now} />
+            <MonorepoTiles summaries={visible} now={now} devModes={devModes} />
           )}
         </div>
       </div>

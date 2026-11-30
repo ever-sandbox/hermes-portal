@@ -15,6 +15,9 @@ import type { ReactNode } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { Tabs } from "@/components/ui/Tabs";
+import type { RepoDevModeState } from "@/features/governance/dev-mode";
+import { loadGovernance, repoDevModeFor } from "@/features/governance/load";
+import { RepoDevModeBadge } from "@/features/security/DevMode";
 import { SecurityLevelTag } from "@/features/security/SecurityPanel";
 import { teamName, teamSlug } from "@/features/teams/derive";
 import { loadReleases } from "@/features/releases/load";
@@ -35,7 +38,7 @@ const ICONS: Record<MonorepoSection, LucideIcon> = {
   releases: Tag,
 };
 
-function MonorepoHeader({ data }: { data: MonorepoData }) {
+function MonorepoHeader({ data, devMode }: { data: MonorepoData; devMode: RepoDevModeState }) {
   const { monorepo, summary } = data;
   return (
     <PageHeader
@@ -44,6 +47,7 @@ function MonorepoHeader({ data }: { data: MonorepoData }) {
         <>
           <HealthPill health={summary.health} />
           <SyncPill sync={summary.sync} />
+          {devMode.kind === "active" && <RepoDevModeBadge state={devMode} />}
         </>
       }
       actions={
@@ -63,6 +67,7 @@ function MonorepoHeader({ data }: { data: MonorepoData }) {
         <Users size={14} aria-hidden /> {teamName(data.team)}
       </Link>
       {monorepo.description && <span className="sep"> {monorepo.description}</span>}
+      {devMode.kind !== "active" && <RepoDevModeBadge state={devMode} />}
     </PageHeader>
   );
 }
@@ -81,14 +86,16 @@ export async function MonorepoFrame({
   section: MonorepoSection;
   children: (data: MonorepoData) => ReactNode;
 }) {
-  const [data, releases] = await Promise.all([
+  const [data, releases, governance] = await Promise.all([
     loadTeams().then(({ teams }) => loadMonorepo(monorepo, teams)),
     loadReleases(monorepo.name).catch(() => null),
+    loadGovernance(),
   ]);
+  const devMode = repoDevModeFor(governance, data.delivery.config);
   const counts = sectionCounts(data, releases);
   return (
     <>
-      <MonorepoHeader data={data} />
+      <MonorepoHeader data={data} devMode={devMode} />
       <Tabs
         label={`Seções de ${monorepo.name}`}
         active={section}

@@ -10,6 +10,9 @@ seguranca:
 governanca:
   repositorios: [loja-web, loja, estoque, frota, relatorios]
   aprovacoes_minimas: 1
-  modo_dev:
-    expira: 2026-12-31
-    motivo: validação inicial da plataforma com uma única pessoa
+  # Cada repo pode ligar o próprio modo desenvolvimento (modo_dev no hermes.yml, ADR 0022 do
+  # engine). O modo da org inteira (governanca.modo_dev) segue existindo e vale primeiro:
+  # modo_dev:
+  #   expira: 2026-12-31
+  #   motivo: validação inicial da plataforma com uma única pessoa
+  modo_dev_no_repo: true

@@ -130,5 +130,14 @@
       "target": null
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "rule_id": "DEV002",
+      "severity": "warn",
+      "finding_class": "policy",
+      "message": "modo desenvolvimento deste repositório expirou em 2026-10-31; ignorado (aprovação normal vale).",
+      "fix": "Para sair do modo, apague o bloco modo_dev do hermes.yml num PR.",
+      "waivable": true
+    }
+  ]
 }

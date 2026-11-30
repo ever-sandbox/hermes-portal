@@ -100,6 +100,7 @@ export function parseRepoConfig(source: string): RepoConfig {
     securityMode: text(security.modo),
     smokeTargets: Object.keys(dict(dict(root.alvos).smoke)).sort(),
     engineRef: text(dict(root.engine).ref),
+    devMode: devModeBlock(root.modo_dev),
   };
 }
 
@@ -109,9 +110,9 @@ function isoDate(value: unknown): string | null {
   return raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : null;
 }
 
-/** `governanca.modo_dev` do `hermes-org.yml`, ou `null` se não declarado. */
-export function parseDevMode(source: string): DevMode | null {
-  const devMode = dict(dict(parseYamlDict(source).governanca).modo_dev);
+/** Bloco `modo_dev` (`expira`, `motivo`, `autoaprovacao`), ou `null` sem `expira` válida. */
+function devModeBlock(value: unknown): DevMode | null {
+  const devMode = dict(value);
   const expires = isoDate(devMode.expira);
   if (!expires) return null;
   return {
@@ -119,6 +120,16 @@ export function parseDevMode(source: string): DevMode | null {
     reason: text(devMode.motivo),
     selfApproval: devMode.autoaprovacao !== false,
   };
+}
+
+/** `governanca.modo_dev` do `hermes-org.yml`, ou `null` se não declarado. */
+export function parseDevMode(source: string): DevMode | null {
+  return devModeBlock(dict(parseYamlDict(source).governanca).modo_dev);
+}
+
+/** `governanca.modo_dev_no_repo` do `hermes-org.yml`: a org deixa cada repo ligar o seu. */
+export function parseRepoDevModeAllowed(source: string): boolean {
+  return dict(parseYamlDict(source).governanca).modo_dev_no_repo === true;
 }
 
 const CANDIDATE_TITLE = /^hermes: candidata ([1-9][0-9]*) para ([a-z0-9-]+) \(([0-9a-f]{7,40})\)/;
