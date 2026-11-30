@@ -9,7 +9,12 @@ export const FORBIDDEN_FILE = ".hermes-forbidden";
  * Arquivos isentos. `catalog-info.yaml` (Backstage) precisa do slug real do repositório na
  * anotação `github.com/project-slug` e não deve ter nenhum outro dado interno.
  */
-export const LITERAL_EXEMPT: readonly string[] = [FORBIDDEN_FILE, "catalog-info.yaml"];
+export const LITERAL_EXEMPT: readonly string[] = [
+  FORBIDDEN_FILE,
+  "catalog-info.yaml",
+  // Só nomeia o time revisor da org; como o catalog-info, precisa do nome real.
+  ".github/CODEOWNERS",
+];
 
 export function isLiteralExempt(path: string): boolean {
   return LITERAL_EXEMPT.includes(path);
