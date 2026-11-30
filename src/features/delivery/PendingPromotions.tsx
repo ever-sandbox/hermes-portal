@@ -1,12 +1,10 @@
 import { GitPullRequestArrow } from "lucide-react";
-import Link from "next/link";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Time } from "@/components/ui/Time";
 import type { CandidateView } from "@/features/releases/candidates";
 import type { EnvironmentConfig, PromotionPullRequest } from "@/lib/data/types";
 import type { Tone } from "@/lib/labels";
-import { environmentsHref } from "@/lib/routes";
 import { PrLink } from "./refs";
 import { isReady, pendingRequirements, type Requirement } from "./requirements";
 
@@ -42,27 +40,14 @@ function Checklist({ requirements }: { requirements: Requirement[] }) {
   );
 }
 
-function PendingCard({
-  item,
-  devMode,
-  showMonorepo,
-}: {
-  item: PendingItem;
-  devMode: boolean;
-  showMonorepo: boolean;
-}) {
-  const { pr, env, monorepo } = item;
+function PendingCard({ item, devMode }: { item: PendingItem; devMode: boolean }) {
+  const { pr, env } = item;
   const requirements = pendingRequirements(pr, env, devMode);
   const { tone, label } = pendingVerdict(requirements);
   return (
     <li className={`pending-card tone-${tone}`}>
       <div className="row-between">
         <span className="row-inline">
-          {showMonorepo && (
-            <Link href={environmentsHref(monorepo)}>
-              <strong>{monorepo}</strong>
-            </Link>
-          )}
           <span>
             {KIND_LABEL[pr.kind]}
             {pr.candidate !== null && ` ${pr.candidate}`} para{" "}
@@ -84,15 +69,7 @@ function PendingCard({
 }
 
 /** PRs de promoção/rollback abertos e o que falta para cada um entrar. */
-export function PendingPromotions({
-  items,
-  devMode,
-  showMonorepo = false,
-}: {
-  items: PendingItem[];
-  devMode: boolean;
-  showMonorepo?: boolean;
-}) {
+export function PendingPromotions({ items, devMode }: { items: PendingItem[]; devMode: boolean }) {
   if (items.length === 0) {
     return (
       <EmptyState compact icon={GitPullRequestArrow}>
@@ -103,12 +80,7 @@ export function PendingPromotions({
   return (
     <ul className="pending-list">
       {items.map((item) => (
-        <PendingCard
-          key={`${item.monorepo}#${item.pr.number}`}
-          item={item}
-          devMode={devMode}
-          showMonorepo={showMonorepo}
-        />
+        <PendingCard key={`${item.monorepo}#${item.pr.number}`} item={item} devMode={devMode} />
       ))}
     </ul>
   );

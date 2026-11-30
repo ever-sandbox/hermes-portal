@@ -94,7 +94,10 @@
   white-space: nowrap;
 }
 
-/* Confirmação: renderizada no servidor a partir da URL (?promover=), sem JavaScript. */
+/*
+ * Confirmação: renderizada no servidor a partir da URL (?promover=) como <dialog open>; com
+ * JavaScript vira modal nativo (showModal) e fica na camada do topo, sobre o fundo.
+ */
 .dialog-backdrop {
   position: fixed;
   inset: 0;
@@ -107,6 +110,7 @@
 }
 
 .dialog {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -118,6 +122,25 @@
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-3);
+  margin: 0;
+  max-width: 100%;
+  color: var(--text);
+}
+
+.dialog:not([open]) {
+  display: none;
+}
+
+.dialog:modal {
+  position: fixed;
+  inset: 0;
+  width: min(560px, calc(100% - 2 * var(--space-4)));
+  height: fit-content;
+  margin: auto;
+}
+
+.dialog::backdrop {
+  background: transparent;
 }
 
 .dialog h2 {

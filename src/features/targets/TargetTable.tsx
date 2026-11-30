@@ -6,9 +6,8 @@ import { Table } from "@/components/ui/Table";
 import { Time } from "@/components/ui/Time";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { HealthPill } from "@/features/monorepos/StatusPills";
-import { teamName } from "@/features/teams/derive";
 import { CACHE_LABEL, CACHE_SHORT } from "@/lib/labels";
-import { monorepoHref, targetHref } from "@/lib/routes";
+import { targetHref } from "@/lib/routes";
 import type { TargetSummary } from "./derive";
 
 const CACHE_ICON = { reused: Recycle, executed: Play, unknown: CircleDashed } as const;
@@ -32,14 +31,8 @@ function Environments({ target }: { target: TargetSummary }) {
   );
 }
 
-/** Tabela de targets; `scoped` esconde as colunas de monorepo e time (dentro de um monorepo). */
-export function TargetTable({
-  targets,
-  scoped = false,
-}: {
-  targets: TargetSummary[];
-  scoped?: boolean;
-}) {
+/** Tabela de targets de um monorepo. */
+export function TargetTable({ targets }: { targets: TargetSummary[] }) {
   if (targets.length === 0) {
     return (
       <EmptyState icon={Crosshair} title="Nenhum target">
@@ -47,15 +40,7 @@ export function TargetTable({
       </EmptyState>
     );
   }
-  const head = [
-    "Target",
-    ...(scoped ? [] : ["Monorepo", "Time"]),
-    "Stack",
-    "Saúde",
-    "Cache",
-    "Ambientes",
-    "Última execução",
-  ];
+  const head = ["Target", "Stack", "Saúde", "Cache", "Ambientes", "Última execução"];
   return (
     <Table caption="Targets" head={head}>
       {targets.map((target) => {
@@ -68,14 +53,6 @@ export function TargetTable({
               </Link>
               <div className="subtle mono">{target.plan.path}</div>
             </td>
-            {!scoped && (
-              <>
-                <td>
-                  <Link href={monorepoHref(target.monorepo)}>{target.monorepo}</Link>
-                </td>
-                <td>{teamName(target.team)}</td>
-              </>
-            )}
             <td>
               <Tag>{target.plan.stack}</Tag>
             </td>

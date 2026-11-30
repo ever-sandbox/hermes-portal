@@ -51,6 +51,8 @@ export class GitHubSource implements ReportSource {
   private readonly governance = new TtlCache<Governance>(GOVERNANCE_TTL_MS);
   private readonly teams = new TtlCache<TeamDirectory>(GOVERNANCE_TTL_MS);
   private readonly workflows = new TtlCache<WorkflowState>(DELIVERY_TTL_MS);
+  /** A aba "Releases" mostra a contagem em toda seção: cache curto para não repetir a chamada. */
+  private readonly releases = new TtlCache<Release[]>(DELIVERY_TTL_MS);
 
   constructor(private readonly config: GitHubConfig) {
     this.octokit = new Octokit({ auth: config.token, userAgent: "hermes-portal" });
@@ -107,8 +109,13 @@ export class GitHubSource implements ReportSource {
   async listReleases(monorepo: string): Promise<Release[]> {
     const target = this.resolve(monorepo);
     if (!target) return [];
-    const { data } = await this.octokit.rest.repos.listReleases({ ...target, per_page: PAGE_SIZE });
-    return toReleases(data);
+    return this.releases.get(monorepo, async () => {
+      const { data } = await this.octokit.rest.repos.listReleases({
+        ...target,
+        per_page: PAGE_SIZE,
+      });
+      return toReleases(data);
+    });
   }
 
   async getDelivery(monorepo: string): Promise<DeliveryData> {
