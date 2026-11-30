@@ -122,10 +122,16 @@ export interface DevMode {
   selfApproval: boolean;
 }
 
+/** Entrada de `administradores` do `hermes-org.yml`: um usuário ou um time (`org*time`). */
+export type AdminEntry =
+  { kind: "user"; login: string } | { kind: "team"; org: string; team: string };
+
 export interface Governance {
   devMode: DevMode | null;
   /** `governanca.modo_dev_no_repo`: repos podem ligar o próprio modo desenvolvimento. */
   repoDevModeAllowed: boolean;
+  /** `administradores` (raiz do `hermes-org.yml`): quem vê a área de políticas. */
+  admins: AdminEntry[];
   /** De onde veio (`<owner>/.github/hermes-org.yml`), para a interface citar. */
   source: string | null;
   error: string | null;

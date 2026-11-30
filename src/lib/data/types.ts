@@ -1,8 +1,10 @@
 import type { HermesReport } from "@/lib/contracts";
 import type { DeliveryData, Governance } from "./delivery";
+import type { PoliciesData } from "./policies";
 import type { WorkflowState } from "./promotion";
 
 export type * from "./delivery";
+export type * from "./policies";
 
 /** Um monorepo é um repositório que publica relatórios do Hermes. */
 export interface Monorepo {
@@ -70,4 +72,8 @@ export interface ReportSource {
   getGovernance(): Promise<Governance>;
   /** O workflow `hermes-promover.yml` existe no repositório? (leitura) */
   getPromoteWorkflow(monorepo: string): Promise<WorkflowState>;
+  /** `login` é membro ativo do time `org/time`? (decide quem é admin; pode lançar) */
+  isTeamMember(org: string, team: string, login: string): Promise<boolean>;
+  /** Catálogo e relatório de conformidade das políticas (sempre de uma pasta local). */
+  getPolicies(): Promise<PoliciesData>;
 }

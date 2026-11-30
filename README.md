@@ -77,6 +77,25 @@ externo apontado por `HERMES_BRAND_DIR`. Formato em [docs/marca.md](docs/marca.m
 
 O token só é lido no servidor; o navegador nunca fala com a API do GitHub.
 
+### Políticas da organização (só admins)
+
+A área **Políticas** (`/politicas`) mostra o catálogo de regras de uso do GitHub e a última
+auditoria (`hermes politicas auditar`): contagem por status, regras por domínio e os achados de
+cada regra. Catálogo e relatório reais **nunca** vêm do GitHub: ficam numa pasta local.
+
+| Variável                     | Padrão                 | Uso                                                                                                                            |
+| ---------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `HERMES_PORTAL_POLICIES_DIR` | `<fixtures>/politicas` | Pasta local com `catalogo.yml` e `conformidade.json`. Com `github`, sem ela a página explica como configurar                   |
+| `HERMES_PORTAL_DEV_ADMIN`    | —                      | **Só desenvolvimento**: `true` faz todo mundo ser admin, e só vale com `HERMES_PORTAL_SOURCE=fixtures` (ignorada com `github`) |
+
+Quem é admin vem de `administradores` na raiz do `hermes-org.yml`: logins (`ana`) ou times no
+formato `org*time` (`acme*plataforma`). O portal confere, no servidor, que há login com GitHub
+(OAuth), que a pessoa entrou e que o login está na lista ou é membro ativo do time (com o token de
+leitura, `teams.getMembershipForUserInOrg`, que precisa de Members: read; cache de 5 min). Sem
+OAuth ninguém é admin; qualquer erro conta como "não é admin". Para quem não é admin, o item some
+do menu e as páginas respondem 404. Na fonte `fixtures`, os membros dos times vêm de
+`fixtures/membros-times.json`.
+
 ### Promover pelo portal (opcional)
 
 O botão **Promover** dispara `POST /repos/{owner}/{repo}/actions/workflows/hermes-promover.yml/dispatches`

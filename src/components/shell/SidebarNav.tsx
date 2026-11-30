@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Layers,
   Rocket,
+  ShieldCheck,
   Tag,
   type LucideIcon,
 } from "lucide-react";
@@ -16,7 +17,7 @@ import { usePathname } from "next/navigation";
 import {
   activeSection,
   currentMonorepo,
-  HOME_ITEM,
+  globalNav,
   monorepoNav,
   type NavItem,
   type Section,
@@ -24,6 +25,7 @@ import {
 
 const ICONS: Record<Section, LucideIcon> = {
   monorepos: Boxes,
+  politicas: ShieldCheck,
   visao: LayoutDashboard,
   targets: Crosshair,
   ambientes: Layers,
@@ -51,10 +53,11 @@ function NavLink({ item, current }: { item: NavItem; current: boolean }) {
 }
 
 /**
- * Barra lateral: "Monorepos" (a lista) e, dentro de um monorepo, as seções dele. Não há seções
- * globais: candidatas, execuções e releases são características de cada monorepo.
+ * Barra lateral: "Monorepos" (a lista), "Políticas" (só admins) e, dentro de um monorepo, as
+ * seções dele. Candidatas, execuções e releases são características de cada monorepo.
+ * `isAdmin` vem do servidor (layout); as páginas de políticas conferem de novo.
  */
-export function SidebarNav() {
+export function SidebarNav({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname() ?? "/";
   const active = activeSection(pathname);
   const monorepo = currentMonorepo(pathname);
@@ -62,7 +65,9 @@ export function SidebarNav() {
     <nav className="sidebar-nav" aria-label="Seções do portal">
       <p className="nav-heading">Navegação</p>
       <ul>
-        <NavLink item={HOME_ITEM} current={active === "monorepos"} />
+        {globalNav(isAdmin).map((item) => (
+          <NavLink key={item.id} item={item} current={item.id === active} />
+        ))}
       </ul>
       {monorepo && (
         <>

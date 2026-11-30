@@ -6,14 +6,16 @@
 import {
   MONOREPO_SECTIONS,
   MONOREPOS_HOME,
+  POLICIES_HOME,
   SECTION_LABEL,
   monorepoHref,
+  policyHref,
   sectionHref,
   type MonorepoSection,
 } from "@/lib/routes";
 
-/** `monorepos` = a lista; as demais são seções do monorepo aberto. */
-export type Section = "monorepos" | MonorepoSection;
+/** `monorepos` = a lista; `politicas` = área de admins; as demais são do monorepo aberto. */
+export type Section = "monorepos" | "politicas" | MonorepoSection;
 
 export interface NavItem {
   id: Section;
@@ -58,12 +60,19 @@ export function currentMonorepo(pathname: string): string | null {
 }
 
 export function activeSection(pathname: string): Section {
+  if (segments(pathname)[0] === "politicas") return "politicas";
   if (!currentMonorepo(pathname)) return "monorepos";
   const third = segments(pathname)[2];
   return (third && SECTION_OF[third]) || "visao";
 }
 
 export const HOME_ITEM: NavItem = { id: "monorepos", href: MONOREPOS_HOME, label: "Monorepos" };
+export const POLICIES_ITEM: NavItem = { id: "politicas", href: POLICIES_HOME, label: "Políticas" };
+
+/** Itens globais da barra lateral: "Políticas" logo abaixo de "Monorepos", só para admins. */
+export function globalNav(isAdmin: boolean): NavItem[] {
+  return isAdmin ? [HOME_ITEM, POLICIES_ITEM] : [HOME_ITEM];
+}
 
 /** Seções do monorepo aberto, na ordem da barra lateral. */
 export function monorepoNav(monorepo: string): NavItem[] {
@@ -96,6 +105,10 @@ function monorepoCrumbs(name: string, kind?: string, id?: string): Crumb[] {
 
 export function crumbsFor(pathname: string): Crumb[] {
   const [first, second, third, fourth] = segments(pathname);
+  if (first === "politicas") {
+    const home = { label: POLICIES_ITEM.label, href: POLICIES_HOME };
+    return second ? [home, { label: second, href: policyHref(second) }] : [home];
+  }
   if (!first || first === "monorepos") {
     return second
       ? monorepoCrumbs(second, third, fourth)

@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "gerado_em": "2026-11-30T12:00:00Z",
+  "org": "acme",
+  "politica": { "codigo": "POL-ACME-GH-001", "versao": "1.0" },
+  "resumo": {
+    "conforme": 5,
+    "parcial": 0,
+    "nao_conforme": 6,
+    "a_verificar": 2,
+    "nao_aplicavel": 0
+  },
+  "regras": [
+    {
+      "id": "GOV-ACT-002",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "repo vendas-loja-web",
+          "mensagem": ".github/workflows/ci.yml usa actions/setup-node@v4 sem SHA"
+        }
+      ]
+    },
+    {
+      "id": "GOV-BR-001",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "repo logistica-frota-api",
+          "mensagem": "branch padrão aceita push sem pull request"
+        },
+        { "alvo": "repo vendas-loja-api", "mensagem": "aprovações descartadas a cada push: não" }
+      ]
+    },
+    { "id": "GOV-BR-002", "status": "conforme", "motivo": null, "achados": [] },
+    { "id": "GOV-IAM-001", "status": "a_verificar", "motivo": "exige enterprise", "achados": [] },
+    {
+      "id": "GOV-IAM-002",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        { "alvo": "repo logistica-estoque-api", "mensagem": "colaborador direto: fulano" }
+      ]
+    },
+    { "id": "GOV-IAM-005", "status": "conforme", "motivo": null, "achados": [] },
+    {
+      "id": "GOV-LCY-001",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [{ "alvo": "repo velho_app", "mensagem": "sem push há 512 dias (limite: 365)" }]
+    },
+    { "id": "GOV-ORG-002", "status": "conforme", "motivo": null, "achados": [] },
+    { "id": "GOV-ORG-004", "status": "conforme", "motivo": null, "achados": [] },
+    {
+      "id": "GOV-REPO-001",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "repo velho_app",
+          "mensagem": "nome fora do padrão <vertical>-<produto>-<componente>"
+        }
+      ]
+    },
+    {
+      "id": "GOV-REPO-003",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        { "alvo": "repo cross-docs-site", "mensagem": "sem CODEOWNERS" },
+        { "alvo": "repo velho_app", "mensagem": "sem README e sem descrição" }
+      ]
+    },
+    { "id": "GOV-SEC-001", "status": "conforme", "motivo": null, "achados": [] },
+    { "id": "GOV-SEC-004", "status": "a_verificar", "motivo": "processo manual", "achados": [] }
+  ]
+}

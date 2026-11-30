@@ -5,15 +5,18 @@ import { sortRuns } from "@/lib/data/sort";
 import { EMPTY_DELIVERY } from "@/lib/data/delivery";
 import {
   overlayFile,
+  parseAdmins,
   parseDevMode,
   parseRepoDevModeAllowed,
   parseRepoConfig,
 } from "@/lib/data/parse-delivery";
+import { readPoliciesDir } from "@/lib/data/policies-dir";
 import { PROMOTE_WORKFLOW, type WorkflowState } from "@/lib/data/promotion";
 import type {
   DeliveryData,
   Governance,
   Monorepo,
+  PoliciesData,
   Overlay,
   PromotionPullRequest,
   Team,
@@ -61,7 +64,11 @@ async function readJson<T>(path: string, fallback: T): Promise<T> {
 export class FixtureSource implements ReportSource {
   readonly kind = "fixtures" as const;
 
-  constructor(private readonly root: string) {}
+  /** `policiesDir` (HERMES_PORTAL_POLICIES_DIR) troca os exemplos de `politicas/` por dados locais. */
+  constructor(
+    private readonly root: string,
+    private readonly policiesDir: string | null = null,
+  ) {}
 
   async listMonorepos(): Promise<Monorepo[]> {
     return readJson<Monorepo[]>(join(this.root, "monorepos.json"), []);
@@ -136,12 +143,14 @@ export class FixtureSource implements ReportSource {
       return {
         devMode: null,
         repoDevModeAllowed: false,
+        admins: [],
         source,
         error: "hermes-org.yml não encontrado.",
       };
     return {
       devMode: parseDevMode(text),
       repoDevModeAllowed: parseRepoDevModeAllowed(text),
+      admins: parseAdmins(text),
       source,
       error: null,
     };
@@ -153,6 +162,22 @@ export class FixtureSource implements ReportSource {
     if (!dir) return "unknown";
     const workflows = await readJson<string[]>(join(dir, "workflows.json"), []);
     return workflows.includes(PROMOTE_WORKFLOW) ? "present" : "missing";
+  }
+
+  /** `membros-times.json`: `{ "org*time": ["login", …] }` (logins sem diferenciar caixa). */
+  async isTeamMember(org: string, team: string, login: string): Promise<boolean> {
+    const members = await readJson<Record<string, string[]>>(
+      join(this.root, "membros-times.json"),
+      {},
+    );
+    const key = `${org}*${team}`.toLowerCase();
+    const entry = Object.entries(members).find(([name]) => name.toLowerCase() === key)?.[1];
+    return (entry ?? []).some((member) => member.toLowerCase() === login.toLowerCase());
+  }
+
+  async getPolicies(): Promise<PoliciesData> {
+    if (this.policiesDir) return readPoliciesDir(this.policiesDir);
+    return readPoliciesDir(join(this.root, "politicas"), "fixtures/politicas");
   }
 
   /** Só monorepos listados viram caminho no disco (o nome vem da URL). */

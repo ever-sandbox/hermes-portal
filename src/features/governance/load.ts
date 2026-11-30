@@ -22,6 +22,7 @@ export const loadGovernance = cache(async (): Promise<GovernanceState> => {
     const governance = {
       devMode: null,
       repoDevModeAllowed: false,
+      admins: [],
       source: null,
       error: (error as Error).message,
     };

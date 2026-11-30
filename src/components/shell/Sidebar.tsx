@@ -19,13 +19,13 @@ function BrandLink({ brand }: { brand: BrandManifest }) {
   );
 }
 
-export function Sidebar({ brand }: { brand: BrandManifest }) {
+export function Sidebar({ brand, isAdmin = false }: { brand: BrandManifest; isAdmin?: boolean }) {
   return (
     <aside className="sidebar" aria-label="Barra lateral">
       <div className="sidebar-brand">
         <BrandLink brand={brand} />
       </div>
-      <SidebarNav />
+      <SidebarNav isAdmin={isAdmin} />
       <div className="sidebar-foot">
         {brand.accentGraphic && (
           <img

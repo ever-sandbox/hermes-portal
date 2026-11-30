@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AppShell } from "@/components/shell/AppShell";
 import { ThemeScript } from "@/components/shell/ThemeScript";
 import { AccountMenu } from "@/features/account/AccountMenu";
+import { isAdmin } from "@/features/account/admin";
 import { loginGate } from "@/features/account/gate";
 import { DevModeBanner } from "@/features/security/DevMode";
 import { getBrand } from "@/lib/brand/manifest";
@@ -20,6 +21,7 @@ import "@/styles/tree.css";
 import "@/styles/delivery.css";
 import "@/styles/promotion.css";
 import "@/styles/account.css";
+import "@/styles/policies.css";
 
 const brand = getBrand();
 
@@ -43,6 +45,7 @@ export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const frame = await loginGate();
+  const admin = frame === "shell" && (await isAdmin());
   return (
     <html lang="pt-BR" data-theme="light" suppressHydrationWarning>
       <head>
@@ -57,7 +60,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             {children}
           </main>
         ) : (
-          <AppShell brand={brand} banner={<DevModeBanner />} account={<AccountMenu />}>
+          <AppShell
+            brand={brand}
+            banner={<DevModeBanner />}
+            account={<AccountMenu />}
+            isAdmin={admin}
+          >
             {children}
           </AppShell>
         )}

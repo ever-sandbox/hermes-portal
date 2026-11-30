@@ -10,6 +10,7 @@ export function AppShell({
   brand,
   banner,
   account,
+  isAdmin = false,
   children,
 }: {
   brand: BrandManifest;
@@ -17,6 +18,8 @@ export function AppShell({
   banner?: ReactNode;
   /** Quem está no portal (login com GitHub), no canto da barra superior. */
   account?: ReactNode;
+  /** Mostra "Políticas" na barra lateral (decidido no servidor). */
+  isAdmin?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -25,7 +28,7 @@ export function AppShell({
         Pular para o conteúdo
       </a>
       <div className="app">
-        <Sidebar brand={brand} />
+        <Sidebar brand={brand} isAdmin={isAdmin} />
         <div className="app-main">
           <header className="topbar">
             <Breadcrumbs />

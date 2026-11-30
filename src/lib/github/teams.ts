@@ -106,3 +106,26 @@ export async function readTeams(
   }
   return { teams: [], origin: "none", notice: `${reason}; ${shown} também não tem times.` };
 }
+
+/**
+ * `login` é membro ativo de `org/team`? 404 = não é (ou o time não existe); outros erros
+ * (permissão, rede) sobem para quem chamou decidir.
+ */
+export async function readTeamMembership(
+  octokit: Octokit,
+  org: string,
+  team: string,
+  login: string,
+): Promise<boolean> {
+  try {
+    const { data } = await octokit.rest.teams.getMembershipForUserInOrg({
+      org,
+      team_slug: team,
+      username: login,
+    });
+    return data.state === "active";
+  } catch (error) {
+    if (status(error) === 404) return false;
+    throw error;
+  }
+}

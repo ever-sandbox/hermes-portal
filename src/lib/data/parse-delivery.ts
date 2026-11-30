@@ -1,6 +1,7 @@
 import { parse } from "yaml";
 import {
   SECURITY_LEVELS,
+  type AdminEntry,
   type DevMode,
   type EnvironmentConfig,
   type PromotionKind,
@@ -130,6 +131,28 @@ export function parseDevMode(source: string): DevMode | null {
 /** `governanca.modo_dev_no_repo` do `hermes-org.yml`: a org deixa cada repo ligar o seu. */
 export function parseRepoDevModeAllowed(source: string): boolean {
   return dict(parseYamlDict(source).governanca).modo_dev_no_repo === true;
+}
+
+const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+const SLUG = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+/** Uma entrada de `administradores`: `usuario` ou `org*time`; formato inválido vira `null`. */
+export function parseAdminEntry(raw: unknown): AdminEntry | null {
+  const value = text(raw);
+  if (!value) return null;
+  const parts = value.split("*");
+  if (parts.length === 1) return LOGIN.test(value) ? { kind: "user", login: value } : null;
+  const [org = "", team = ""] = parts;
+  return parts.length === 2 && LOGIN.test(org) && SLUG.test(team)
+    ? { kind: "team", org, team }
+    : null;
+}
+
+/** `administradores` na raiz do `hermes-org.yml` (lista vazia se ausente). */
+export function parseAdmins(source: string): AdminEntry[] {
+  return list(parseYamlDict(source).administradores)
+    .map(parseAdminEntry)
+    .filter((entry): entry is AdminEntry => entry !== null);
 }
 
 const CANDIDATE_TITLE = /^hermes: candidata ([1-9][0-9]*) para ([a-z0-9-]+) \(([0-9a-f]{7,40})\)/;
