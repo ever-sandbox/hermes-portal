@@ -1,18 +1,30 @@
-/** Navegação do portal (Time → Monorepos → Targets): seções e migalhas a partir da URL. */
-export type Section =
-  "visao" | "times" | "monorepos" | "targets" | "candidatas" | "execucoes" | "releases";
+/**
+ * Navegação do portal a partir da URL. Tudo é característica de um monorepo: a barra lateral
+ * mostra "Monorepos" e, dentro de um monorepo, as seções dele; as migalhas seguem
+ * Monorepos › <repo> › <seção> › <item>.
+ */
+import {
+  MONOREPO_SECTIONS,
+  MONOREPOS_HOME,
+  SECTION_LABEL,
+  monorepoHref,
+  sectionHref,
+  type MonorepoSection,
+} from "@/lib/routes";
 
-export const SECTIONS: ReadonlyArray<{ id: Section; href: string; label: string }> = [
-  { id: "visao", href: "/", label: "Visão geral" },
-  { id: "times", href: "/times", label: "Times" },
-  { id: "monorepos", href: "/monorepos", label: "Monorepos" },
-  { id: "targets", href: "/targets", label: "Targets" },
-  { id: "candidatas", href: "/candidatas", label: "Candidatas" },
-  { id: "execucoes", href: "/execucoes", label: "Execuções" },
-  { id: "releases", href: "/releases", label: "Releases" },
-];
+/** `monorepos` = a lista; as demais são seções do monorepo aberto. */
+export type Section = "monorepos" | MonorepoSection;
 
-const LABEL = Object.fromEntries(SECTIONS.map((s) => [s.id, s.label])) as Record<Section, string>;
+export interface NavItem {
+  id: Section;
+  href: string;
+  label: string;
+}
+
+export interface Crumb {
+  label: string;
+  href: string;
+}
 
 function segments(pathname: string): string[] {
   return pathname
@@ -27,45 +39,67 @@ function segments(pathname: string): string[] {
     });
 }
 
-const NESTED: Record<string, Section> = {
+/** Segmento da URL → seção (os detalhes `runs/<id>` e `pr/<n>` pertencem às listas). */
+const SECTION_OF: Record<string, MonorepoSection> = {
   targets: "targets",
+  ambientes: "ambientes",
+  candidatas: "candidatas",
+  prs: "prs",
+  pr: "prs",
+  execucoes: "execucoes",
   runs: "execucoes",
   releases: "releases",
 };
 
-export function activeSection(pathname: string): Section {
-  const [first, , third] = segments(pathname);
-  if (!first) return "visao";
-  if (first === "monorepos") return (third && NESTED[third]) || "monorepos";
-  return (SECTIONS.find((s) => s.id === first)?.id ?? "visao") as Section;
+/** Monorepo aberto (`/monorepos/<repo>/…`) ou `null`. */
+export function currentMonorepo(pathname: string): string | null {
+  const [first, second] = segments(pathname);
+  return first === "monorepos" && second ? second : null;
 }
 
-export interface Crumb {
-  label: string;
-  href: string;
+export function activeSection(pathname: string): Section {
+  if (!currentMonorepo(pathname)) return "monorepos";
+  const third = segments(pathname)[2];
+  return (third && SECTION_OF[third]) || "visao";
+}
+
+export const HOME_ITEM: NavItem = { id: "monorepos", href: MONOREPOS_HOME, label: "Monorepos" };
+
+/** Seções do monorepo aberto, na ordem da barra lateral. */
+export function monorepoNav(monorepo: string): NavItem[] {
+  return MONOREPO_SECTIONS.map((s) => ({
+    id: s.id,
+    href: sectionHref(monorepo, s.id),
+    label: s.label,
+  }));
+}
+
+function detailCrumb(base: string, kind: string, id: string): Crumb | null {
+  const href = `${base}/${kind}/${encodeURIComponent(id)}`;
+  if (kind === "pr") return { label: `PR #${id}`, href };
+  if (kind === "runs") return { label: `Execução ${id}`, href };
+  if (kind === "targets") return { label: id, href };
+  return null;
 }
 
 function monorepoCrumbs(name: string, kind?: string, id?: string): Crumb[] {
-  const base = `/monorepos/${encodeURIComponent(name)}`;
   const crumbs: Crumb[] = [
-    { label: "Monorepos", href: "/monorepos" },
-    { label: name, href: base },
+    { label: HOME_ITEM.label, href: MONOREPOS_HOME },
+    { label: name, href: monorepoHref(name) },
   ];
-  if (kind === "releases") crumbs.push({ label: "Releases", href: `${base}/releases` });
-  if (!id) return crumbs;
-  const href = `${base}/${kind}/${encodeURIComponent(id)}`;
-  if (kind === "pr") crumbs.push({ label: `PR #${id}`, href });
-  if (kind === "runs") crumbs.push({ label: `Execução ${id}`, href });
-  if (kind === "targets") crumbs.push({ label: id, href });
-  return crumbs;
+  const section = kind ? SECTION_OF[kind] : undefined;
+  if (!kind || !section) return crumbs;
+  crumbs.push({ label: SECTION_LABEL[section], href: sectionHref(name, section) });
+  const detail = id ? detailCrumb(monorepoHref(name), kind, id) : null;
+  return detail ? [...crumbs, detail] : crumbs;
 }
 
 export function crumbsFor(pathname: string): Crumb[] {
   const [first, second, third, fourth] = segments(pathname);
-  if (!first) return [{ label: LABEL.visao, href: "/" }];
-  if (first === "monorepos" && second) return monorepoCrumbs(second, third, fourth);
-  const section = SECTIONS.find((s) => s.id === first);
-  return section
-    ? [{ label: section.label, href: section.href }]
-    : [{ label: first, href: `/${first}` }];
+  if (!first || first === "monorepos") {
+    return second
+      ? monorepoCrumbs(second, third, fourth)
+      : [{ label: HOME_ITEM.label, href: MONOREPOS_HOME }];
+  }
+  return [{ label: first, href: `/${first}` }];
 }

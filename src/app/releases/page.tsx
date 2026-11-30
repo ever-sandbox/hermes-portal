@@ -1,30 +1,11 @@
-import type { Metadata } from "next";
-import { PageHeader } from "@/components/PageHeader";
-import { Panel } from "@/components/ui/Panel";
-import { ReleaseList } from "@/features/releases/ReleaseList";
-import { getReportSource } from "@/lib/data";
+import { redirect } from "next/navigation";
+import { legacyGlobalHref } from "@/lib/routes";
 
-export const metadata: Metadata = { title: "Releases" };
+interface Props {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
 
-export default async function AllReleasesPage() {
-  const source = getReportSource();
-  const monorepos = await source.listMonorepos();
-  const lists = await Promise.all(
-    monorepos.map(async (p) =>
-      (await source.listReleases(p.name)).map((r) => ({ ...r, monorepo: p.name })),
-    ),
-  );
-  const releases = lists
-    .flat()
-    .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""));
-  return (
-    <>
-      <PageHeader title="Releases">
-        Releases de todos os monorepos, da mais recente para a mais antiga.
-      </PageHeader>
-      <Panel title="Todas as releases" flush>
-        <ReleaseList releases={releases} />
-      </Panel>
-    </>
-  );
+/** Página global antiga: agora é uma seção de cada monorepo (veja `legacyGlobalHref`). */
+export default async function LegacyPage({ searchParams }: Props) {
+  redirect(legacyGlobalHref("/releases", await searchParams));
 }

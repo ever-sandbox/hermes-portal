@@ -78,6 +78,23 @@
   text-transform: uppercase;
 }
 
+/* Nome do monorepo aberto, acima das seções dele. */
+.nav-heading-repo {
+  display: block;
+  margin-top: var(--space-4);
+  color: var(--sidebar-fg);
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: var(--text-xs);
+}
+
+/* Recolhida, o nome some: um traço separa as seções do monorepo do link "Monorepos". */
+:root[data-sidebar="collapsed"] .nav-group {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--sidebar-border);
+}
+
 .nav-link {
   position: relative;
   display: flex;

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui/PageSkeleton";
-import { pickTab } from "@/components/ui/Tabs";
-import { MONOREPO_TABS, MonorepoView } from "@/features/monorepos/MonorepoView";
+import { MonorepoFrame } from "@/features/monorepos/MonorepoFrame";
+import { OverviewSection } from "@/features/monorepos/MonorepoSections";
 import { requireMonorepo } from "@/features/monorepos/require-monorepo";
-import { parsePromotionQuery } from "@/features/promotion/query";
+import { sectionMetadata } from "@/features/monorepos/section-page";
+import { legacyTabHref } from "@/lib/routes";
 
 interface Props {
   params: Promise<{ repo: string }>;
@@ -12,23 +14,20 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: decodeURIComponent((await params).repo) };
+  return sectionMetadata((await params).repo, "visao");
 }
 
 export default async function MonorepoPage({ params, searchParams }: Props) {
   // Monorepo desconhecido responde 404 antes de qualquer streaming.
   const monorepo = await requireMonorepo((await params).repo);
-  const query = await searchParams;
-  const tab = pickTab(query.aba, MONOREPO_TABS);
-  const env = typeof query.amb === "string" ? query.amb : null;
+  // Links antigos (`?aba=ambientes`, em PRs e na documentação) vão para a seção nova.
+  const legacy = legacyTabHref(monorepo.name, await searchParams);
+  if (legacy) redirect(legacy);
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <MonorepoView
-        monorepo={monorepo}
-        tab={tab}
-        env={env}
-        promotion={parsePromotionQuery(query)}
-      />
+      <MonorepoFrame monorepo={monorepo} section="visao">
+        {(data) => <OverviewSection data={data} />}
+      </MonorepoFrame>
     </Suspense>
   );
 }

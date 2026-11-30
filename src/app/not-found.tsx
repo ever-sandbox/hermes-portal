@@ -9,7 +9,7 @@ export default function NotFound() {
       </span>
       <h1>Não encontrado</h1>
       <p className="muted">Não há relatório do Hermes para este endereço.</p>
-      <ButtonLink href="/" variant="primary">
+      <ButtonLink href="/monorepos" variant="primary">
         Voltar aos monorepos
       </ButtonLink>
     </div>

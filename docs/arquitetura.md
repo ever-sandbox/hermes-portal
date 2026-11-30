@@ -101,9 +101,13 @@ Relatórios antigos não têm estes campos e o portal mantém o comportamento an
   movimento, cores de status no padrão do Argo CD) e temas claro/escuro (`data-theme`).
 - Primitivas em `src/components/ui/` (Button, StatusPill, Panel, Tabs, Table, EmptyState,
   Skeleton, Tooltip, CopyText, StatCard, Facet) reutilizadas por todas as features.
-- Abas e filtros são links (`?aba=`, `?time=`…): funcionam sem JavaScript e entram no histórico.
-- Estados: `loading.tsx` nas visões cruzadas (times, targets, execuções, releases) e `Suspense`
-  na página do monorepo dão o esqueleto enquanto os dados chegam (não há `loading.tsx` na raiz
+- Navegação: tudo é característica de um monorepo. A barra lateral mostra "Monorepos" e, dentro
+  de um monorepo, as seções dele (rotas `/monorepos/<repo>/<seção>`, espelhadas em abas com
+  contagem no cabeçalho). URLs e migalhas ficam em `src/lib/routes.ts` e
+  `src/components/shell/nav.ts`; links antigos (`?aba=` e as páginas globais) redirecionam.
+- Abas e filtros são links (rotas, `?aba=` na execução e no PR, `?time=`…): funcionam sem
+  JavaScript e entram no histórico.
+- Estados: `Suspense` nas páginas do monorepo e na lista de monorepos dão o esqueleto enquanto os dados chegam (não há `loading.tsx` na raiz
   para que monorepo, target, PR ou execução inexistente responda 404 antes do streaming);
   `app/error.tsx` cobre falha da fonte; falhas parciais (overlays/PRs, times, `hermes.yml`,
   modo dev) viram avisos na própria página, sem derrubar o resto; listas vazias usam

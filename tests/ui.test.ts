@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { activeSection, crumbsFor } from "@/components/shell/nav";
+import {
+  activeSection,
+  crumbsFor,
+  currentMonorepo,
+  HOME_ITEM,
+  monorepoNav,
+} from "@/components/shell/nav";
 import { deriveDelivery } from "@/features/delivery/derive";
 import { EMPTY_DELIVERY } from "@/lib/data/delivery";
 import { applyFilters, facetCounts, parseFilters, toggleHref } from "@/features/monorepos/filters";
@@ -7,6 +13,7 @@ import { environmentSync, healthFromVerdict, overallSync } from "@/features/mono
 import { summarizeMonorepo } from "@/features/monorepos/summary";
 import { stackAbbr } from "@/features/tree/stack";
 import { formatRelative } from "@/lib/format";
+import { legacyGlobalHref, legacyTabHref, sectionHref, targetHref } from "@/lib/routes";
 import { FixtureSource } from "@/lib/fixtures/fixture-source";
 
 const source = new FixtureSource("fixtures");
@@ -88,33 +95,96 @@ describe("filtros de monorepos", () => {
 });
 
 describe("navegação", () => {
-  it("migalhas seguem a URL (Monorepos → monorepo → PR/execução/target)", () => {
-    expect(crumbsFor("/").map((c) => c.label)).toEqual(["Visão geral"]);
-    expect(crumbsFor("/execucoes").map((c) => c.label)).toEqual(["Execuções"]);
-    expect(crumbsFor("/times").map((c) => c.label)).toEqual(["Times"]);
-    expect(crumbsFor("/monorepos/loja/pr/2").map((c) => c.label)).toEqual([
-      "Monorepos",
-      "loja",
-      "PR #2",
+  const labels = (path: string) => crumbsFor(path).map((c) => c.label);
+
+  it("migalhas: Monorepos › <repo> › <seção> › <item>", () => {
+    expect(labels("/")).toEqual(["Monorepos"]);
+    expect(labels("/monorepos")).toEqual(["Monorepos"]);
+    expect(labels("/monorepos/loja")).toEqual(["Monorepos", "loja"]);
+    expect(labels("/monorepos/loja/ambientes")).toEqual(["Monorepos", "loja", "Ambientes"]);
+    expect(labels("/monorepos/loja/candidatas")).toEqual(["Monorepos", "loja", "Candidatas"]);
+    expect(labels("/monorepos/loja/execucoes")).toEqual(["Monorepos", "loja", "Execuções"]);
+    expect(labels("/monorepos/loja/releases")).toEqual(["Monorepos", "loja", "Releases"]);
+    expect(labels("/monorepos/loja/pr/2")).toEqual(["Monorepos", "loja", "Pull requests", "PR #2"]);
+    expect(crumbsFor("/monorepos/loja/pr/2")[2]?.href).toBe("/monorepos/loja/prs");
+    expect(crumbsFor("/monorepos/loja/runs/9").slice(2)).toEqual([
+      { label: "Execuções", href: "/monorepos/loja/execucoes" },
+      { label: "Execução 9", href: "/monorepos/loja/runs/9" },
     ]);
-    expect(crumbsFor("/monorepos/loja/runs/9").at(-1)).toEqual({
-      label: "Execução 9",
-      href: "/monorepos/loja/runs/9",
-    });
-    expect(crumbsFor("/monorepos/loja/targets/apps-web").at(-1)?.label).toBe("apps-web");
-    expect(crumbsFor("/monorepos/loja/releases").at(-1)?.label).toBe("Releases");
+    expect(crumbsFor("/monorepos/loja/targets/apps-web").slice(2)).toEqual([
+      { label: "Targets", href: "/monorepos/loja/targets" },
+      { label: "apps-web", href: "/monorepos/loja/targets/apps-web" },
+    ]);
+    expect(labels("/monorepos/loja/desconhecido")).toEqual(["Monorepos", "loja"]);
+    expect(labels("/monorepos/meu%20repo")).toEqual(["Monorepos", "meu repo"]);
   });
 
-  it("seção ativa da barra lateral", () => {
-    expect(activeSection("/")).toBe("visao");
-    expect(activeSection("/times")).toBe("times");
+  it("seção ativa: a lista ou a seção do monorepo aberto", () => {
+    expect(activeSection("/")).toBe("monorepos");
     expect(activeSection("/monorepos")).toBe("monorepos");
-    expect(activeSection("/monorepos/loja")).toBe("monorepos");
-    expect(activeSection("/monorepos/loja/pr/1")).toBe("monorepos");
+    expect(activeSection("/monorepos/loja")).toBe("visao");
+    expect(activeSection("/monorepos/loja/targets")).toBe("targets");
     expect(activeSection("/monorepos/loja/targets/x")).toBe("targets");
+    expect(activeSection("/monorepos/loja/ambientes")).toBe("ambientes");
+    expect(activeSection("/monorepos/loja/candidatas")).toBe("candidatas");
+    expect(activeSection("/monorepos/loja/prs")).toBe("prs");
+    expect(activeSection("/monorepos/loja/pr/1")).toBe("prs");
+    expect(activeSection("/monorepos/loja/execucoes")).toBe("execucoes");
     expect(activeSection("/monorepos/loja/runs/1")).toBe("execucoes");
-    expect(activeSection("/releases")).toBe("releases");
     expect(activeSection("/monorepos/loja/releases")).toBe("releases");
+  });
+
+  it("barra lateral: só Monorepos fora de um monorepo; as seções dele dentro", () => {
+    expect(currentMonorepo("/monorepos")).toBeNull();
+    expect(currentMonorepo("/monorepos/loja/runs/1")).toBe("loja");
+    expect(HOME_ITEM.href).toBe("/monorepos");
+    expect(monorepoNav("loja").map((i) => i.href)).toEqual([
+      "/monorepos/loja",
+      "/monorepos/loja/targets",
+      "/monorepos/loja/ambientes",
+      "/monorepos/loja/candidatas",
+      "/monorepos/loja/prs",
+      "/monorepos/loja/execucoes",
+      "/monorepos/loja/releases",
+    ]);
+  });
+});
+
+describe("rotas antigas", () => {
+  it("?aba= da página do monorepo vai para a seção, mantendo os outros parâmetros", () => {
+    expect(legacyTabHref("loja", {})).toBeNull();
+    expect(legacyTabHref("loja", { aba: "ambientes" })).toBe("/monorepos/loja/ambientes");
+    expect(legacyTabHref("loja", { aba: "ambientes", amb: "prod", promover: "prod" })).toBe(
+      "/monorepos/loja/ambientes?amb=prod&promover=prod",
+    );
+    expect(legacyTabHref("loja", { aba: "candidatas" })).toBe("/monorepos/loja/candidatas");
+    expect(legacyTabHref("loja", { aba: "prs" })).toBe("/monorepos/loja/prs");
+    expect(legacyTabHref("loja", { aba: "execucoes" })).toBe("/monorepos/loja/execucoes");
+    expect(legacyTabHref("loja", { aba: "targets" })).toBe("/monorepos/loja/targets");
+    expect(legacyTabHref("loja", { aba: "arvore" })).toBe("/monorepos/loja");
+    expect(legacyTabHref("loja", { aba: ["ambientes", "x"] })).toBe("/monorepos/loja/ambientes");
+    expect(legacyTabHref("loja", { aba: "nada" })).toBe("/monorepos/loja");
+    expect(legacyTabHref("meu repo", { aba: "ambientes" })).toBe("/monorepos/meu%20repo/ambientes");
+  });
+
+  it("páginas globais vão para a lista de monorepos (ou para dentro do monorepo)", () => {
+    expect(legacyGlobalHref("/", {})).toBe("/monorepos");
+    expect(legacyGlobalHref("/", { time: "vendas", x: "1" })).toBe("/monorepos?time=vendas");
+    expect(legacyGlobalHref("/times", {})).toBe("/monorepos");
+    expect(legacyGlobalHref("/execucoes", {})).toBe("/monorepos");
+    expect(legacyGlobalHref("/releases", { q: "loja" })).toBe("/monorepos?q=loja");
+    expect(legacyGlobalHref("/candidatas", {})).toBe("/monorepos#candidatas-em-andamento");
+    expect(legacyGlobalHref("/targets", { time: "vendas" })).toBe("/monorepos?time=vendas");
+    expect(legacyGlobalHref("/targets", { monorepo: "loja", stack: "go", time: "vendas" })).toBe(
+      "/monorepos/loja/targets?stack=go",
+    );
+    expect(legacyGlobalHref("/targets", { monorepo: "loja,frota" })).toBe("/monorepos");
+  });
+
+  it("rotas novas das seções", () => {
+    expect(sectionHref("loja", "visao")).toBe("/monorepos/loja");
+    expect(sectionHref("loja", "ambientes")).toBe("/monorepos/loja/ambientes");
+    expect(targetHref("loja", "apps/web")).toBe("/monorepos/loja/targets/apps%2Fweb");
   });
 });
 

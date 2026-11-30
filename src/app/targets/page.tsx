@@ -1,20 +1,11 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageSkeleton } from "@/components/ui/PageSkeleton";
-import { parseTargetFilters } from "@/features/targets/filters";
-import { TargetsView } from "@/features/targets/TargetsView";
-
-export const metadata: Metadata = { title: "Targets" };
+import { redirect } from "next/navigation";
+import { legacyGlobalHref } from "@/lib/routes";
 
 interface Props {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function TargetsPage({ searchParams }: Props) {
-  const filters = parseTargetFilters(await searchParams);
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <TargetsView filters={filters} />
-    </Suspense>
-  );
+/** Página global antiga: agora é uma seção de cada monorepo (veja `legacyGlobalHref`). */
+export default async function LegacyPage({ searchParams }: Props) {
+  redirect(legacyGlobalHref("/targets", await searchParams));
 }
