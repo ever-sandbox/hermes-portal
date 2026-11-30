@@ -216,6 +216,10 @@ describe("fixtures de entrega", () => {
     const estoque = await source.getDelivery("relatorios");
     expect(estoque.config).toBeNull();
     expect(estoque.configError).toMatch(/hermes.yml/);
-    expect((await source.getGovernance()).devMode?.expires).toBe("2026-12-31");
+    const governance = await source.getGovernance();
+    expect(governance.devMode).toBeNull();
+    expect(governance.repoDevModeAllowed).toBe(true);
+    expect(frota.config?.devMode?.expires).toBe("2027-02-28");
+    expect((await source.getDelivery("estoque")).config?.devMode?.expires).toBe("2026-10-31");
   });
 });

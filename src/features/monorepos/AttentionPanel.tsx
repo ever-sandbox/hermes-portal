@@ -12,6 +12,7 @@ import { PrLink } from "@/features/delivery/refs";
 import { pendingRequirements } from "@/features/delivery/requirements";
 import { CandidateStatePill, type CandidateRow } from "@/features/releases/CandidateTable";
 import { CANDIDATES_PANEL_ID, candidatesHref, environmentsHref } from "@/lib/routes";
+import type { RepoDevModeState } from "@/features/governance/dev-mode";
 import type { Attention } from "./attention";
 
 function PendingRow({ item, devMode }: { item: PendingItem; devMode: boolean }) {
@@ -61,7 +62,14 @@ function CandidateItem({ row }: { row: CandidateRow }) {
  * Painel compacto da página de monorepos: o que pede ação agora em todos os monorepos do
  * escopo. Cada linha leva à seção do monorepo, onde está o detalhe (e o botão Promover).
  */
-export function AttentionPanel({ attention, devMode }: { attention: Attention; devMode: boolean }) {
+export function AttentionPanel({
+  attention,
+  devModes,
+}: {
+  attention: Attention;
+  /** Modo dev efetivo por monorepo (o da org ou o do `hermes.yml`). */
+  devModes: Record<string, RepoDevModeState>;
+}) {
   return (
     <div className="grid-2">
       <Panel
@@ -79,7 +87,7 @@ export function AttentionPanel({ attention, devMode }: { attention: Attention; d
               <PendingRow
                 key={`${item.monorepo}#${item.pr.number}`}
                 item={item}
-                devMode={devMode}
+                devMode={devModes[item.monorepo]?.effective ?? false}
               />
             ))}
           </ul>

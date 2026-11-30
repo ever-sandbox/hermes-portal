@@ -3,7 +3,12 @@ import { join } from "node:path";
 import { parseReport } from "@/lib/contracts/validate";
 import { sortRuns } from "@/lib/data/sort";
 import { EMPTY_DELIVERY } from "@/lib/data/delivery";
-import { overlayFile, parseDevMode, parseRepoConfig } from "@/lib/data/parse-delivery";
+import {
+  overlayFile,
+  parseDevMode,
+  parseRepoDevModeAllowed,
+  parseRepoConfig,
+} from "@/lib/data/parse-delivery";
 import { PROMOTE_WORKFLOW, type WorkflowState } from "@/lib/data/promotion";
 import type {
   DeliveryData,
@@ -127,8 +132,19 @@ export class FixtureSource implements ReportSource {
   async getGovernance(): Promise<Governance> {
     const source = "fixtures/hermes-org.yml";
     const text = await readText(join(this.root, "hermes-org.yml"));
-    if (text === null) return { devMode: null, source, error: "hermes-org.yml não encontrado." };
-    return { devMode: parseDevMode(text), source, error: null };
+    if (text === null)
+      return {
+        devMode: null,
+        repoDevModeAllowed: false,
+        source,
+        error: "hermes-org.yml não encontrado.",
+      };
+    return {
+      devMode: parseDevMode(text),
+      repoDevModeAllowed: parseRepoDevModeAllowed(text),
+      source,
+      error: null,
+    };
   }
 
   /** `workflows.json` do monorepo: nomes dos arquivos em `.github/workflows/`. */

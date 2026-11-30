@@ -2,6 +2,8 @@ import { Boxes, Users } from "lucide-react";
 import Link from "next/link";
 import { Sha } from "@/components/Code";
 import { Tag } from "@/components/ui/StatusPill";
+import type { RepoDevModeState } from "@/features/governance/dev-mode";
+import { RepoDevModeBadge } from "@/features/security/DevMode";
 import { Time } from "@/components/ui/Time";
 import { teamName } from "@/features/teams/derive";
 import { plural } from "@/lib/format";
@@ -14,10 +16,12 @@ function Tile({
   summary,
   now,
   showTeam,
+  devMode,
 }: {
   summary: MonorepoSummary;
   now: number;
   showTeam: boolean;
+  devMode: RepoDevModeState | undefined;
 }) {
   const { monorepo, latest } = summary;
   return (
@@ -55,6 +59,14 @@ function Tile({
           <SyncPill sync={summary.sync} />
           <EnvironmentDots environments={summary.environments} />
         </dd>
+        {devMode && devMode.kind !== "none" && (
+          <>
+            <dt>Modo dev</dt>
+            <dd>
+              <RepoDevModeBadge state={devMode} />
+            </dd>
+          </>
+        )}
         <dt>Último commit</dt>
         <dd>{latest ? <Sha sha={latest.report.run.sha} /> : <span className="muted">—</span>}</dd>
         <dt>Última execução</dt>
@@ -79,15 +91,24 @@ export function MonorepoTiles({
   summaries,
   now,
   showTeam = true,
+  devModes = {},
 }: {
   summaries: MonorepoSummary[];
   now: number;
   showTeam?: boolean;
+  /** Modo dev de cada monorepo, pelo nome. */
+  devModes?: Record<string, RepoDevModeState>;
 }) {
   return (
     <ul className="tiles" aria-label="Monorepos">
       {summaries.map((summary) => (
-        <Tile key={summary.monorepo.name} summary={summary} now={now} showTeam={showTeam} />
+        <Tile
+          key={summary.monorepo.name}
+          summary={summary}
+          now={now}
+          showTeam={showTeam}
+          devMode={devModes[summary.monorepo.name]}
+        />
       ))}
     </ul>
   );

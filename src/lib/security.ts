@@ -48,7 +48,7 @@ export const GATE_DESCRIPTION: Record<Gate, string> = {
 };
 
 /** Avisos do modo desenvolvimento emitidos pelo engine em toda execução. */
-export const DEV_MODE_RULES = ["DEV001", "DEV002", "DEV003"] as const;
+export const DEV_MODE_RULES = ["DEV001", "DEV002", "DEV003", "DEV004"] as const;
 
 const SEVERITY_ORDER: CheckStatus[] = [
   "error",
@@ -85,7 +85,7 @@ export function summarizeGate(report: HermesReport, gate: Gate): GateSummary {
   };
 }
 
-/** Avisos DEV001/DEV002/DEV003 da execução (no relatório ou em algum gate). */
+/** Avisos DEV001–DEV004 da execução (no relatório ou em algum gate). */
 export function devModeFindings(report: HermesReport): Finding[] {
   const all = [...(report.findings ?? []), ...report.gates.flatMap((g) => g.findings ?? [])];
   return all.filter((f) => (DEV_MODE_RULES as readonly string[]).includes(f.rule_id));

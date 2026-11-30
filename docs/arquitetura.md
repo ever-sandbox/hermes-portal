@@ -78,10 +78,15 @@ nome de exibição do monorepo.
 - **SBOM:** o GitHubSource lista também os artefatos `hermes-sbom` e liga cada execução ao link
   de download do seu artefato (CycloneDX). Expirado ou ausente: a interface diz.
 - **Modo desenvolvimento:** `governanca.modo_dev.expira` do `hermes-org.yml` (repositório
-  `HERMES_PORTAL_ORG_REPO`) vira uma faixa global "Modo desenvolvimento ativo até <data>" com a
-  mesma regra do engine (ativo só até a data e por no máximo 90 dias; expirado = DEV002, longo
-  demais = DEV003, ambos ignorados). Cada execução mostra os avisos DEV001/DEV002/DEV003 que o
-  engine gravou no relatório.
+  `HERMES_PORTAL_ORG_REPO`) vira uma faixa global "Modo desenvolvimento da organização ativo até
+  <data>" com a mesma regra do engine (ativo só até a data e por no máximo 90 dias; expirado =
+  DEV002, longo demais = DEV003, ambos ignorados). Cada repo também pode ter o próprio
+  (`modo_dev` no `hermes.yml`, ADR 0022 do engine), que só vale se a org permitir
+  (`governanca.modo_dev_no_repo: true`; sem permissão = DEV004). O da org vale primeiro. O
+  cabeçalho do monorepo e a lista de monorepos mostram a pílula "modo desenvolvimento até
+  <data>" ou, se o bloco é ignorado, uma nota discreta com o motivo
+  (`src/features/governance/dev-mode.ts`, função pura testada). Cada execução mostra os avisos
+  DEV001 a DEV004 que o engine gravou no relatório.
 
 ### Campos do relatório v0.12 (opcionais)
 

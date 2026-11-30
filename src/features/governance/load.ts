@@ -1,7 +1,9 @@
 import { cache } from "react";
 import { getReportSource } from "@/lib/data";
 import { devModeStatus, type DevModeStatus } from "@/lib/data/parse-delivery";
+import type { RepoConfig } from "@/lib/data/delivery";
 import type { Governance } from "@/lib/data/types";
+import { repoDevMode, type RepoDevModeState } from "./dev-mode";
 
 export interface GovernanceState {
   governance: Governance;
@@ -17,7 +19,28 @@ export const loadGovernance = cache(async (): Promise<GovernanceState> => {
     const governance = await getReportSource().getGovernance();
     return { governance, status: devModeStatus(governance.devMode, today), today };
   } catch (error) {
-    const governance = { devMode: null, source: null, error: (error as Error).message };
+    const governance = {
+      devMode: null,
+      repoDevModeAllowed: false,
+      source: null,
+      error: (error as Error).message,
+    };
     return { governance, status: "off", today };
   }
 });
+
+/** Modo dev efetivo de um repo a partir do `hermes.yml` dele e da governança da org. */
+export function repoDevModeFor(
+  state: GovernanceState,
+  config: RepoConfig | null,
+): RepoDevModeState {
+  const { governance, today } = state;
+  return repoDevMode(
+    {
+      org: governance.devMode,
+      repo: config?.devMode ?? null,
+      repoAllowed: governance.repoDevModeAllowed,
+    },
+    today,
+  );
+}

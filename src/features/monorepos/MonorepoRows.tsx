@@ -2,12 +2,23 @@ import Link from "next/link";
 import { Sha } from "@/components/Code";
 import { Table } from "@/components/ui/Table";
 import { Time } from "@/components/ui/Time";
+import type { RepoDevModeState } from "@/features/governance/dev-mode";
+import { RepoDevModeBadge } from "@/features/security/DevMode";
 import { teamName } from "@/features/teams/derive";
 import { EnvironmentDots, HealthPill, SyncPill } from "./StatusPills";
 import type { MonorepoSummary } from "./summary";
 import { monorepoHref } from "@/lib/routes";
 
-export function MonorepoRows({ summaries, now }: { summaries: MonorepoSummary[]; now: number }) {
+export function MonorepoRows({
+  summaries,
+  now,
+  devModes = {},
+}: {
+  summaries: MonorepoSummary[];
+  now: number;
+  /** Modo dev de cada monorepo, pelo nome. */
+  devModes?: Record<string, RepoDevModeState>;
+}) {
   return (
     <div className="panel">
       <Table
@@ -29,6 +40,7 @@ export function MonorepoRows({ summaries, now }: { summaries: MonorepoSummary[];
                 <strong>{monorepo.name}</strong>
               </Link>
               <div className="subtle">{monorepo.repo}</div>
+              {devModes[monorepo.name] && <RepoDevModeBadge state={devModes[monorepo.name]!} />}
             </td>
             <td>{teamName(team)}</td>
             <td className="num">{targetCount}</td>

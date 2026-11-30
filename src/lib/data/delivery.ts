@@ -37,6 +37,8 @@ export interface RepoConfig {
   /** Targets com smoke configurado em `alvos.smoke`. */
   smokeTargets: string[];
   engineRef: string | null;
+  /** Bloco `modo_dev` do `hermes.yml` (ADR 0022 do engine); só vale se a org permitir. */
+  devMode: DevMode | null;
 }
 
 /** Último commit que mexeu no overlay e o PR de onde ele veio. */
@@ -113,7 +115,7 @@ export interface DeliveryData {
   acceptances: CandidateAcceptance[];
 }
 
-/** `governanca.modo_dev` do `hermes-org.yml`. */
+/** `modo_dev` declarado na org (`governanca.modo_dev`) ou no repo (`hermes.yml`). */
 export interface DevMode {
   expires: string;
   reason: string | null;
@@ -122,6 +124,8 @@ export interface DevMode {
 
 export interface Governance {
   devMode: DevMode | null;
+  /** `governanca.modo_dev_no_repo`: repos podem ligar o próprio modo desenvolvimento. */
+  repoDevModeAllowed: boolean;
   /** De onde veio (`<owner>/.github/hermes-org.yml`), para a interface citar. */
   source: string | null;
   error: string | null;
