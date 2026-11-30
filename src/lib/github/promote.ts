@@ -32,7 +32,7 @@ export async function readPromoteWorkflow(octokit: Octokit, repo: Repo): Promise
   }
 }
 
-const RUN_LOOKUP_TRIES = 3;
+const RUN_LOOKUP_TRIES = 5;
 const RUN_LOOKUP_DELAY_MS = 1500;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

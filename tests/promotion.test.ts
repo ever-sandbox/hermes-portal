@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { deriveDelivery } from "@/features/delivery/derive";
-import { isAllowed, promotionPlans } from "@/features/promotion/eligibility";
+import { awaitingPr, isAllowed, promotionPlans } from "@/features/promotion/eligibility";
 import { versionMatrix } from "@/features/promotion/matrix";
 import {
   openHref,
@@ -102,6 +102,15 @@ describe("pode receber", () => {
       ["v1.4.0", "v1.4.1"],
       ["v0.8.2", "v0.9.0"],
     ]);
+  });
+
+  it("depois do pedido, espera o PR só no destino pedido e enquanto ele não aparece", async () => {
+    const [homolog, perf] = promotionPlans(await view("estoque"));
+    if (!homolog || !perf) throw new Error("fixture estoque mudou");
+    expect(awaitingPr(homolog, "homolog")).toBe(true);
+    expect(awaitingPr(perf, "homolog")).toBe(false);
+    expect(awaitingPr(homolog, null)).toBe(false);
+    expect(awaitingPr({ ...homolog, status: "open-pr" }, "homolog")).toBe(false);
   });
 
   it("congelado não tem botão, mesmo com diferença (loja)", async () => {
