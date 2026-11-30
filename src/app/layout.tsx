@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/shell/AppShell";
 import { ThemeScript } from "@/components/shell/ThemeScript";
+import { AccountMenu } from "@/features/account/AccountMenu";
+import { loginGate } from "@/features/account/gate";
 import { DevModeBanner } from "@/features/security/DevMode";
 import { getBrand } from "@/lib/brand/manifest";
 import "@/styles/tokens.css";
@@ -17,6 +19,7 @@ import "@/styles/monorepos.css";
 import "@/styles/tree.css";
 import "@/styles/delivery.css";
 import "@/styles/promotion.css";
+import "@/styles/account.css";
 
 const brand = getBrand();
 
@@ -38,7 +41,8 @@ export const viewport: Viewport = {
 // As páginas leem a fonte de dados a cada requisição (fixtures ou GitHub).
 export const dynamic = "force-dynamic";
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const frame = await loginGate();
   return (
     <html lang="pt-BR" data-theme="light" suppressHydrationWarning>
       <head>
@@ -48,9 +52,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="stylesheet" href="/brand/brand.css" />
       </head>
       <body>
-        <AppShell brand={brand} banner={<DevModeBanner />}>
-          {children}
-        </AppShell>
+        {frame === "bare" ? (
+          <main id="conteudo" className="login-screen">
+            {children}
+          </main>
+        ) : (
+          <AppShell brand={brand} banner={<DevModeBanner />} account={<AccountMenu />}>
+            {children}
+          </AppShell>
+        )}
       </body>
     </html>
   );

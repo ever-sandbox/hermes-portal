@@ -19,6 +19,8 @@ const TAG_BYTES = 16;
 export interface Session {
   login: string;
   token: string;
+  /** Foto do GitHub (`avatar_url`); sessões antigas não têm. */
+  avatar?: string;
   /** Expiração em segundos (epoch). */
   exp: number;
 }

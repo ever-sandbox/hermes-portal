@@ -9,11 +9,14 @@ import { ThemeToggle } from "./Toggles";
 export function AppShell({
   brand,
   banner,
+  account,
   children,
 }: {
   brand: BrandManifest;
   /** Faixa de aviso global (ex.: modo desenvolvimento), entre a barra superior e o conteúdo. */
   banner?: ReactNode;
+  /** Quem está no portal (login com GitHub), no canto da barra superior. */
+  account?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -29,6 +32,7 @@ export function AppShell({
             <div className="topbar-actions">
               <SearchBox />
               <ThemeToggle />
+              {account}
             </div>
           </header>
           {banner}
