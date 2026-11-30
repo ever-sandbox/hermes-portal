@@ -10,6 +10,9 @@ import {
   SECTION_LABEL,
   monorepoHref,
   policyHref,
+  policyOrgHref,
+  policyRepoHref,
+  policyRulesHref,
   sectionHref,
   type MonorepoSection,
 } from "@/lib/routes";
@@ -103,12 +106,22 @@ function monorepoCrumbs(name: string, kind?: string, id?: string): Crumb[] {
   return detail ? [...crumbs, detail] : crumbs;
 }
 
+/** Políticas › <org> › <repo> ou Políticas › <org> › Regras › <id>. */
+function policyCrumbs(org?: string, kind?: string, id?: string): Crumb[] {
+  const crumbs: Crumb[] = [{ label: POLICIES_ITEM.label, href: POLICIES_HOME }];
+  if (!org) return crumbs;
+  crumbs.push({ label: org, href: policyOrgHref(org) });
+  if (kind === "repos" && id) crumbs.push({ label: id, href: policyRepoHref(org, id) });
+  if (kind === "regras") {
+    crumbs.push({ label: "Regras", href: policyRulesHref(org) });
+    if (id) crumbs.push({ label: id, href: policyHref(org, id) });
+  }
+  return crumbs;
+}
+
 export function crumbsFor(pathname: string): Crumb[] {
   const [first, second, third, fourth] = segments(pathname);
-  if (first === "politicas") {
-    const home = { label: POLICIES_ITEM.label, href: POLICIES_HOME };
-    return second ? [home, { label: second, href: policyHref(second) }] : [home];
-  }
+  if (first === "politicas") return policyCrumbs(second, third, fourth);
   if (!first || first === "monorepos") {
     return second
       ? monorepoCrumbs(second, third, fourth)

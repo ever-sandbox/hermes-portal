@@ -77,3 +77,27 @@
   margin: 0;
   max-width: var(--measure);
 }
+
+.policy-messages {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.policy-messages li + li {
+  margin-top: var(--space-1);
+}
+
+.policy-hits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.policy-hits li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}

@@ -1,4 +1,4 @@
-# Exemplo fictício (org acme). Formato: catálogo de políticas v1 (hermes-politicas).
+# Exemplo fictício: catálogo padrão (vale para toda org sem catálogo próprio). Formato: catálogo de políticas v1 (hermes-politicas).
 version: 1
 politica:
   codigo: POL-ACME-GH-001

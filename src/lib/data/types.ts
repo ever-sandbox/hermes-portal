@@ -74,6 +74,6 @@ export interface ReportSource {
   getPromoteWorkflow(monorepo: string): Promise<WorkflowState>;
   /** `login` é membro ativo do time `org/time`? (decide quem é admin; pode lançar) */
   isTeamMember(org: string, team: string, login: string): Promise<boolean>;
-  /** Catálogo e relatório de conformidade das políticas (sempre de uma pasta local). */
+  /** Políticas por organização: catálogo padrão e, por org, catálogo efetivo e auditoria (pasta local). */
   getPolicies(): Promise<PoliciesData>;
 }

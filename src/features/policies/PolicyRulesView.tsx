@@ -1,16 +1,12 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Panel } from "@/components/ui/Panel";
-import { StatCard, StatGrid } from "@/components/ui/StatCard";
-import { Dot } from "@/components/ui/StatusPill";
 import { Table } from "@/components/ui/Table";
-import { POLICY_STATUSES } from "@/lib/data/policies";
-import { policyHref } from "@/lib/routes";
-import { POLICY_STATUS_HINT, POLICY_STATUS_LABEL, POLICY_STATUS_TONE } from "./labels";
-import type { PoliciesState } from "./load";
+import { policyHref, policyOrgHref, policyRulesHref } from "@/lib/routes";
+import type { OrgState } from "./load";
 import {
   applyPolicyFilters,
-  countByStatus,
   groupByDomain,
   policyFilterHref,
   type PolicyFilters,
@@ -25,40 +21,23 @@ import {
   PoliciesNotice,
   PolicyStatusPill,
 } from "./PolicyBits";
+import { StatusCards } from "./StatusCards";
 
-function StatusCards({ rows, filters }: { rows: PolicyRow[]; filters: PolicyFilters }) {
-  const counts = countByStatus(rows);
-  return (
-    <StatGrid>
-      {POLICY_STATUSES.map((status) => (
-        <StatCard
-          key={status}
-          label={POLICY_STATUS_LABEL[status]}
-          icon={<Dot tone={POLICY_STATUS_TONE[status]} />}
-          footer={POLICY_STATUS_HINT[status]}
-        >
-          <Link
-            href={policyFilterHref(filters, { status })}
-            className="num policy-count"
-            aria-current={filters.status === status ? "true" : undefined}
-            scroll={false}
-          >
-            {counts[status]}
-            <span className="visually-hidden"> regras {POLICY_STATUS_LABEL[status]}: filtrar</span>
-          </Link>
-        </StatCard>
-      ))}
-    </StatGrid>
-  );
-}
-
-function DomainChips({ groups, filters }: { groups: PolicyGroup[]; filters: PolicyFilters }) {
+function DomainChips({
+  base,
+  groups,
+  filters,
+}: {
+  base: string;
+  groups: PolicyGroup[];
+  filters: PolicyFilters;
+}) {
   return (
     <nav className="chips" aria-label="Filtrar por domínio">
       {groups.map(({ domain, rows }) => (
         <Link
           key={domain.id}
-          href={policyFilterHref(filters, { domain: domain.id })}
+          href={policyFilterHref(base, filters, { domain: domain.id })}
           className="chip"
           aria-current={filters.domain === domain.id ? "true" : undefined}
           scroll={false}
@@ -70,16 +49,17 @@ function DomainChips({ groups, filters }: { groups: PolicyGroup[]; filters: Poli
   );
 }
 
-function RuleRow({ row }: { row: PolicyRow }) {
+function RuleRow({ org, row }: { org: string; row: PolicyRow }) {
+  const href = policyHref(org, row.id);
   return (
     <tr>
       <th scope="row">
-        <Link href={policyHref(row.id)} className="mono">
+        <Link href={href} className="mono">
           {row.id}
         </Link>
       </th>
       <td>
-        <Link href={policyHref(row.id)}>{row.title}</Link>
+        <Link href={href}>{row.title}</Link>
       </td>
       <td>
         <LevelPill level={row.level} />
@@ -100,31 +80,45 @@ function RuleRow({ row }: { row: PolicyRow }) {
 
 const HEAD = ["Regra", "Título", "Nível", "Modo (atual → alvo)", "Status", "Achados"];
 
-/** `/politicas`: resumo por status e regras agrupadas por domínio. */
-export function PoliciesView({ state, filters }: { state: PoliciesState; filters: PolicyFilters }) {
-  if (!state.catalog) {
+/** `/politicas/<org>/regras`: resumo por status e as regras da org agrupadas por domínio. */
+export function PolicyRulesView({
+  org,
+  source,
+  filters,
+}: {
+  org: OrgState;
+  source: string | null;
+  filters: PolicyFilters;
+}) {
+  const title = `Regras de ${org.org}`;
+  if (!org.catalog) {
     return (
       <div className="stack">
-        <PoliciesHeader state={state} />
-        <PoliciesEmpty error={state.error} />
+        <PoliciesHeader org={org} source={source} title={title} />
+        <PoliciesEmpty error={org.error} />
       </div>
     );
   }
-  const all = groupByDomain(state.rows, state.catalog.domains);
-  const shown = groupByDomain(applyPolicyFilters(state.rows, filters), state.catalog.domains);
+  const base = policyRulesHref(org.org);
+  const all = groupByDomain(org.rows, org.catalog.domains);
+  const shown = groupByDomain(applyPolicyFilters(org.rows, filters), org.catalog.domains);
   const filtered = Boolean(filters.status || filters.domain);
   return (
     <div className="stack">
-      <PoliciesHeader state={state} />
-      <PoliciesNotice error={state.error} />
-      <StatusCards rows={state.rows} filters={filters} />
+      <PoliciesHeader org={org} source={source} title={title} />
+      <Link href={policyOrgHref(org.org)} className="row-inline">
+        <ArrowLeft size={14} aria-hidden /> Visão da organização
+      </Link>
+      <PoliciesNotice error={org.error} />
+      <StatusCards
+        rows={org.rows}
+        current={filters.status}
+        href={(status) => policyFilterHref(base, filters, { status })}
+      />
       <div className="row-between policy-filters">
-        <DomainChips groups={all} filters={filters} />
+        <DomainChips base={base} groups={all} filters={filters} />
         {filtered && (
-          <Link
-            href={policyFilterHref({ status: null, domain: null }, {})}
-            className="btn btn-ghost btn-sm"
-          >
+          <Link href={base} className="btn btn-ghost btn-sm">
             Limpar filtros
           </Link>
         )}
@@ -144,7 +138,7 @@ export function PoliciesView({ state, filters }: { state: PoliciesState; filters
         >
           <Table caption={`Regras de ${domain.name}`} head={HEAD}>
             {rows.map((row) => (
-              <RuleRow key={row.id} row={row} />
+              <RuleRow key={row.id} org={org.org} row={row} />
             ))}
           </Table>
         </Panel>

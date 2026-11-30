@@ -7,7 +7,6 @@ import {
   type PolicyRule,
   type PolicyStatus,
 } from "@/lib/data/policies";
-import { POLICIES_HOME } from "@/lib/routes";
 
 /** Regra do catálogo com o resultado da última auditoria. */
 export interface PolicyRow extends PolicyRule {
@@ -91,8 +90,15 @@ export function applyPolicyFilters(rows: PolicyRow[], filters: PolicyFilters): P
   );
 }
 
-/** Link da lista com o filtro trocado (o mesmo valor de novo desliga o filtro). */
-export function policyFilterHref(filters: PolicyFilters, change: Partial<PolicyFilters>): string {
+/**
+ * Link da lista de regras (`base`, ex.: `/politicas/<org>/regras`) com o filtro trocado (o mesmo
+ * valor de novo desliga o filtro).
+ */
+export function policyFilterHref(
+  base: string,
+  filters: PolicyFilters,
+  change: Partial<PolicyFilters>,
+): string {
   const next = { ...filters };
   if ("status" in change)
     next.status = filters.status === change.status ? null : (change.status ?? null);
@@ -102,5 +108,5 @@ export function policyFilterHref(filters: PolicyFilters, change: Partial<PolicyF
   if (next.status) params.set("status", next.status);
   if (next.domain) params.set("dominio", next.domain);
   const query = params.toString();
-  return query ? `${POLICIES_HOME}?${query}` : POLICIES_HOME;
+  return query ? `${base}?${query}` : base;
 }

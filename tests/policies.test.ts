@@ -1,6 +1,6 @@
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   applyPolicyFilters,
@@ -163,52 +163,126 @@ describe("catálogo + relatório", () => {
       status: null,
       domain: null,
     });
-    expect(policyFilterHref(filters, { status: "nao_conforme" })).toBe("/politicas?dominio=REPO");
-    expect(policyFilterHref({ status: null, domain: null }, { status: "conforme" })).toBe(
-      "/politicas?status=conforme",
+    const base = "/politicas/acme/regras";
+    expect(policyFilterHref(base, filters, { status: "nao_conforme" })).toBe(
+      `${base}?dominio=REPO`,
+    );
+    expect(policyFilterHref(base, { status: null, domain: null }, { status: "conforme" })).toBe(
+      `${base}?status=conforme`,
     );
   });
 });
+
+async function folder(files: Record<string, string>): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(), "politicas-"));
+  for (const [path, content] of Object.entries(files)) {
+    await mkdir(join(dir, dirname(path)), { recursive: true });
+    await writeFile(join(dir, path), content);
+  }
+  return dir;
+}
+
+const reportOf = (org: string) => REPORT.replace('"org":"acme"', `"org":"${org}"`);
 
 describe("leitura da pasta de políticas", () => {
   it("sem pasta: vazio, sem erro (a página explica como configurar)", async () => {
     expect(await readPoliciesDir(null)).toEqual({
       catalog: null,
-      compliance: null,
+      orgs: [],
       source: null,
       error: null,
     });
   });
 
-  it("pasta sem catálogo avisa; só com catálogo mostra o catálogo", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "politicas-"));
+  it("pasta vazia avisa; só com catálogo padrão não há orgs", async () => {
+    const dir = await folder({});
     expect((await readPoliciesDir(dir)).error).toMatch(/catalogo.yml não encontrado/);
     await writeFile(join(dir, "catalogo.yml"), CATALOG);
     const data = await readPoliciesDir(dir);
     expect(data.catalog?.rules).toHaveLength(3);
-    expect(data.compliance).toBeNull();
+    expect(data.orgs).toEqual([]);
     expect(data.error).toBeNull();
-    await writeFile(join(dir, "conformidade.json"), "{");
-    const broken = await readPoliciesDir(dir);
-    expect(broken.catalog).not.toBeNull();
-    expect(broken.error).toMatch(/conformidade.json inválido/);
+    expect(await readPoliciesDir(join(dir, "nao-existe"))).toMatchObject({ orgs: [] });
   });
 
-  it("fixtures: catálogo acme com relatório e uma regra sem auditoria", async () => {
+  it("layout por org: catálogo padrão, catálogo próprio e pasta inválida ignorada", async () => {
+    const own = CATALOG.replace("POL-ACME-GH-001", "POL-LABS-001").replace(
+      /  - id: GOV-XYZ-009\n    titulo: Domínio não declarado\n/,
+      "",
+    );
+    const dir = await folder({
+      "catalogo.yml": CATALOG,
+      "acme/conformidade.json": reportOf("acme"),
+      "labs/catalogo.yml": own,
+      "labs/conformidade.json": reportOf("labs"),
+      "só-catalogo/conformidade.json": reportOf("x"),
+      ".git/conformidade.json": reportOf("y"),
+      "-traco/conformidade.json": reportOf("z"),
+      "vazia/LEIA.md": "nada",
+    });
+    const data = await readPoliciesDir(dir);
+    expect(data.error).toBeNull();
+    expect(data.orgs.map((o) => o.org)).toEqual(["acme", "labs"]);
+    const [acme, labs] = data.orgs;
+    expect(acme).toMatchObject({ ownCatalog: false, error: null });
+    expect(acme?.catalog?.policy.code).toBe("POL-ACME-GH-001");
+    expect(acme?.compliance?.org).toBe("acme");
+    expect(labs).toMatchObject({ ownCatalog: true });
+    expect(labs?.catalog?.policy.code).toBe("POL-LABS-001");
+    expect(labs?.catalog?.rules).toHaveLength(2);
+  });
+
+  it("conformidade.json na raiz vale como a org do campo org; a pasta da org ganha", async () => {
+    const dir = await folder({ "catalogo.yml": CATALOG, "conformidade.json": REPORT });
+    const data = await readPoliciesDir(dir);
+    expect(data.orgs.map((o) => [o.org, o.compliance?.generatedAt])).toEqual([
+      ["acme", "2026-11-30T12:00:00Z"],
+    ]);
+    const newer = REPORT.replace("2026-11-30T12:00:00Z", "2026-12-01T00:00:00Z");
+    await mkdir(join(dir, "acme"));
+    await writeFile(join(dir, "acme", "conformidade.json"), newer);
+    const both = await readPoliciesDir(dir);
+    expect(both.orgs).toHaveLength(1);
+    expect(both.orgs[0]?.compliance?.generatedAt).toBe("2026-12-01T00:00:00Z");
+  });
+
+  it("erros ficam na org (ou no topo) sem lançar", async () => {
+    const dir = await folder({
+      "acme/conformidade.json": "{",
+      "labs/catalogo.yml": "regras: [",
+      "conformidade.json": JSON.stringify({ version: 1, regras: [] }),
+    });
+    const data = await readPoliciesDir(dir);
+    expect(data.error).toMatch(/da raiz sem um campo org/);
+    const [acme, labs] = data.orgs;
+    expect(acme?.catalog).toBeNull();
+    expect(acme?.error).toMatch(/sem catalogo.yml/);
+    expect(labs?.error).toMatch(/catalogo.yml inválido/);
+    await writeFile(join(dir, "catalogo.yml"), CATALOG);
+    const fixed = await readPoliciesDir(dir);
+    expect(fixed.orgs[0]?.catalog).not.toBeNull();
+    expect(fixed.orgs[0]?.error).toMatch(/conformidade.json inválido/);
+  });
+
+  it("fixtures: acme (catálogo padrão) e acme-labs (catálogo próprio)", async () => {
     const data = await new FixtureSource("fixtures").getPolicies();
     expect(data.error).toBeNull();
-    expect(data.catalog?.policy.code).toBe("POL-ACME-GH-001");
-    expect(data.catalog?.rules.length).toBeGreaterThanOrEqual(12);
-    const rows = mergePolicies(data.catalog!, data.compliance);
+    expect(data.orgs.map((o) => [o.org, o.ownCatalog, o.error])).toEqual([
+      ["acme", false, null],
+      ["acme-labs", true, null],
+    ]);
+    const acme = data.orgs[0]!;
+    expect(acme.catalog?.rules.length).toBeGreaterThanOrEqual(12);
+    const rows = mergePolicies(acme.catalog!, acme.compliance);
     expect(rows.find((r) => r.id === "GOV-LCY-004")?.reason).toBe("sem auditoria");
     expect(rows.some((r) => r.scope === "enterprise" && r.status === "a_verificar")).toBe(true);
+    expect(data.orgs[1]?.catalog?.policy.code).toBe("POL-ACME-LABS-GH-001");
   });
 
   it("HERMES_PORTAL_POLICIES_DIR troca os exemplos na fonte fixtures", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "politicas-"));
-    await writeFile(join(dir, "catalogo.yml"), CATALOG);
+    const dir = await folder({ "catalogo.yml": CATALOG, "acme/conformidade.json": REPORT });
     const data = await new FixtureSource("fixtures", dir).getPolicies();
     expect(data.source).toBe(dir);
-    expect(data.catalog?.rules).toHaveLength(3);
+    expect(data.orgs[0]?.catalog?.rules).toHaveLength(3);
   });
 });

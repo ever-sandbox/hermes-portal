@@ -3,9 +3,10 @@ import Link from "next/link";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Panel } from "@/components/ui/Panel";
 import { Table } from "@/components/ui/Table";
-import { POLICIES_HOME } from "@/lib/routes";
+import { policyRepoHref, policyRulesHref } from "@/lib/routes";
+import { groupByTarget, type TargetGroup } from "./findings";
 import { POLICY_SCOPE_LABEL } from "./labels";
-import type { PoliciesState } from "./load";
+import type { OrgState } from "./load";
 import type { PolicyRow } from "./merge";
 import { LevelPill, ModeText, PoliciesHeader, PolicyStatusPill } from "./PolicyBits";
 
@@ -18,7 +19,16 @@ function Prose({ label, value }: { label: string; value: string | null }) {
   );
 }
 
-function Findings({ row }: { row: PolicyRow }) {
+function TargetCell({ org, group }: { org: string; group: TargetGroup }) {
+  if (group.kind !== "repo") return <span className="mono">{group.target}</span>;
+  return (
+    <Link href={policyRepoHref(org, group.name)} className="mono">
+      {group.target}
+    </Link>
+  );
+}
+
+function Findings({ org, row }: { org: string; row: PolicyRow }) {
   if (row.findings.length === 0) {
     const message =
       row.status === "conforme"
@@ -26,27 +36,46 @@ function Findings({ row }: { row: PolicyRow }) {
         : "Sem achados para mostrar.";
     return <EmptyState compact>{message}</EmptyState>;
   }
+  const groups = groupByTarget([row]).sort((a, b) => a.target.localeCompare(b.target));
   return (
-    <Table caption={`Achados de ${row.id}`} head={["Alvo", "Mensagem"]}>
-      {row.findings.map((finding, index) => (
-        <tr key={`${finding.target}-${index}`}>
-          <th scope="row" className="mono">
-            {finding.target}
+    <Table caption={`Achados de ${row.id} por alvo`} head={["Alvo", "Mensagens"]}>
+      {groups.map((group) => (
+        <tr key={group.target}>
+          <th scope="row">
+            <TargetCell org={org} group={group} />
           </th>
-          <td>{finding.message}</td>
+          <td>
+            <ul className="policy-messages">
+              {group.hits[0]?.messages.map((message, index) => (
+                <li key={index}>{message}</li>
+              ))}
+            </ul>
+          </td>
         </tr>
       ))}
     </Table>
   );
 }
 
-/** `/politicas/<id>`: o que a regra diz, por que existe, como é verificada e os achados. */
-export function PolicyRuleView({ state, row }: { state: PoliciesState; row: PolicyRow }) {
+/**
+ * `/politicas/<org>/regras/<id>`: o que a regra diz, por que existe, como é verificada e os
+ * achados da org, agrupados por alvo.
+ */
+export function PolicyRuleView({
+  org,
+  source,
+  row,
+}: {
+  org: OrgState;
+  source: string | null;
+  row: PolicyRow;
+}) {
+  const rules = policyRulesHref(org.org);
   return (
     <div className="stack">
-      <PoliciesHeader state={state} title={`${row.id} · ${row.title}`} />
-      <Link href={POLICIES_HOME} className="row-inline">
-        <ArrowLeft size={14} aria-hidden /> Todas as políticas
+      <PoliciesHeader org={org} source={source} title={`${row.id} · ${row.title}`} />
+      <Link href={rules} className="row-inline">
+        <ArrowLeft size={14} aria-hidden /> Todas as regras de {org.org}
       </Link>
       <div className="policy-detail">
         <Panel title="A regra">
@@ -82,9 +111,7 @@ export function PolicyRuleView({ state, row }: { state: PoliciesState; row: Poli
             <dd className="mono">{row.check ?? "sem checagem automática"}</dd>
             <dt>Domínio</dt>
             <dd>
-              <Link href={`${POLICIES_HOME}?dominio=${encodeURIComponent(row.domain)}`}>
-                {row.domain}
-              </Link>
+              <Link href={`${rules}?dominio=${encodeURIComponent(row.domain)}`}>{row.domain}</Link>
             </dd>
           </dl>
         </Panel>
@@ -95,7 +122,7 @@ export function PolicyRuleView({ state, row }: { state: PoliciesState; row: Poli
         hint={row.audited ? `${row.findings.length} na última auditoria` : "regra sem auditoria"}
         flush
       >
-        <Findings row={row} />
+        <Findings org={org.org} row={row} />
       </Panel>
     </div>
   );
