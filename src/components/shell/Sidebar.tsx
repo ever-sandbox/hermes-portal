@@ -6,7 +6,7 @@ import { SidebarToggle } from "./Toggles";
 
 function BrandLink({ brand }: { brand: BrandManifest }) {
   return (
-    <Link href="/" aria-label={`${brand.name}: início`}>
+    <Link href="/monorepos" aria-label={`${brand.name}: início`}>
       {brand.logos.onDark ? (
         <>
           <img src={brand.logos.onDark} alt="" className="brand-full" width={140} height={28} />

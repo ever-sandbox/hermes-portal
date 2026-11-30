@@ -1,14 +1,11 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PageSkeleton } from "@/components/ui/PageSkeleton";
-import { TeamsView } from "@/features/teams/TeamsView";
+import { redirect } from "next/navigation";
+import { legacyGlobalHref } from "@/lib/routes";
 
-export const metadata: Metadata = { title: "Times" };
+interface Props {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
 
-export default function TeamsPage() {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <TeamsView />
-    </Suspense>
-  );
+/** Página global antiga: agora é uma seção de cada monorepo (veja `legacyGlobalHref`). */
+export default async function LegacyPage({ searchParams }: Props) {
+  redirect(legacyGlobalHref("/times", await searchParams));
 }

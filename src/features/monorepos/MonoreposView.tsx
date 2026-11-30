@@ -1,14 +1,33 @@
 import { SearchX } from "lucide-react";
-import { PageHeader } from "@/components/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { loadGovernance } from "@/features/governance/load";
+import { OverviewBand } from "@/features/overview/OverviewBand";
+import { TeamsNotice } from "@/features/teams/TeamsNotice";
+import { getBrand } from "@/lib/brand/manifest";
+import { getReportSource } from "@/lib/data";
 import { plural } from "@/lib/format";
-import { applyFilters, facetCounts, toggleHref, type MonorepoFilters as Filters } from "./filters";
-import { loadSummaries } from "./load";
+import { attentionItems, inScope, teamScope, viewerTeams } from "./attention";
+import { AttentionPanel } from "./AttentionPanel";
+import {
+  HEALTHS,
+  applyFilters,
+  facetCounts,
+  toggleHref,
+  type MonorepoFilters as Filters,
+} from "./filters";
+import { HEALTH_LABEL, HEALTH_TONE } from "./health";
+import { loadPortal } from "./load";
 import { MonorepoFilters } from "./MonorepoFilters";
 import { MonorepoRows } from "./MonorepoRows";
 import { MonorepoTiles } from "./MonorepoTiles";
 import { ViewToggle } from "./ViewToggle";
+
+const TEAMS_ORIGIN = {
+  github: "times do GitHub",
+  file: "times do teams.json",
+  none: "sem times",
+} as const;
 
 function NoResults({ filters, total }: { filters: Filters; total: number }) {
   return (
@@ -32,19 +51,45 @@ function NoResults({ filters, total }: { filters: Filters; total: number }) {
   );
 }
 
-/** Lista de monorepos (os "Applications" do Argo CD): blocos ou lista, com filtros laterais. */
+/**
+ * Início do portal: os monorepos (os "Applications" do Argo CD), o que pede atenção neles e a
+ * lista em blocos ou linhas, com filtros laterais. O resto (targets, ambientes, candidatas,
+ * execuções, releases) mora dentro de cada monorepo.
+ */
 export async function MonoreposView({ filters }: { filters: Filters }) {
-  const { teams, summaries } = await loadSummaries();
-  const visible = applyFilters(summaries, filters);
+  const [{ teams, monorepos, teamsOrigin, teamsNotice }, { status }, viewer] = await Promise.all([
+    loadPortal(),
+    loadGovernance(),
+    viewerTeams(),
+  ]);
+  const scope = teamScope(filters.team, viewer);
+  const scoped = { ...filters, team: scope };
+  const summaries = monorepos.map((m) => m.summary);
+  const visible = applyFilters(summaries, scoped);
+  const inTeams = inScope(monorepos, scope);
   const now = Date.now();
+  const source = getReportSource().kind === "github" ? "GitHub" : "exemplos locais";
   return (
-    <>
-      <PageHeader title="Monorepos">
-        Cada monorepo agrupa vários targets (apps, libs, services) e pertence a um time.
-      </PageHeader>
+    <div className="stack">
+      <OverviewBand
+        brand={getBrand()}
+        title="Monorepos"
+        subtitle={`Cada monorepo agrupa targets, ambientes, candidatas e execuções · fonte: ${source} · ${TEAMS_ORIGIN[teamsOrigin]}`}
+        stats={[
+          { label: "Monorepos", value: inTeams.length },
+          { label: "Targets", value: inTeams.reduce((sum, m) => sum + m.targets.length, 0) },
+          ...HEALTHS.map((h) => ({
+            label: HEALTH_LABEL[h],
+            value: inTeams.filter((m) => m.summary.health === h).length,
+            tone: HEALTH_TONE[h],
+          })),
+        ]}
+      />
+      <TeamsNotice notice={teamsNotice} />
+      <AttentionPanel attention={attentionItems(inTeams)} devMode={status === "active"} />
       <div className="monorepos-layout">
         <MonorepoFilters
-          filters={filters}
+          filters={scoped}
           counts={facetCounts(summaries, filters.q)}
           teams={teams}
         />
@@ -54,10 +99,10 @@ export async function MonoreposView({ filters }: { filters: Filters }) {
               {plural(visible.length, "monorepo", "monorepos")} de {summaries.length}
               {filters.q && ` para “${filters.q}”`}
             </p>
-            <ViewToggle filters={filters} />
+            <ViewToggle filters={scoped} />
           </div>
           {visible.length === 0 ? (
-            <NoResults filters={filters} total={summaries.length} />
+            <NoResults filters={scoped} total={summaries.length} />
           ) : filters.view === "list" ? (
             <MonorepoRows summaries={visible} now={now} />
           ) : (
@@ -65,6 +110,6 @@ export async function MonoreposView({ filters }: { filters: Filters }) {
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 }

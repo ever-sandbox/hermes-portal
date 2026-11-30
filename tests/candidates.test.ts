@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { deriveDelivery } from "@/features/delivery/derive";
 import { pendingItems } from "@/features/delivery/PendingPromotions";
 import { pendingRequirements } from "@/features/delivery/requirements";
+import { attentionItems, inScope, teamScope } from "@/features/monorepos/attention";
+import type { MonorepoData } from "@/features/monorepos/load";
 import { deriveCandidates } from "@/features/releases/candidates";
 import { EMPTY_DELIVERY } from "@/lib/data/delivery";
 import { FixtureSource } from "@/lib/fixtures/fixture-source";
@@ -116,5 +118,31 @@ describe("origem do overlay como fonte do build", () => {
     expect(dev?.buildSha).toMatch(/^d400c7e/);
     const frota = await view("frota");
     expect(frota.environments[0]?.cells.every((c) => c.signed === true)).toBe(true);
+  });
+});
+
+describe("painel de atenção da página de monorepos", () => {
+  const data = async (name: string, team: string) =>
+    ({
+      monorepo: { name },
+      team: { slug: team, name: team },
+      delivery: await view(name),
+    }) as unknown as MonorepoData;
+
+  it("junta PRs pendentes e só as candidatas que ainda pedem ação", async () => {
+    const all = [await data("frota", "logistica"), await data("loja-web", "vendas")];
+    const { pending, candidates } = attentionItems(all);
+    expect(candidates.map((c) => [c.monorepo, c.number, c.state])).toEqual([
+      ["frota", 1, "awaiting"],
+    ]);
+    expect(pending.some((p) => p.monorepo === "frota")).toBe(true);
+    expect(inScope(all, ["vendas"]).map((m) => m.monorepo.name)).toEqual(["loja-web"]);
+    expect(inScope(all, [])).toHaveLength(2);
+  });
+
+  it("escopo: o filtro da URL manda; sem ele, os times de quem está vendo", () => {
+    expect(teamScope(["vendas"], ["logistica"])).toEqual(["vendas"]);
+    expect(teamScope([], ["logistica"])).toEqual(["logistica"]);
+    expect(teamScope([], [])).toEqual([]);
   });
 });

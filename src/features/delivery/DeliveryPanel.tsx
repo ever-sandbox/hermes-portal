@@ -3,7 +3,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Panel } from "@/components/ui/Panel";
 import { environmentSync } from "@/features/monorepos/health";
 import type { MonorepoData } from "@/features/monorepos/load";
-import { monorepoHref } from "@/lib/routes";
+import { environmentsHref } from "@/lib/routes";
 import type { DeliveryEnvironment, DeliveryView } from "./derive";
 import { WhyTable } from "./WhyTable";
 import { EnvironmentColumns } from "./EnvironmentColumns";
@@ -72,7 +72,7 @@ function RollbackList({ view }: { view: DeliveryView }) {
   );
 }
 
-/** Aba "Ambientes": cadeia de ambientes, o que está em cada um e por quê, e rollbacks. */
+/** Seção "Ambientes": cadeia de ambientes, o que está em cada um e por quê, e rollbacks. */
 export async function DeliveryPanel({
   data,
   requested,
@@ -91,7 +91,7 @@ export async function DeliveryPanel({
   ]);
   const configs = view.environments.map((e) => e.config);
   const hrefFor = (env: string) =>
-    `${monorepoHref(name)}?aba=ambientes&amb=${encodeURIComponent(env)}#porque`;
+    `${environmentsHref(name)}?amb=${encodeURIComponent(env)}#porque`;
   if (view.environments.length === 0) {
     return (
       <Panel title="Ambientes">
@@ -122,7 +122,7 @@ export async function DeliveryPanel({
         plans={promotionPlans(view)}
         capability={capability}
         query={promotion}
-        here={`${monorepoHref(name)}?aba=ambientes`}
+        here={environmentsHref(name)}
       />
       <Panel
         title="PRs de promoção pendentes"

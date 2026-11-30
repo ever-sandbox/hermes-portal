@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Table } from "@/components/ui/Table";
 import { MergeInfo, PrLink } from "@/features/delivery/refs";
-import { monorepoHref } from "@/lib/routes";
+import { candidatesHref } from "@/lib/routes";
 import {
   CANDIDATE_STATE_LABEL,
   CANDIDATE_STATE_TONE,
@@ -85,7 +85,7 @@ export function CandidateTable({
           </th>
           {showMonorepo && (
             <td>
-              <Link href={`${monorepoHref(c.monorepo)}?aba=candidatas`}>{c.monorepo}</Link>
+              <Link href={candidatesHref(c.monorepo)}>{c.monorepo}</Link>
             </td>
           )}
           <td>

@@ -1,24 +1,11 @@
-import type { Metadata } from "next";
-import { PageHeader } from "@/components/PageHeader";
-import { Panel } from "@/components/ui/Panel";
-import { RunList } from "@/features/runs/RunList";
-import { getReportSource } from "@/lib/data";
-import { sortRuns } from "@/lib/data/sort";
+import { redirect } from "next/navigation";
+import { legacyGlobalHref } from "@/lib/routes";
 
-export const metadata: Metadata = { title: "Execuções" };
+interface Props {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
 
-export default async function AllRunsPage() {
-  const source = getReportSource();
-  const monorepos = await source.listMonorepos();
-  const runs = sortRuns((await Promise.all(monorepos.map((p) => source.listRuns(p.name)))).flat());
-  return (
-    <>
-      <PageHeader title="Execuções">
-        Relatórios do Hermes de todos os monorepos, da mais recente para a mais antiga.
-      </PageHeader>
-      <Panel title="Todas as execuções" flush>
-        <RunList runs={runs} showMonorepo />
-      </Panel>
-    </>
-  );
+/** Página global antiga: agora é uma seção de cada monorepo (veja `legacyGlobalHref`). */
+export default async function LegacyPage({ searchParams }: Props) {
+  redirect(legacyGlobalHref("/execucoes", await searchParams));
 }

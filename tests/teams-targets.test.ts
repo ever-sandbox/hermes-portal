@@ -7,7 +7,7 @@ import {
   filterTargets,
   parseTargetFilters,
   targetFacet,
-  targetsHref,
+  targetFilterHref,
 } from "@/features/targets/filters";
 import { groupByTeam, teamFor, teamName } from "@/features/teams/derive";
 import { FixtureSource } from "@/lib/fixtures/fixture-source";
@@ -92,15 +92,20 @@ describe("targets", () => {
     );
   });
 
-  it("filtros cruzados por time, monorepo, stack e saúde", async () => {
+  it("filtros dos targets de um monorepo por stack e saúde", async () => {
     const all = (await everything()).data.flatMap((d) => d.targets);
     const java = filterTargets(all, parseTargetFilters({ stack: "java" }));
     expect(new Set(java.map((t) => t.monorepo))).toEqual(new Set(["frota", "loja", "loja-web"]));
-    const vendas = filterTargets(all, parseTargetFilters({ time: "vendas", saude: "degraded" }));
-    expect(vendas).toEqual([]);
-    const counts = targetFacet(all, parseTargetFilters({ time: "logistica" }), "monorepo");
-    expect(Object.fromEntries(counts)).toEqual({ estoque: 4, frota: 4 });
-    expect(targetsHref(parseTargetFilters({}), { stack: ["go"] })).toBe("/targets?stack=go");
+    const estoque = all.filter((t) => t.monorepo === "estoque");
+    const counts = targetFacet(estoque, parseTargetFilters({}), "health");
+    expect([...counts.values()].reduce((a, b) => a + b, 0)).toBe(estoque.length);
+    const filtered = filterTargets(estoque, parseTargetFilters({ saude: "healthy,degraded" }));
+    expect(filtered.every((t) => t.health !== "unknown")).toBe(true);
+    const base = "/monorepos/estoque/targets";
+    expect(targetFilterHref(base, parseTargetFilters({}), { stack: ["go"] })).toBe(
+      `${base}?stack=go`,
+    );
+    expect(targetFilterHref(base, parseTargetFilters({ stack: "go" }), { stack: [] })).toBe(base);
     expect(parseTargetFilters({ stack: "<script>" }).stack).toEqual([]);
   });
 });

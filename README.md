@@ -6,22 +6,32 @@ versão de cada overlay GitOps, os PRs de promoção e rollback e as releases. A
 ao Hermes (workflow `hermes-promover.yml`) que abra um PR de promoção: o portal não escreve no
 Git, não aprova e não faz merge; todos os gates continuam no PR.
 
-Hierarquia: **Time → Monorepos → Targets** (as unidades `apps/`, `libs/`, `services/` de cada
-monorepo, listadas em `plan.targets` do relatório). Visual inspirado no Argo CD (código próprio).
+Hierarquia: **Monorepos → seções do monorepo** (targets, ambientes, candidatas, PRs, execuções,
+releases). Tudo é característica de um monorepo: a barra lateral mostra "Monorepos" e, dentro de
+um monorepo, as seções dele. Os targets são as unidades `apps/`, `libs/`, `services/` listadas em
+`plan.targets` do relatório. Visual inspirado no Argo CD (código próprio).
 
-| Página                                               | O que mostra                                                                                     |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `/`                                                  | Visão geral: promoções pendentes, times e monorepos, execuções recentes (`?time=`)               |
-| `/times`                                             | Cada time e os monorepos dele                                                                    |
-| `/monorepos`                                         | Monorepos em blocos ou lista, com filtros de time, saúde e sincronia                             |
-| `/monorepos/<repo>`                                  | Resumo, árvore do plano (waves → targets → gates), targets, ambientes, PRs, execuções            |
-| `/monorepos/<repo>?aba=ambientes`                    | Versões por ambiente; "pode receber" e o botão Promover; PRs pendentes; "o que está e por quê"   |
-| `/monorepos/<repo>?aba=candidatas`                   | Candidatas (UAT): número, de → para, digests, estado, quem aceitou, PRs de candidata e prod      |
-| `/monorepos/<repo>/targets/<target>`                 | Versão e digest por ambiente, para onde pode ser promovido; build, PR, smoke, gates e histórico  |
-| `/monorepos/<repo>/pr/<n>`                           | PR explicado em abas: resumo (por quê), árvore, gates, achados ("como corrigir")                 |
-| `/monorepos/<repo>/runs/<id>`                        | Execução em abas: resumo, árvore, gates (segurança, nível e SBOM), achados, imagens (assinatura) |
-| `/monorepos/<repo>/releases`                         | Releases do GitHub (candidatas e liberadas)                                                      |
-| `/targets`, `/candidatas`, `/execucoes`, `/releases` | Visões cruzadas de todos os monorepos                                                            |
+| Página                               | O que mostra                                                                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `/monorepos`                         | Início: monorepos em blocos ou lista (filtros de time, saúde e sincronia), promoções pendentes e candidatas em andamento |
+| `/monorepos/<repo>`                  | Visão geral: resumo e árvore do plano (waves → targets → gates)                                                          |
+| `/monorepos/<repo>/targets`          | Targets do monorepo, com filtros de stack e saúde                                                                        |
+| `/monorepos/<repo>/targets/<target>` | Versão e digest por ambiente, para onde pode ser promovido; build, PR, smoke, gates e histórico                          |
+| `/monorepos/<repo>/ambientes`        | Versões por ambiente; "pode receber" e o botão Promover (`?promover=`); PRs pendentes; "por quê" (`?amb=`)               |
+| `/monorepos/<repo>/candidatas`       | Candidatas (UAT): número, de → para, digests, estado, quem aceitou, PRs de candidata e prod                              |
+| `/monorepos/<repo>/prs`              | Pull requests do monorepo                                                                                                |
+| `/monorepos/<repo>/pr/<n>`           | PR explicado em abas: resumo (por quê), árvore, gates, achados ("como corrigir")                                         |
+| `/monorepos/<repo>/execucoes`        | Execuções do monorepo                                                                                                    |
+| `/monorepos/<repo>/runs/<id>`        | Execução em abas: resumo, árvore, gates (segurança, nível e SBOM), achados, imagens (assinatura)                         |
+| `/monorepos/<repo>/releases`         | Releases do GitHub (candidatas e liberadas)                                                                              |
+
+Endereços antigos continuam funcionando por redirecionamento: `/monorepos/<repo>?aba=<aba>` vai
+para a seção (mantendo `amb`, `promover`…); `/`, `/times`, `/execucoes` e `/releases` vão para
+`/monorepos` (com `?time=`); `/candidatas` vai para o painel de candidatas em andamento;
+`/targets?monorepo=<repo>` vai para os targets desse monorepo.
+
+Login (OAuth) desligado por enquanto: "meus monorepos" é o filtro de time da URL. O gancho para
+abrir nos times da pessoa logada é `viewerTeams()` em `src/features/monorepos/attention.ts`.
 
 ## Rodar localmente (com exemplos)
 

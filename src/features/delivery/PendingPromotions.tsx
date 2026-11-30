@@ -6,7 +6,7 @@ import { Time } from "@/components/ui/Time";
 import type { CandidateView } from "@/features/releases/candidates";
 import type { EnvironmentConfig, PromotionPullRequest } from "@/lib/data/types";
 import type { Tone } from "@/lib/labels";
-import { monorepoHref } from "@/lib/routes";
+import { environmentsHref } from "@/lib/routes";
 import { PrLink } from "./refs";
 import { isReady, pendingRequirements, type Requirement } from "./requirements";
 
@@ -16,13 +16,14 @@ export interface PendingItem {
   env: EnvironmentConfig | null;
 }
 
-const KIND_LABEL: Record<PromotionPullRequest["kind"], string> = {
+export const KIND_LABEL: Record<PromotionPullRequest["kind"], string> = {
   promotion: "promoção",
   rollback: "rollback",
   candidate: "candidata",
 };
 
-function verdict(requirements: Requirement[]): { tone: Tone; label: string } {
+/** Resumo do que falta para o PR entrar: pronto, bloqueado ou aguardando. */
+export function pendingVerdict(requirements: Requirement[]): { tone: Tone; label: string } {
   if (isReady(requirements)) return { tone: "ok", label: "pronto para entrar" };
   if (requirements.some((r) => r.tone === "bad")) return { tone: "bad", label: "bloqueado" };
   return { tone: "warn", label: "aguardando" };
@@ -52,13 +53,13 @@ function PendingCard({
 }) {
   const { pr, env, monorepo } = item;
   const requirements = pendingRequirements(pr, env, devMode);
-  const { tone, label } = verdict(requirements);
+  const { tone, label } = pendingVerdict(requirements);
   return (
     <li className={`pending-card tone-${tone}`}>
       <div className="row-between">
         <span className="row-inline">
           {showMonorepo && (
-            <Link href={`${monorepoHref(monorepo)}?aba=ambientes`}>
+            <Link href={environmentsHref(monorepo)}>
               <strong>{monorepo}</strong>
             </Link>
           )}

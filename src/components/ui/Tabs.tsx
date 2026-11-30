@@ -10,7 +10,7 @@ export interface TabItem {
 }
 
 /**
- * Abas como links (`?aba=`): funcionam sem JavaScript, entram no histórico e podem ser
+ * Abas como links (rotas ou `?aba=`): funcionam sem JavaScript, entram no histórico e podem ser
  * compartilhadas. A aba ativa tem `aria-current="page"`.
  */
 export function Tabs({
