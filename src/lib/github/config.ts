@@ -9,6 +9,8 @@ export interface GitHubConfig {
   orgRepo: string;
   /** Times de reserva quando a API de times não serve (padrão: `<fixtures>/teams.json`). */
   teamsFile: string;
+  /** Pasta local com `catalogo.yml` e `conformidade.json` (nunca vem do GitHub). */
+  policiesDir: string | null;
 }
 
 const REPO_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+$/;
@@ -29,7 +31,13 @@ export function readGitHubConfig(env: NodeJS.ProcessEnv): GitHubConfig {
       `HERMES_PORTAL_REPOS inválido (${invalid.join(", ") || "vazio"}): use <owner>/<nome> separados por vírgula.`,
     );
   }
-  return { token, repos, orgRepo: readOrgRepo(env, repos), teamsFile: readTeamsFile(env) };
+  return {
+    token,
+    repos,
+    orgRepo: readOrgRepo(env, repos),
+    teamsFile: readTeamsFile(env),
+    policiesDir: env.HERMES_PORTAL_POLICIES_DIR?.trim() || null,
+  };
 }
 
 /** Repo do `hermes-org.yml`: `HERMES_PORTAL_ORG_REPO` ou `<owner do 1º repo>/.github`. */

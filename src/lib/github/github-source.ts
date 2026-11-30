@@ -7,19 +7,21 @@ import type {
   DeliveryData,
   Governance,
   Monorepo,
+  PoliciesData,
   TeamDirectory,
   Release,
   ReportSource,
   RunRecord,
 } from "@/lib/data/types";
 import { EMPTY_DELIVERY } from "@/lib/data/delivery";
-import { parseDevMode, parseRepoDevModeAllowed } from "@/lib/data/parse-delivery";
+import { readPoliciesDir } from "@/lib/data/policies-dir";
+import { parseAdmins, parseDevMode, parseRepoDevModeAllowed } from "@/lib/data/parse-delivery";
 import { extractReportJson, REPORT_ARTIFACT_NAME, SBOM_ARTIFACT_NAME } from "./artifact";
 import { TtlCache } from "./cache";
 import type { GitHubConfig } from "./config";
 import { readDelivery, readFile } from "./delivery";
 import { readPromoteWorkflow } from "./promote";
-import { readTeams } from "./teams";
+import { readTeamMembership, readTeams } from "./teams";
 import { artifactUrls, toReleases } from "./mappers";
 
 const PAGE_SIZE = 30;
@@ -50,6 +52,8 @@ export class GitHubSource implements ReportSource {
   private readonly delivery = new TtlCache<DeliveryData>(DELIVERY_TTL_MS);
   private readonly governance = new TtlCache<Governance>(GOVERNANCE_TTL_MS);
   private readonly teams = new TtlCache<TeamDirectory>(GOVERNANCE_TTL_MS);
+  /** Quem é admin muda pouco: participação em time fica 5 min em cache. */
+  private readonly memberships = new TtlCache<boolean>(GOVERNANCE_TTL_MS);
   private readonly workflows = new TtlCache<WorkflowState>(DELIVERY_TTL_MS);
   /** A aba "Releases" mostra a contagem em toda seção: cache curto para não repetir a chamada. */
   private readonly releases = new TtlCache<Release[]>(DELIVERY_TTL_MS);
@@ -134,12 +138,14 @@ export class GitHubSource implements ReportSource {
           return {
             devMode: null,
             repoDevModeAllowed: false,
+            admins: [],
             source,
             error: "hermes-org.yml não encontrado.",
           };
         return {
           devMode: parseDevMode(text),
           repoDevModeAllowed: parseRepoDevModeAllowed(text),
+          admins: parseAdmins(text),
           source,
           error: null,
         };
@@ -147,6 +153,7 @@ export class GitHubSource implements ReportSource {
         return {
           devMode: null,
           repoDevModeAllowed: false,
+          admins: [],
           source,
           error: `não foi possível ler: ${(error as Error).message}`,
         };
@@ -159,6 +166,16 @@ export class GitHubSource implements ReportSource {
     const target = this.resolve(monorepo);
     if (!target) return "unknown";
     return this.workflows.get(monorepo, () => readPromoteWorkflow(this.octokit, target));
+  }
+
+  async isTeamMember(org: string, team: string, login: string): Promise<boolean> {
+    const key = `${org}*${team}*${login}`.toLowerCase();
+    return this.memberships.get(key, () => readTeamMembership(this.octokit, org, team, login));
+  }
+
+  /** Catálogo e relatório reais ficam fora do GitHub: só de `HERMES_PORTAL_POLICIES_DIR`. */
+  async getPolicies(): Promise<PoliciesData> {
+    return readPoliciesDir(this.config.policiesDir);
   }
 
   /** Só repositórios configurados são consultados (o nome vem da URL). */

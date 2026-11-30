@@ -14,7 +14,10 @@ export function createReportSource(env: NodeJS.ProcessEnv): ReportSource {
   const kind = env.HERMES_PORTAL_SOURCE?.trim() || "fixtures";
   if (kind === "github") return new GitHubSource(readGitHubConfig(env));
   if (kind === "fixtures") {
-    return new FixtureSource(env.HERMES_PORTAL_FIXTURES_DIR || join(process.cwd(), "fixtures"));
+    return new FixtureSource(
+      env.HERMES_PORTAL_FIXTURES_DIR || join(process.cwd(), "fixtures"),
+      env.HERMES_PORTAL_POLICIES_DIR?.trim() || null,
+    );
   }
   throw new Error(`HERMES_PORTAL_SOURCE inválido (${kind}): use "fixtures" ou "github".`);
 }

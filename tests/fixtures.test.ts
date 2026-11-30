@@ -8,7 +8,10 @@ const ROOT = "fixtures";
 const source = new FixtureSource(ROOT);
 
 async function reportFiles(): Promise<string[]> {
-  const monorepos = (await readdir(ROOT, { withFileTypes: true })).filter((d) => d.isDirectory());
+  // `politicas/` guarda o catálogo e o relatório de exemplo, não um monorepo.
+  const monorepos = (await readdir(ROOT, { withFileTypes: true })).filter(
+    (d) => d.isDirectory() && d.name !== "politicas",
+  );
   const nested = await Promise.all(
     monorepos.map(async (p) => {
       const dir = join(ROOT, p.name, "runs");

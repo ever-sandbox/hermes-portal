@@ -5,6 +5,9 @@ engine:
   ref: hermes/v0.9.1
 registry: ghcr.io/acme
 aprovadores_padrao: [acme/plataforma]
+# Quem vê a área "Políticas" do portal: um login (`ana`) ou um time (`org*time`). Sem login com
+# GitHub ninguém é admin; em desenvolvimento, HERMES_PORTAL_DEV_ADMIN=true (só com fixtures).
+administradores: [acme*plataforma]
 seguranca:
   nivel_minimo: wood
 governanca:

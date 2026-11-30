@@ -1,0 +1,170 @@
+# Exemplo fictício (org acme). Formato: catálogo de políticas v1 (hermes-politicas).
+version: 1
+politica:
+  codigo: POL-ACME-GH-001
+  titulo: Política de uso do GitHub
+  versao: "1.0"
+  data: 2026-11-16
+parametros:
+  camada: green
+  camadas:
+    green:
+      {
+        permissao_base: read,
+        visibilidades: [internal, private],
+        criacao_por_membros: false,
+        dias_sem_push: 365,
+      }
+  verticais: [vendas, logistica, cross]
+  max_owners: 5
+  branch_padrao: main
+  aprovacoes_minimas: 1
+dominios:
+  - { id: IAM, nome: Identidade e acesso }
+  - { id: ORG, nome: Organizações }
+  - { id: REPO, nome: Repositórios }
+  - { id: BR, nome: Proteção de branches }
+  - { id: ACT, nome: GitHub Actions }
+  - { id: SEC, nome: Segurança }
+  - { id: LCY, nome: Ciclo de vida }
+regras:
+  - id: GOV-IAM-001
+    dominio: IAM
+    titulo: Login único corporativo (SSO)
+    nivel: DEVE
+    porque: Quem sai da empresa perde o acesso ao GitHub no mesmo dia.
+    texto: Toda conta da organização entra pelo provedor de identidade corporativo (SAML).
+    verificacao: Configuração de SSO da enterprise, conferida manualmente.
+    escopo: enterprise
+    modo: { atual: auditar, alvo: impor }
+    checagem: null
+  - id: GOV-IAM-002
+    dominio: IAM
+    titulo: Acesso por time, não por pessoa
+    nivel: DEVE
+    porque: Dar acesso a times deixa claro quem pode o quê e facilita tirar o acesso.
+    texto: Repositórios não têm colaboradores diretos; o acesso vem de times.
+    verificacao: Lista os colaboradores diretos de cada repositório.
+    escopo: repo
+    modo: { atual: auditar, alvo: auditar }
+    checagem: iam_colaboradores_diretos
+  - id: GOV-IAM-005
+    dominio: IAM
+    titulo: Poucos owners na organização
+    nivel: DEVE
+    porque: Owner pode tudo; quanto menos, menor o risco.
+    texto: A organização tem no máximo cinco owners.
+    verificacao: Conta os owners da organização.
+    escopo: org
+    modo: { atual: auditar, alvo: auditar }
+    checagem: iam_owners
+  - id: GOV-ORG-002
+    dominio: ORG
+    titulo: Permissão base mínima
+    nivel: DEVE
+    porque: Membro novo não deve ganhar escrita em tudo sem ninguém decidir.
+    texto: A permissão base da organização é a da camada (read na green).
+    verificacao: Compara a permissão base com o parâmetro da camada.
+    escopo: org
+    modo: { atual: auditar, alvo: impor }
+    checagem: org_permissao_base
+  - id: GOV-ORG-004
+    dominio: ORG
+    titulo: Sem fork de repositórios privados
+    nivel: DEVERIA
+    porque: Fork leva o código para fora do controle da organização.
+    texto: Membros não podem fazer fork de repositórios privados.
+    verificacao: Lê a configuração de fork da organização.
+    escopo: org
+    modo: { atual: auditar, alvo: impor }
+    checagem: org_fork_privados
+  - id: GOV-REPO-001
+    dominio: REPO
+    titulo: Padrão de nomenclatura
+    nivel: DEVE
+    porque: Pelo nome dá para saber de qual vertical e produto é o repositório.
+    texto: O nome segue <vertical>-<produto>-<componente>, em minúsculas e com hífens.
+    verificacao: Confere o nome de cada repositório contra o padrão e as verticais.
+    escopo: repo
+    modo: { atual: auditar, alvo: impor }
+    checagem: repo_nome
+  - id: GOV-REPO-003
+    dominio: REPO
+    titulo: Arquivos mínimos
+    nivel: DEVERIA
+    porque: README, CODEOWNERS e .gitignore poupam tempo de quem chega.
+    texto: Todo repositório tem README, CODEOWNERS, .gitignore e descrição.
+    verificacao: Procura os arquivos e a descrição de cada repositório.
+    escopo: repo
+    modo: { atual: auditar, alvo: auditar }
+    checagem: repo_arquivos
+  - id: GOV-BR-001
+    dominio: BR
+    titulo: Pull request obrigatório na branch padrão
+    nivel: DEVE
+    porque: Ninguém sobe código na main sem outra pessoa olhar.
+    texto: A branch padrão exige PR com pelo menos uma aprovação, descartada a cada push.
+    verificacao: Lê as regras efetivas da branch padrão de cada repositório.
+    escopo: repo
+    modo: { atual: auditar, alvo: impor }
+    checagem: br_protecao
+  - id: GOV-BR-002
+    dominio: BR
+    titulo: Sem force push nem exclusão da branch padrão
+    nivel: DEVE
+    porque: Reescrever o histórico da main apaga o rastro do que foi entregue.
+    texto: A branch padrão bloqueia force push e exclusão.
+    verificacao: Lê as regras efetivas da branch padrão de cada repositório.
+    escopo: repo
+    modo: { atual: auditar, alvo: impor }
+    checagem: br_force_push
+  - id: GOV-ACT-002
+    dominio: ACT
+    titulo: Actions de terceiros fixadas por SHA
+    nivel: DEVERIA
+    porque: Uma tag pode ser movida para código malicioso; o SHA não.
+    texto: Actions de fora da organização são referenciadas por SHA de 40 caracteres.
+    verificacao: Lê os usos de cada workflow.
+    escopo: repo
+    modo: { atual: auditar, alvo: auditar }
+    checagem: act_sha
+  - id: GOV-SEC-001
+    dominio: SEC
+    titulo: Varredura de segredos ligada
+    nivel: DEVE
+    porque: Senha que vaza no código é achada antes de virar incidente.
+    texto: Secret scanning e push protection ficam ligados em todos os repositórios.
+    verificacao: Lê a configuração de segurança de cada repositório.
+    escopo: repo
+    modo: { atual: auditar, alvo: impor }
+    checagem: sec_secret_scanning
+  - id: GOV-SEC-004
+    dominio: SEC
+    titulo: Revisão anual de acessos
+    nivel: DEVERIA
+    porque: Acesso esquecido é porta aberta.
+    texto: Uma vez por ano os donos de cada time revisam quem tem acesso.
+    verificacao: Registro da revisão, conferido manualmente.
+    escopo: processo
+    modo: { atual: auditar, alvo: auditar }
+    checagem: null
+  - id: GOV-LCY-001
+    dominio: LCY
+    titulo: Repositórios inativos são arquivados
+    nivel: DEVERIA
+    porque: Repositório abandonado acumula vulnerabilidades sem dono.
+    texto: Repositório sem push há mais de 365 dias é arquivado.
+    verificacao: Compara a data do último push com o parâmetro da camada.
+    escopo: repo
+    modo: { atual: auditar, alvo: auditar }
+    checagem: lcy_inatividade
+  - id: GOV-LCY-004
+    dominio: LCY
+    titulo: Camada archive só com repositórios arquivados
+    nivel: PODE
+    porque: A camada archive guarda histórico, não trabalho em andamento.
+    texto: Na organização da camada archive, todo repositório está arquivado e privado.
+    verificacao: Confere arquivamento e visibilidade de cada repositório.
+    escopo: org
+    modo: { atual: auditar, alvo: auditar }
+    checagem: lcy_archive

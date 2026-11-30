@@ -7,6 +7,9 @@ const enc = encodeURIComponent;
 type Params = Record<string, string | string[] | undefined>;
 
 export const MONOREPOS_HOME = "/monorepos";
+/** Políticas da organização (só admins). */
+export const POLICIES_HOME = "/politicas";
+export const policyHref = (id: string) => `${POLICIES_HOME}/${encodeURIComponent(id)}`;
 
 /** Seções de um monorepo, na ordem da barra lateral e das abas. */
 export type MonorepoSection =

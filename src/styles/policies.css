@@ -1,0 +1,79 @@
+/* Área "Políticas" (só admins): nível da regra, modo atual → alvo e detalhe da regra. */
+
+.policy-level {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid currentColor;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-caps);
+  white-space: nowrap;
+}
+
+.policy-level-deve {
+  color: var(--degraded);
+  background: var(--degraded-bg);
+}
+
+.policy-level-deveria {
+  color: var(--progressing);
+  background: var(--progressing-bg);
+}
+
+.policy-level-pode {
+  color: var(--unknown);
+  background: var(--unknown-bg);
+}
+
+.policy-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.policy-count {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+}
+
+.policy-count[aria-current="true"] {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.policy-filters {
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.policy-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .policy-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.policy-prose h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+.policy-prose p {
+  margin: 0;
+  max-width: var(--measure);
+}
