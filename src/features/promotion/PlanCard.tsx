@@ -1,4 +1,11 @@
-import { ArrowRight, BadgeCheck, CircleCheck, GitPullRequestArrow, Snowflake } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  CircleCheck,
+  GitPullRequestArrow,
+  Hourglass,
+  Snowflake,
+} from "lucide-react";
 import Link from "next/link";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Table } from "@/components/ui/Table";
@@ -7,7 +14,8 @@ import { PrLink } from "@/features/delivery/refs";
 import type { PromoteCapability } from "@/lib/data/promotion";
 import type { Tone } from "@/lib/labels";
 import { targetHref } from "@/lib/routes";
-import type { PlanStatus, PromotionPlan } from "./eligibility";
+import { awaitingPr, type PlanStatus, type PromotionPlan } from "./eligibility";
+import { AutoRefresh } from "./AutoRefresh";
 import { GLOSSARY } from "./glossary";
 import { PromoteControl } from "./PromoteControl";
 import { VersionWithDigest } from "./VersionBadge";
@@ -36,8 +44,20 @@ export function CandidateNote({ env }: { env: string }) {
   );
 }
 
-function StatusLine({ plan }: { plan: PromotionPlan }) {
+/** Pedido enviado, PR ainda não visível: aviso e atualização automática da página. */
+function RequestedLine({ env }: { env: string }) {
+  return (
+    <p className="row-inline subtle" role="status">
+      <Hourglass size={14} aria-hidden /> Pedido enviado. O Hermes está abrindo o PR para {env};
+      esta página se atualiza sozinha até ele aparecer.
+      <AutoRefresh />
+    </p>
+  );
+}
+
+function StatusLine({ plan, requested }: { plan: PromotionPlan; requested: boolean }) {
   const env = plan.env.name;
+  if (awaitingPr(plan, requested ? env : null)) return <RequestedLine env={env} />;
   if (plan.status === "frozen") {
     return (
       <p className="note-line subtle">
@@ -80,15 +100,21 @@ export function PlanCard({
   monorepo,
   capability,
   here,
+  requested = false,
 }: {
   plan: PromotionPlan;
   monorepo: string;
   capability: PromoteCapability;
   here: string;
+  /** Acabou de ser pedido daqui (resultado na URL): esconde o botão enquanto o PR não aparece. */
+  requested?: boolean;
 }) {
   const env = plan.env.name;
-  const ready = plan.status === "ready";
-  const { tone, label } = STATUS[plan.status];
+  const waiting = awaitingPr(plan, requested ? env : null);
+  const ready = plan.status === "ready" && !waiting;
+  const { tone, label } = waiting
+    ? { tone: "neutral" as Tone, label: "pedido enviado" }
+    : STATUS[plan.status];
   return (
     <li className={`plan-card tone-${tone}`}>
       <div className="row-between">
@@ -109,7 +135,7 @@ export function PlanCard({
         )}
       </div>
       {plan.production && <CandidateNote env={env} />}
-      <StatusLine plan={plan} />
+      <StatusLine plan={plan} requested={requested} />
       {plan.items.length > 0 && (
         <Table
           caption={`O que ${env} pode receber de ${plan.source}`}

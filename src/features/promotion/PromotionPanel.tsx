@@ -35,6 +35,7 @@ export function PromotionPanel({
   here: string;
 }) {
   const dialog = dialogPlan(plans, query, capability);
+  const requestedEnv = query.result?.ok ? query.result.env : null;
   return (
     <Panel
       id="promover"
@@ -44,7 +45,11 @@ export function PromotionPanel({
       actions={<AuthBar capability={capability} here={here} />}
     >
       <div className="stack-sm">
-        <ResultNotice query={query} repo={capability.repo} />
+        <ResultNotice
+          query={query}
+          repo={capability.repo}
+          plan={plans.find((p) => p.env.name === requestedEnv) ?? null}
+        />
         <CapabilityNotices capability={capability} query={query} />
         {query.open && !dialog && canDispatch(capability) && (
           <div className="notice notice-warn" role="status">
@@ -65,6 +70,7 @@ export function PromotionPanel({
                 monorepo={monorepo}
                 capability={capability}
                 here={here}
+                requested={plan.env.name === requestedEnv}
               />
             ))}
           </ul>

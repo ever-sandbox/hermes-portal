@@ -99,3 +99,8 @@ export function isAllowed(plans: PromotionPlan[], ambiente: string, target: stri
   if (!plan || plan.status !== "ready") return false;
   return target === "" || plan.items.some((i) => i.target === target);
 }
+
+/** Acabou de ser pedido daqui e o PR ainda não aparece: esperar (sem botão, com atualização). */
+export function awaitingPr(plan: PromotionPlan, requestedEnv: string | null): boolean {
+  return plan.status === "ready" && plan.env.name === requestedEnv;
+}

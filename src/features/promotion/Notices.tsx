@@ -14,6 +14,8 @@ import {
   workflowUrl,
   type PromoteCapability,
 } from "@/lib/data/promotion";
+import { PrLink } from "@/features/delivery/refs";
+import type { PromotionPlan } from "./eligibility";
 import type { PromotionQuery } from "./query";
 
 function Notice({ tone, icon, children }: { tone: string; icon: ReactNode; children: ReactNode }) {
@@ -35,8 +37,46 @@ function GitHubLink({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-/** Resultado do pedido: link da execução (ou da lista) e "o PR aparece em instantes". */
-export function ResultNotice({ query, repo }: { query: PromotionQuery; repo: string }) {
+type SentResult = { env: string; runId: string | null; simulated: boolean };
+
+/** Link da execução do disparo (ou da lista, se o GitHub ainda não mostrou a execução). */
+function RunLink({ repo, runId }: { repo: string; runId: string | null }) {
+  const run = runId ? runUrl(repo, runId) : null;
+  return run ? (
+    <GitHubLink href={run}>Ver a execução do {PROMOTE_WORKFLOW}</GitHubLink>
+  ) : (
+    <GitHubLink href={workflowUrl(repo)}>Ver as execuções do {PROMOTE_WORKFLOW}</GitHubLink>
+  );
+}
+
+function SentNotice({ result, repo }: { result: SentResult; repo: string }) {
+  return (
+    <Notice tone="info" icon={<CircleCheck size={16} aria-hidden />}>
+      <p>
+        <strong>Pedido enviado: promover para {result.env}.</strong> O Hermes está abrindo o PR;
+        esta página se atualiza sozinha até ele aparecer (leva menos de um minuto).
+      </p>
+      {result.simulated ? (
+        <p className="subtle">Exemplo (fixtures): nada foi disparado de verdade.</p>
+      ) : (
+        <p>
+          <RunLink repo={repo} runId={result.runId} />
+        </p>
+      )}
+    </Notice>
+  );
+}
+
+/** Resultado do pedido: o PR, quando já existe; senão o link da execução e "aguarde". */
+export function ResultNotice({
+  query,
+  repo,
+  plan = null,
+}: {
+  query: PromotionQuery;
+  repo: string;
+  plan?: PromotionPlan | null;
+}) {
   const result = query.result;
   if (!result) return null;
   if (!result.ok) {
@@ -49,24 +89,14 @@ export function ResultNotice({ query, repo }: { query: PromotionQuery; repo: str
       </Notice>
     );
   }
-  const run = result.runId ? runUrl(repo, result.runId) : null;
+  const opened = !result.simulated && plan?.status === "open-pr" ? plan.openPr : null;
+  if (!opened) return <SentNotice result={result} repo={repo} />;
   return (
     <Notice tone="info" icon={<CircleCheck size={16} aria-hidden />}>
       <p>
-        <strong>Pedido enviado: promover para {result.env}.</strong> O Hermes está abrindo o PR; ele
-        aparece em instantes em &quot;PRs de promoção pendentes&quot; (recarregue a página).
+        <strong>Pedido atendido: o Hermes abriu o PR para {result.env}.</strong>{" "}
+        <PrLink pr={opened} /> Agora é com o PR: Hermes CI, aprovação e merge.
       </p>
-      {result.simulated ? (
-        <p className="subtle">Exemplo (fixtures): nada foi disparado de verdade.</p>
-      ) : (
-        <p>
-          {run ? (
-            <GitHubLink href={run}>Ver a execução do {PROMOTE_WORKFLOW}</GitHubLink>
-          ) : (
-            <GitHubLink href={workflowUrl(repo)}>Ver as execuções do {PROMOTE_WORKFLOW}</GitHubLink>
-          )}
-        </p>
-      )}
     </Notice>
   );
 }
