@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "gerado_em": "2026-11-30T12:00:00Z",
+  "org": "acme",
+  "politica": {
+    "codigo": "POL-ACME-GH-001",
+    "versao": "1.0"
+  },
+  "regras": [
+    {
+      "id": "GOV-ACT-002",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "repo loja-web",
+          "mensagem": ".github/workflows/ci.yml usa actions/setup-node@v4 sem SHA"
+        },
+        {
+          "alvo": "repo loja",
+          "mensagem": ".github/workflows/deploy.yml usa docker/login-action@v3 sem SHA"
+        }
+      ]
+    },
+    {
+      "id": "GOV-BR-001",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "repo frota",
+          "mensagem": "branch padrão aceita push sem pull request"
+        },
+        {
+          "alvo": "repo loja",
+          "mensagem": "aprovações descartadas a cada push: não"
+        }
+      ]
+    },
+    {
+      "id": "GOV-BR-002",
+      "status": "conforme",
+      "motivo": null,
+      "achados": []
+    },
+    {
+      "id": "GOV-IAM-001",
+      "status": "a_verificar",
+      "motivo": "exige enterprise",
+      "achados": []
+    },
+    {
+      "id": "GOV-IAM-002",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "repo estoque",
+          "mensagem": "colaborador direto: fulano"
+        },
+        {
+          "alvo": "repo loja",
+          "mensagem": "colaborador direto: beltrano"
+        },
+        {
+          "alvo": "time vendas",
+          "mensagem": "time com membros externos: 2"
+        }
+      ]
+    },
+    {
+      "id": "GOV-IAM-005",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "org acme",
+          "mensagem": "7 owners (limite: 5)"
+        }
+      ]
+    },
+    {
+      "id": "GOV-LCY-001",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "repo velho-app",
+          "mensagem": "sem push há 512 dias (limite: 365)"
+        }
+      ]
+    },
+    {
+      "id": "GOV-ORG-002",
+      "status": "conforme",
+      "motivo": null,
+      "achados": []
+    },
+    {
+      "id": "GOV-ORG-004",
+      "status": "parcial",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "org acme",
+          "mensagem": "fork de privados liberado para membros externos"
+        }
+      ]
+    },
+    {
+      "id": "GOV-REPO-001",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "repo velho-app",
+          "mensagem": "nome fora do padrão <vertical>-<produto>-<componente>"
+        },
+        {
+          "alvo": "repo loja",
+          "mensagem": "nome fora do padrão <vertical>-<produto>-<componente>"
+        }
+      ]
+    },
+    {
+      "id": "GOV-REPO-003",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "repo frota",
+          "mensagem": "sem CODEOWNERS"
+        },
+        {
+          "alvo": "repo velho-app",
+          "mensagem": "sem README e sem descrição"
+        },
+        {
+          "alvo": "pacote ui-kit",
+          "mensagem": "pacote sem descrição"
+        }
+      ]
+    },
+    {
+      "id": "GOV-SEC-001",
+      "status": "conforme",
+      "motivo": null,
+      "achados": []
+    },
+    {
+      "id": "GOV-SEC-004",
+      "status": "a_verificar",
+      "motivo": "processo manual",
+      "achados": []
+    }
+  ]
+}

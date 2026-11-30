@@ -1,4 +1,5 @@
 import { Network } from "lucide-react";
+import type { ReactNode } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Panel } from "@/components/ui/Panel";
 import { gateAnchor } from "@/features/pull-requests/GateTable";
@@ -44,12 +45,16 @@ function TreePanel({ data }: { data: MonorepoData }) {
   );
 }
 
-/** Visão geral: cartões de resumo e a árvore do último plano. */
-export function OverviewSection({ data }: { data: MonorepoData }) {
+/**
+ * Visão geral: cartões de resumo, a árvore do último plano e, para admins com a flag de
+ * políticas, o painel de políticas (`extra`).
+ */
+export function OverviewSection({ data, extra }: { data: MonorepoData; extra?: ReactNode }) {
   return (
     <div className="stack">
       <SummaryCards summary={data.summary} pullRequests={listPullRequests(data.runs)} />
       <TreePanel data={data} />
+      {extra}
     </div>
   );
 }

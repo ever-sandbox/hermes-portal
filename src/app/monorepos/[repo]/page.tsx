@@ -6,6 +6,7 @@ import { MonorepoFrame } from "@/features/monorepos/MonorepoFrame";
 import { OverviewSection } from "@/features/monorepos/MonorepoSections";
 import { requireMonorepo } from "@/features/monorepos/require-monorepo";
 import { sectionMetadata } from "@/features/monorepos/section-page";
+import { MonorepoPoliciesPanel } from "@/features/policies/MonorepoPoliciesPanel";
 import { legacyTabHref } from "@/lib/routes";
 
 interface Props {
@@ -26,7 +27,16 @@ export default async function MonorepoPage({ params, searchParams }: Props) {
   return (
     <Suspense fallback={<PageSkeleton />}>
       <MonorepoFrame monorepo={monorepo} section="visao">
-        {(data) => <OverviewSection data={data} />}
+        {(data) => (
+          <OverviewSection
+            data={data}
+            extra={
+              <Suspense fallback={null}>
+                <MonorepoPoliciesPanel monorepo={monorepo} />
+              </Suspense>
+            }
+          />
+        )}
       </MonorepoFrame>
     </Suspense>
   );

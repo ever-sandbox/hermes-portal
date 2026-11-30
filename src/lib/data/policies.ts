@@ -71,10 +71,24 @@ export interface ComplianceReport {
   rules: ComplianceRule[];
 }
 
-/** O que `ReportSource.getPolicies()` devolve. `catalog: null` sem erro = nada configurado. */
+/** Políticas de uma organização: catálogo efetivo (o da org ou o padrão) e a auditoria dela. */
+export interface OrgPolicies {
+  /** Nome da org (pasta `<dir>/<org>/` ou campo `org` do `conformidade.json` da raiz). */
+  org: string;
+  catalog: PolicyCatalog | null;
+  /** O catálogo veio de `<dir>/<org>/catalogo.yml` (e não do padrão)? */
+  ownCatalog: boolean;
+  compliance: ComplianceReport | null;
+  error: string | null;
+}
+
+/**
+ * O que `ReportSource.getPolicies()` devolve. `orgs` vazio e `catalog: null` sem erro = nada
+ * configurado. `catalog` é o catálogo padrão (`<dir>/catalogo.yml`).
+ */
 export interface PoliciesData {
   catalog: PolicyCatalog | null;
-  compliance: ComplianceReport | null;
+  orgs: OrgPolicies[];
   /** De onde veio (pasta), para a interface citar. */
   source: string | null;
   error: string | null;
@@ -82,7 +96,7 @@ export interface PoliciesData {
 
 export const EMPTY_POLICIES: PoliciesData = {
   catalog: null,
-  compliance: null,
+  orgs: [],
   source: null,
   error: null,
 };

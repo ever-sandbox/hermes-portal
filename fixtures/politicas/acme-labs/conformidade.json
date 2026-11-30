@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "gerado_em": "2026-11-29T09:30:00Z",
+  "org": "acme-labs",
+  "politica": {
+    "codigo": "POL-ACME-LABS-GH-001",
+    "versao": "1.0"
+  },
+  "regras": [
+    {
+      "id": "GOV-ACT-002",
+      "status": "conforme",
+      "motivo": null,
+      "achados": []
+    },
+    {
+      "id": "GOV-BR-001",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "repo prototipo-mapas",
+          "mensagem": "branch padrão sem proteção"
+        }
+      ]
+    },
+    {
+      "id": "GOV-IAM-002",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "repo prototipo-mapas",
+          "mensagem": "colaborador direto: ciclano"
+        },
+        {
+          "alvo": "repo experimento-busca",
+          "mensagem": "colaborador direto: fulano"
+        }
+      ]
+    },
+    {
+      "id": "GOV-IAM-005",
+      "status": "conforme",
+      "motivo": null,
+      "achados": []
+    },
+    {
+      "id": "GOV-LCY-001",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "repo experimento-busca",
+          "mensagem": "sem push há 200 dias (limite: 180)"
+        }
+      ]
+    },
+    {
+      "id": "GOV-ORG-002",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "org acme-labs",
+          "mensagem": "permissão base write (camada blue pede read)"
+        }
+      ]
+    },
+    {
+      "id": "GOV-REPO-003",
+      "status": "conforme",
+      "motivo": null,
+      "achados": []
+    },
+    {
+      "id": "GOV-SEC-001",
+      "status": "nao_conforme",
+      "motivo": null,
+      "achados": [
+        {
+          "alvo": "repo prototipo-mapas",
+          "mensagem": "push protection desligado"
+        }
+      ]
+    }
+  ]
+}

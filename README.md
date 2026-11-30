@@ -77,16 +77,36 @@ externo apontado por `HERMES_BRAND_DIR`. Formato em [docs/marca.md](docs/marca.m
 
 O token só é lido no servidor; o navegador nunca fala com a API do GitHub.
 
-### Políticas da organização (só admins)
+### Políticas por organização (só admins)
 
-A área **Políticas** (`/politicas`) mostra o catálogo de regras de uso do GitHub e a última
-auditoria (`hermes politicas auditar`): contagem por status, regras por domínio e os achados de
-cada regra. Catálogo e relatório reais **nunca** vêm do GitHub: ficam numa pasta local.
+A área **Políticas** (`/politicas`) mostra as regras de uso do GitHub **por organização** e a
+última auditoria de cada uma (`hermes politicas auditar`). Catálogo e relatório reais **nunca**
+vêm do GitHub: ficam numa pasta local.
+
+```text
+<HERMES_PORTAL_POLICIES_DIR>/
+├── catalogo.yml              # catálogo padrão (texto das regras)
+├── <org>/conformidade.json   # auditoria da org
+└── <org>/catalogo.yml        # opcional: troca o padrão para aquela org
+```
+
+Um `conformidade.json` na raiz (layout antigo) ainda vale, como a org do seu campo `org`. Pastas
+fora de `^[A-Za-z0-9][A-Za-z0-9-]*$` são ignoradas.
+
+| Rota                             | O que mostra                                                                       |
+| -------------------------------- | ---------------------------------------------------------------------------------- |
+| `/politicas`                     | Organizações auditadas: data, regras por status, achados e repos com violação      |
+| `/politicas/<org>`               | Resumo da org, violações da org/times/pacotes e a tabela de monorepos com violação |
+| `/politicas/<org>/repos/<repo>`  | Violações de um repositório, por regra                                             |
+| `/politicas/<org>/regras[/<id>]` | Regras por domínio (com filtros) e o detalhe da regra, com achados por alvo        |
+
+Na visão geral de cada monorepo, admins com a flag ligada veem também o painel **Políticas** com
+as violações daquele repositório.
 
 | Variável                         | Padrão                 | Uso                                                                                                                            |
 | -------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `HERMES_PORTAL_POLICIES_ENABLED` | desligada              | `true` liga a área Políticas (só para admins). Desligada, ninguém vê o menu e as páginas dão 404                               |
-| `HERMES_PORTAL_POLICIES_DIR`     | `<fixtures>/politicas` | Pasta local com `catalogo.yml` e `conformidade.json`. Com `github`, sem ela a página explica como configurar                   |
+| `HERMES_PORTAL_POLICIES_DIR`     | `<fixtures>/politicas` | Pasta local no layout acima. Com `github`, sem ela a página explica como configurar                                            |
 | `HERMES_PORTAL_DEV_ADMIN`        | —                      | **Só desenvolvimento**: `true` faz todo mundo ser admin, e só vale com `HERMES_PORTAL_SOURCE=fixtures` (ignorada com `github`) |
 
 Quem é admin vem de `administradores` na raiz do `hermes-org.yml`: logins (`ana`) ou times no

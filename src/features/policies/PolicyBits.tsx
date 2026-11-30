@@ -12,7 +12,7 @@ import {
   POLICY_STATUS_LABEL,
   POLICY_STATUS_TONE,
 } from "./labels";
-import type { PoliciesState } from "./load";
+import type { OrgState } from "./load";
 
 export function PolicyStatusPill({ status }: { status: PolicyStatus }) {
   return <StatusPill tone={POLICY_STATUS_TONE[status]}>{POLICY_STATUS_LABEL[status]}</StatusPill>;
@@ -61,23 +61,36 @@ function PolicyTag({ code, version }: { code: string | null; version: string | n
   );
 }
 
-function auditLine(compliance: PoliciesState["compliance"]): string {
-  if (!compliance) return "Sem auditoria: rode hermes politicas auditar para ver a conformidade.";
-  const org = compliance.org ?? "organização";
-  return `Auditoria de ${org} gerada em ${formatDateTime(compliance.generatedAt)}.`;
+function auditLine(org: OrgState): string {
+  if (!org.compliance) {
+    return `Sem auditoria de ${org.org}: rode hermes politicas auditar para ver a conformidade.`;
+  }
+  return `Auditoria de ${org.org} gerada em ${formatDateTime(org.compliance.generatedAt)}.`;
 }
 
-/** Cabeçalho comum: código e versão da política, de onde veio e quando a auditoria rodou. */
-export function PoliciesHeader({ state, title }: { state: PoliciesState; title?: string }) {
-  const policy = state.catalog?.policy ?? null;
+/** Cabeçalho de uma org: código e versão da política, de onde veio e quando a auditoria rodou. */
+export function PoliciesHeader({
+  org,
+  source,
+  title,
+}: {
+  org: OrgState;
+  source: string | null;
+  title?: string;
+}) {
+  const policy = org.catalog?.policy ?? null;
+  const catalog = org.ownCatalog ? "catálogo próprio da org" : "catálogo padrão";
   return (
     <PageHeader
-      title={title ?? policy?.title ?? "Políticas da organização"}
+      title={title ?? `Políticas de ${org.org}`}
       status={policy && <PolicyTag code={policy.code} version={policy.version} />}
     >
       <p>
-        {auditLine(state.compliance)}{" "}
-        {state.source && <span className="subtle">Fonte: {state.source}.</span>}
+        {auditLine(org)}{" "}
+        <span className="subtle">
+          {policy?.title ? `${policy.title}, ` : ""}
+          {catalog}.{source && ` Fonte: ${source}.`}
+        </span>
       </p>
     </PageHeader>
   );
@@ -94,8 +107,9 @@ export function PoliciesEmpty({ error }: { error: string | null }) {
   }
   return (
     <EmptyState title="Nenhum catálogo de políticas configurado" icon={ShieldCheck}>
-      Defina HERMES_PORTAL_POLICIES_DIR com a pasta local que tem o catalogo.yml e rode{" "}
-      <code>hermes politicas auditar</code> para gerar o conformidade.json nela.
+      Defina HERMES_PORTAL_POLICIES_DIR com a pasta local que tem o catalogo.yml (padrão) e rode{" "}
+      <code>hermes politicas auditar</code> para gerar o &lt;org&gt;/conformidade.json de cada
+      organização.
     </EmptyState>
   );
 }

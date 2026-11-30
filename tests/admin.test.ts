@@ -128,10 +128,12 @@ describe("menu e guarda das páginas de políticas", () => {
 
   it("seção ativa e migalhas reconhecem /politicas", () => {
     expect(activeSection("/politicas")).toBe("politicas");
-    expect(activeSection("/politicas/GOV-REPO-001")).toBe("politicas");
-    expect(crumbsFor("/politicas/GOV-REPO-001")).toEqual([
+    expect(activeSection("/politicas/acme/regras/GOV-REPO-001")).toBe("politicas");
+    expect(crumbsFor("/politicas/acme/regras/GOV-REPO-001")).toEqual([
       { label: "Políticas", href: "/politicas" },
-      { label: "GOV-REPO-001", href: "/politicas/GOV-REPO-001" },
+      { label: "acme", href: "/politicas/acme" },
+      { label: "Regras", href: "/politicas/acme/regras" },
+      { label: "GOV-REPO-001", href: "/politicas/acme/regras/GOV-REPO-001" },
     ]);
   });
 
