@@ -142,3 +142,21 @@ describe("menu e guarda das páginas de políticas", () => {
     await expect(requireAdmin(async () => true)).resolves.toBeUndefined();
   });
 });
+
+describe("flag da área Políticas", () => {
+  it("vem desligada", async () => {
+    const { policiesEnabled } = await import("@/features/policies/flag");
+    expect(policiesEnabled({})).toBe(false);
+    expect(policiesEnabled({ HERMES_PORTAL_POLICIES_ENABLED: "1" })).toBe(false);
+    expect(policiesEnabled({ HERMES_PORTAL_POLICIES_ENABLED: "true" })).toBe(true);
+  });
+
+  it("precisa da flag e de admin", async () => {
+    const { canSeePolicies } = await import("@/features/policies/flag");
+    const yes = async () => true;
+    const no = async () => false;
+    expect(await canSeePolicies(() => false, yes)).toBe(false);
+    expect(await canSeePolicies(() => true, no)).toBe(false);
+    expect(await canSeePolicies(() => true, yes)).toBe(true);
+  });
+});

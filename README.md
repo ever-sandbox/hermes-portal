@@ -83,10 +83,11 @@ A área **Políticas** (`/politicas`) mostra o catálogo de regras de uso do Git
 auditoria (`hermes politicas auditar`): contagem por status, regras por domínio e os achados de
 cada regra. Catálogo e relatório reais **nunca** vêm do GitHub: ficam numa pasta local.
 
-| Variável                     | Padrão                 | Uso                                                                                                                            |
-| ---------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `HERMES_PORTAL_POLICIES_DIR` | `<fixtures>/politicas` | Pasta local com `catalogo.yml` e `conformidade.json`. Com `github`, sem ela a página explica como configurar                   |
-| `HERMES_PORTAL_DEV_ADMIN`    | —                      | **Só desenvolvimento**: `true` faz todo mundo ser admin, e só vale com `HERMES_PORTAL_SOURCE=fixtures` (ignorada com `github`) |
+| Variável                         | Padrão                 | Uso                                                                                                                            |
+| -------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `HERMES_PORTAL_POLICIES_ENABLED` | desligada              | `true` liga a área Políticas (só para admins). Desligada, ninguém vê o menu e as páginas dão 404                               |
+| `HERMES_PORTAL_POLICIES_DIR`     | `<fixtures>/politicas` | Pasta local com `catalogo.yml` e `conformidade.json`. Com `github`, sem ela a página explica como configurar                   |
+| `HERMES_PORTAL_DEV_ADMIN`        | —                      | **Só desenvolvimento**: `true` faz todo mundo ser admin, e só vale com `HERMES_PORTAL_SOURCE=fixtures` (ignorada com `github`) |
 
 Quem é admin vem de `administradores` na raiz do `hermes-org.yml`: logins (`ana`) ou times no
 formato `org*time` (`acme*plataforma`). O portal confere, no servidor, que há login com GitHub

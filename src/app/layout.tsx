@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { AppShell } from "@/components/shell/AppShell";
 import { ThemeScript } from "@/components/shell/ThemeScript";
 import { AccountMenu } from "@/features/account/AccountMenu";
-import { isAdmin } from "@/features/account/admin";
+import { canSeePolicies } from "@/features/policies/flag";
 import { loginGate } from "@/features/account/gate";
 import { DevModeBanner } from "@/features/security/DevMode";
 import { getBrand } from "@/lib/brand/manifest";
@@ -45,7 +45,7 @@ export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const frame = await loginGate();
-  const admin = frame === "shell" && (await isAdmin());
+  const admin = frame === "shell" && (await canSeePolicies());
   return (
     <html lang="pt-BR" data-theme="light" suppressHydrationWarning>
       <head>
