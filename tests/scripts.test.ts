@@ -41,6 +41,7 @@ describe("literals", () => {
   it("isenta só a lista local e o catalog-info.yaml da raiz", () => {
     expect(isLiteralExempt(".hermes-forbidden")).toBe(true);
     expect(isLiteralExempt("catalog-info.yaml")).toBe(true);
+    expect(isLiteralExempt(".github/CODEOWNERS")).toBe(true);
     expect(isLiteralExempt("docs/catalog-info.yaml")).toBe(false);
     expect(isLiteralExempt("mkdocs.yml")).toBe(false);
   });
