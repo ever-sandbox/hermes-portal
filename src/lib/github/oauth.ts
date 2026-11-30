@@ -22,7 +22,7 @@ export async function exchangeCode(
   clientId: string,
   clientSecret: string,
   code: string,
-): Promise<{ token: string; login: string } | null> {
+): Promise<{ token: string; login: string; avatar: string } | null> {
   const response = await fetch(TOKEN_URL, {
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/json" },
@@ -34,5 +34,5 @@ export async function exchangeCode(
   if (typeof body.access_token !== "string" || !body.access_token) return null;
   const octokit = new Octokit({ auth: body.access_token, userAgent: "hermes-portal" });
   const { data } = await octokit.rest.users.getAuthenticated();
-  return { token: body.access_token, login: data.login };
+  return { token: body.access_token, login: data.login, avatar: data.avatar_url };
 }

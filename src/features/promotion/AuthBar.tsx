@@ -1,8 +1,6 @@
-import { LogIn, LogOut, UserRound } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { Tag } from "@/components/ui/StatusPill";
 import type { PromoteCapability } from "@/lib/data/promotion";
-import { CSRF_FIELD } from "@/lib/auth/csrf";
-import { logoutAction } from "./actions";
 
 /** Quem vai pedir a promoção: login com GitHub, token de serviço ou nada (link do GitHub). */
 export function AuthBar({ capability, here }: { capability: PromoteCapability; here: string }) {
@@ -16,16 +14,6 @@ export function AuthBar({ capability, here }: { capability: PromoteCapability; h
       </a>
     );
   }
-  return (
-    <form action={logoutAction} className="row-inline">
-      <span className="row-inline subtle">
-        <UserRound size={14} aria-hidden /> {capability.login}
-      </span>
-      <input type="hidden" name={CSRF_FIELD} value={capability.csrf} />
-      <input type="hidden" name="voltar" value={here} />
-      <button type="submit" className="btn btn-ghost">
-        <LogOut size={16} aria-hidden /> Sair
-      </button>
-    </form>
-  );
+  // Quem entrou aparece na barra superior (foto, login e Sair).
+  return null;
 }

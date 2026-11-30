@@ -3,12 +3,12 @@
 import { redirect } from "next/navigation";
 import { loadMonorepo } from "@/features/monorepos/load";
 import { getReportSource } from "@/lib/data";
-import { checkCsrf, endSession } from "@/lib/data/auth";
+import { checkCsrf } from "@/lib/data/auth";
 import { requestPromotion } from "@/lib/data/dispatch";
 import { parseDispatchInput, type DispatchResult } from "@/lib/data/promotion";
 import { safeBack } from "@/lib/auth/session";
 import { isAllowed, promotionPlans } from "./eligibility";
-import { resultHref, withoutPromotion } from "./query";
+import { resultHref } from "./query";
 
 /**
  * Server Actions da promoção. A única ação do portal que sai dele: pede ao Hermes que abra o
@@ -47,10 +47,4 @@ export async function promoteAction(form: FormData): Promise<void> {
   const back = backOf(form);
   const result = await promote(form);
   redirect(resultHref(back, field(form, "ambiente") ?? "", result));
-}
-
-export async function logoutAction(form: FormData): Promise<void> {
-  const back = withoutPromotion(backOf(form));
-  if (await checkCsrf(form)) await endSession();
-  redirect(back);
 }

@@ -92,7 +92,9 @@ workflow existe; se não existe, avisa "atualize o engine".
 | `HERMES_PORTAL_DISPATCH_TOKEN`           | **Só desenvolvimento**, usado quando não há OAuth: token com Actions: write. A interface mostra "disparo com token de serviço" |
 | `HERMES_PORTAL_DISPATCH_USES_READ_TOKEN` | **Só desenvolvimento**: `true` faz o `HERMES_PORTAL_TOKEN` também disparar, quando há um só token (precisa de Actions: write)  |
 
-- **Com OAuth** (as três variáveis): o disparo sai em nome de quem clicou, com o token da pessoa (fica
+- **Com OAuth** (as três variáveis): o portal só abre depois do login (tela `/entrar`, que volta
+  para a página pedida); a barra superior mostra a foto e o login do GitHub, com o botão Sair. O
+  disparo sai em nome de quem clicou, com o token da pessoa (fica
   só no servidor). Quem não tem escrita no repositório recebe 403 do GitHub e uma mensagem clara.
   Com OAuth App, o escopo pedido é `repo`; com GitHub App, dê só **Actions: write** (o escopo é
   ignorado e o token da pessoa vale a interseção com o que ela pode).
