@@ -66,10 +66,10 @@ describe("configuração do disparo", () => {
     expect(readAuthConfig({ NODE_ENV: "test", ...oauth }).oauth?.clientId).toBe("id");
     const short = readAuthConfig({ NODE_ENV: "test", ...oauth, HERMES_PORTAL_SESSION_SECRET: "x" });
     expect(short.oauth).toBeNull();
-    expect(short.notice).toMatch(/32/);
+    expect(short.errors.join()).toMatch(/32/);
     const partial = readAuthConfig({ NODE_ENV: "test", HERMES_PORTAL_OAUTH_CLIENT_ID: "id" });
     expect(partial.oauth).toBeNull();
-    expect(partial.notice).toMatch(/HERMES_PORTAL_OAUTH_CLIENT_SECRET/);
+    expect(partial.errors.join()).toMatch(/HERMES_PORTAL_OAUTH_CLIENT_SECRET/);
     expect(
       readAuthConfig({ NODE_ENV: "test", HERMES_PORTAL_DISPATCH_TOKEN: "w" }).dispatchToken,
     ).toBe("w");
@@ -93,7 +93,9 @@ describe("configuração do disparo", () => {
     ).toBeNull();
     expect(readAuthConfig({ NODE_ENV: "test" })).toEqual({
       oauth: null,
+      open: true,
       dispatchToken: null,
+      errors: [],
       notice: null,
     });
   });

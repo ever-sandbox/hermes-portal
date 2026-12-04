@@ -1,4 +1,6 @@
-import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from "node:crypto";
+import { LruMap } from "@/lib/lru";
+import { processState } from "@/lib/process-state";
 
 /**
  * Sessão do login com GitHub num cookie httpOnly cifrado com AES-256-GCM. A chave deriva de
@@ -70,16 +72,46 @@ export function unseal<T>(sealed: string | undefined, key: Buffer): T | null {
 
 const nowS = () => Math.floor(Date.now() / 1000);
 
-/** Sessão válida e dentro do prazo, ou `null`. */
+const filled = (text: unknown) => typeof text === "string" && text !== "";
+
+/** Sessão válida, dentro do prazo e não encerrada, ou `null`. */
 export function readSession(sealed: string | undefined, key: Buffer, now = nowS()): Session | null {
   const session = unseal<Session>(sealed, key);
-  const valid =
-    session &&
-    typeof session.login === "string" &&
-    typeof session.token === "string" &&
-    typeof session.exp === "number" &&
-    session.exp > now;
-  return valid ? session : null;
+  if (!session || !filled(session.login) || !filled(session.token)) return null;
+  if (typeof session.exp !== "number" || session.exp <= now) return null;
+  return isEnded(session) ? null : session;
+}
+
+/**
+ * Lê a sessão com o segredo atual e, durante a rotação, com o anterior. Só o atual grava; tire o
+ * anterior depois de 8 h (o prazo da sessão).
+ */
+export function openSession(
+  sealed: string | undefined,
+  secrets: { sessionSecret: string; previousSecret: string | null },
+  now = nowS(),
+): Session | null {
+  for (const secret of [secrets.sessionSecret, secrets.previousSecret]) {
+    const session = secret ? readSession(sealed, sessionKey(secret, "session"), now) : null;
+    if (session) return session;
+  }
+  return null;
+}
+
+/** Identifica a sessão sem guardar o token (chave de cache e de encerramento). */
+export function sessionId(session: Pick<Session, "token">): string {
+  return createHash("sha256").update(session.token).digest("hex");
+}
+
+/** Sessões encerradas neste processo (saída ou token recusado), para o cookie copiado não valer. */
+const ended = () => processState("sessions.ended", () => new LruMap<number>(20_000));
+
+export function endSession(session: Session): void {
+  ended().set(sessionId(session), session.exp);
+}
+
+function isEnded(session: Session): boolean {
+  return ended().get(sessionId(session)) !== undefined;
 }
 
 /** `state` válido e dentro do prazo, ou `null`. */
