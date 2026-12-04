@@ -4,6 +4,7 @@
  * Não edite à mão: altere o schema (vindo do hermes-engine) e gere de novo.
  */
 
+export type ContentHash = string | null;
 export type Digest = string;
 export type Image = string;
 export type Signed = boolean;
@@ -88,7 +89,7 @@ export type Hash = string;
  * Se o resultado veio de cache ou foi executado agora; independente de ``CheckStatus``.
  */
 export type CacheStatus = "reused" | "executed" | "unknown";
-export type ContentHash = string | null;
+export type ContentHash1 = string | null;
 export type Id = string;
 /**
  * Diretório do alvo; '.' quando o alvo é a raiz do repositório.
@@ -98,6 +99,10 @@ export type Path = string;
  * Explicação legível de --why.
  */
 export type Reasons = string[];
+/**
+ * Não mudou neste commit: entrou porque ainda não chegou ao 1º ambiente.
+ */
+export type Resumed = boolean;
 export type Selected = boolean;
 export type Stack = string;
 export type Targets = TargetPlan[];
@@ -179,6 +184,7 @@ export interface HermesReportV1 {
  * via the `definition` "Artifact".
  */
 export interface Artifact {
+  content_hash?: ContentHash;
   digest: Digest;
   image: Image;
   signed?: Signed;
@@ -243,10 +249,11 @@ export interface Plan {
  */
 export interface TargetPlan {
   cache?: CacheStatus;
-  content_hash?: ContentHash;
+  content_hash?: ContentHash1;
   id: Id;
   path: Path;
   reasons: Reasons;
+  resumed?: Resumed;
   selected: Selected;
   stack: Stack;
 }
