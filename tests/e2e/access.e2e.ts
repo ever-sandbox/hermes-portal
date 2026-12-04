@@ -176,6 +176,15 @@ describe("login e saída", () => {
     }
   });
 
+  it("cookie de state legítimo com state de outra pessoa não entra", async () => {
+    const start = await portal.send("/auth/login");
+    const cookie = pair(cookieOf(start, "hermes_oauth_state") ?? "");
+    const path = `/auth/callback?code=code-ana&state=${"a".repeat(64)}`;
+    const reply = await portal.send(path, { headers: { cookie } });
+    expect(reply.headers.location).toMatch(/login=erro/);
+    expect(cookieOf(reply, SESSION_COOKIE)).toBeUndefined();
+  });
+
   it("rotação: sessão com o segredo anterior vale; com outro, não", async () => {
     const path = "/monorepos";
     const old = sessionCookie("ana", "ghu_ana", { secret: "anterior-".repeat(6) });
