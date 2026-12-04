@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/shell/AppShell";
 import { ThemeScript } from "@/components/shell/ThemeScript";
 import { AccountMenu } from "@/features/account/AccountMenu";
 import { canSeePolicies } from "@/features/policies/flag";
 import { loginGate } from "@/features/account/gate";
+import { NoLoginBanner } from "@/features/account/NoLoginBanner";
 import { DevModeBanner } from "@/features/security/DevMode";
+import { NONCE_HEADER } from "@/lib/auth/headers";
 import { getBrand } from "@/lib/brand/manifest";
 import "@/styles/tokens.css";
 import "@/styles/base.css";
@@ -45,11 +48,12 @@ export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const frame = await loginGate();
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
   const admin = frame === "shell" && (await canSeePolicies());
   return (
     <html lang="pt-BR" data-theme="light" suppressHydrationWarning>
       <head>
-        <ThemeScript />
+        <ThemeScript nonce={nonce} />
         {/* Tokens e fontes do pacote de marca (public/brand, gerado por `npm run brand`). */}
         {/* eslint-disable-next-line @next/next/no-css-tags */}
         <link rel="stylesheet" href="/brand/brand.css" />
@@ -62,7 +66,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         ) : (
           <AppShell
             brand={brand}
-            banner={<DevModeBanner />}
+            banner={
+              <>
+                <NoLoginBanner />
+                <DevModeBanner />
+              </>
+            }
             account={<AccountMenu />}
             isAdmin={admin}
           >

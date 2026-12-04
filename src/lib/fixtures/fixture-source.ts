@@ -63,6 +63,7 @@ async function readJson<T>(path: string, fallback: T): Promise<T> {
  */
 export class FixtureSource implements ReportSource {
   readonly kind = "fixtures" as const;
+  readonly governanceRepo = null;
 
   /** `policiesDir` (HERMES_PORTAL_POLICIES_DIR) troca os exemplos de `politicas/` por dados locais. */
   constructor(

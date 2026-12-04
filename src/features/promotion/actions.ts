@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { loadMonorepo } from "@/features/monorepos/load";
-import { getReportSource } from "@/lib/data";
+import { viewerSource } from "@/lib/data";
 import { checkCsrf } from "@/lib/data/auth";
 import { requestPromotion } from "@/lib/data/dispatch";
 import { parseDispatchInput, type DispatchResult } from "@/lib/data/promotion";
@@ -34,7 +34,7 @@ async function promote(form: FormData): Promise<DispatchResult> {
     motivo: form.get("motivo"),
   });
   const name = field(form, "monorepo");
-  const monorepo = (await getReportSource().listMonorepos()).find((m) => m.name === name);
+  const monorepo = (await (await viewerSource()).listMonorepos()).find((m) => m.name === name);
   if (!input || !monorepo) return { ok: false, code: "invalid" };
   const data = await loadMonorepo(monorepo, []);
   if (!isAllowed(promotionPlans(data.delivery), input.ambiente, input.target)) {

@@ -1,10 +1,13 @@
 import "server-only";
 import { join } from "node:path";
+import { parseAccess, type AccessEntry } from "@/lib/data/access-entries";
 
 export interface GitHubConfig {
   token: string;
   /** Repositórios `<owner>/<nome>` que o portal mostra. */
   repos: string[];
+  /** Orgs e times que podem entrar (`HERMES_PORTAL_ACCESS`; padrão: donos dos repos). */
+  access: AccessEntry[];
   /** Repositório com o `hermes-org.yml` (padrão: `<owner>/.github`). */
   orgRepo: string;
   /** Times de reserva quando a API de times não serve (padrão: `<fixtures>/teams.json`). */
@@ -33,11 +36,19 @@ export function readGitHubConfig(env: NodeJS.ProcessEnv): GitHubConfig {
   }
   return {
     token,
-    repos,
+    repos: uniqueRepos(repos),
+    access: parseAccess(env.HERMES_PORTAL_ACCESS, repos),
     orgRepo: readOrgRepo(env, repos),
     teamsFile: readTeamsFile(env),
     policiesDir: env.HERMES_PORTAL_POLICIES_DIR?.trim() || null,
   };
+}
+
+/** Sem repetição (o GitHub não diferencia caixa). */
+function uniqueRepos(repos: string[]): string[] {
+  const seen = new Map<string, string>();
+  for (const repo of repos) if (!seen.has(repo.toLowerCase())) seen.set(repo.toLowerCase(), repo);
+  return [...seen.values()];
 }
 
 /** Repo do `hermes-org.yml`: `HERMES_PORTAL_ORG_REPO` ou `<owner do 1º repo>/.github`. */

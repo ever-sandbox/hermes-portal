@@ -1,6 +1,8 @@
+import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
-import { getReportSource } from "@/lib/data";
-import type { OrgPolicies, PoliciesData } from "@/lib/data/policies";
+import { viewerSource } from "@/lib/data";
+import { EMPTY_POLICIES, type OrgPolicies, type PoliciesData } from "@/lib/data/policies";
+import { canSeePolicies } from "./flag";
 import { mergePolicies, type PolicyRow } from "./merge";
 
 /** Uma org com o catálogo efetivo já junto da auditoria dela. */
@@ -18,10 +20,13 @@ export function withRows(org: OrgPolicies): OrgState {
 
 /** Todas as orgs, já juntas; uma leitura por requisição. Nunca lança. */
 export const loadPolicies = cache(async (): Promise<PoliciesState> => {
+  // De novo aqui, não só na página: dados de políticas só saem para admin com a flag ligada.
+  if (!(await canSeePolicies())) return { ...EMPTY_POLICIES, orgs: [] };
   try {
-    const data = await getReportSource().getPolicies();
+    const data = await (await viewerSource()).getPolicies();
     return { ...data, orgs: data.orgs.map(withRows) };
   } catch (error) {
+    unstable_rethrow(error);
     return { catalog: null, orgs: [], source: null, error: (error as Error).message };
   }
 });

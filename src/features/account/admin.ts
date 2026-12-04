@@ -1,8 +1,10 @@
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { authConfig, currentSession } from "@/lib/data/auth";
-import { getReportSource } from "@/lib/data";
+import { viewerSource } from "@/lib/data";
 import type { ReportSource } from "@/lib/data/types";
+import { errorFields, log } from "@/lib/log";
 
 /** Só desenvolvimento: com `HERMES_PORTAL_SOURCE=fixtures`, todo mundo vira admin. */
 export const DEV_ADMIN_ENV = "HERMES_PORTAL_DEV_ADMIN";
@@ -27,14 +29,15 @@ const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
  * desenvolvimento, que só vale com a fonte `fixtures`.
  */
 export async function decideAdmin(inputs: AdminInputs): Promise<boolean> {
-  const { source, warn = (message) => console.warn(message) } = inputs;
+  const { source, warn = (message) => log("warn", "admin.undecided", { message }) } = inputs;
   if (source.kind === "fixtures" && inputs.devAdmin?.trim() === "true") return true;
   if (!inputs.oauth) return false;
   try {
     const login = await inputs.login();
     return login ? await listed(source, login, warn) : false;
   } catch (error) {
-    warn(`hermes-portal: não deu para decidir se é admin: ${(error as Error).message}`);
+    unstable_rethrow(error);
+    warn(`não deu para decidir se é admin: ${(error as Error).message}`);
     return false;
   }
 }
@@ -51,9 +54,7 @@ async function listed(
     if (entry.kind !== "team") continue;
     const member = await source.isTeamMember(entry.org, entry.team, login).catch((error) => {
       const name = `${entry.org}*${entry.team}`;
-      warn(
-        `hermes-portal: não deu para conferir ${login} no time ${name}: ${(error as Error).message}`,
-      );
+      warn(`não deu para conferir ${login} no time ${name}: ${(error as Error).message}`);
       return false;
     });
     if (member) return true;
@@ -65,9 +66,10 @@ async function listed(
 export const isAdmin = cache(async (): Promise<boolean> => {
   let source: ReportSource;
   try {
-    source = getReportSource();
+    source = await viewerSource();
   } catch (error) {
-    console.warn(`hermes-portal: fonte de dados indisponível: ${(error as Error).message}`);
+    unstable_rethrow(error);
+    log("warn", "source.unavailable", errorFields(error));
     return false;
   }
   return decideAdmin({

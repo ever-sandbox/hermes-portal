@@ -49,6 +49,7 @@ export type DispatchErrorCode =
   | "forbidden"
   | "not-found"
   | "rejected"
+  | "too-many"
   | "failed";
 
 export type DispatchResult =
@@ -112,6 +113,7 @@ export const DISPATCH_ERROR_MESSAGE: Record<DispatchErrorCode, string> = {
     "O GitHub não encontrou o hermes-promover.yml no branch padrão, ou você não tem acesso ao repositório.",
   rejected:
     "O GitHub recusou os dados do pedido. O hermes-promover.yml deste repositório pode estar desatualizado: atualize o engine.",
+  "too-many": "Muitos pedidos em sequência. Espere um minuto e tente de novo.",
   failed: "O GitHub não respondeu como esperado. Tente de novo em instantes.",
 };
 

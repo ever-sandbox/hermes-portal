@@ -59,6 +59,8 @@ export interface Release {
 /** Fonte de dados do portal. Somente leitura, sempre (o disparo da promoção fica fora daqui). */
 export interface ReportSource {
   readonly kind: "fixtures" | "github";
+  /** `<owner>/<nome>` do `hermes-org.yml`; `null` = público (exemplos). */
+  readonly governanceRepo: string | null;
   listMonorepos(): Promise<Monorepo[]>;
   /** Times e seus monorepos; monorepo sem time aparece como "sem time". */
   listTeams(): Promise<TeamDirectory>;

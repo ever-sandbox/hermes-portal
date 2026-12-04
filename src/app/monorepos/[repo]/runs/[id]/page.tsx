@@ -16,7 +16,7 @@ import { RunSummary } from "@/features/runs/RunSummary";
 import { buildTimeline } from "@/features/runs/timeline";
 import { RunDevFindings } from "@/features/security/DevMode";
 import { loadSecurityContext } from "@/features/security/load";
-import { getReportSource } from "@/lib/data";
+import { viewerSource } from "@/lib/data";
 import { formatDuration } from "@/lib/format";
 import { EVENT_LABEL } from "@/lib/labels";
 import { prHref, runHref } from "@/lib/routes";
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function RunPage({ params, searchParams }: Props) {
   const { repo, id } = await params;
   const monorepo = await requireMonorepo(repo);
-  const run = await getReportSource().getRun(monorepo.name, decodeURIComponent(id));
+  const run = await (await viewerSource()).getRun(monorepo.name, decodeURIComponent(id));
   if (!run) notFound();
   const tab = pickTab((await searchParams).aba, REPORT_TABS);
   const { report } = run;

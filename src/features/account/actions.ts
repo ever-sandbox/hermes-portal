@@ -2,10 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { LOGIN_PAGE } from "@/lib/auth/paths";
-import { checkCsrf, endSession } from "@/lib/data/auth";
+import { checkCsrf, signOut } from "@/lib/data/auth";
 
-/** Sai do portal (apaga a sessão) e volta para a tela de login. */
+/** Sai do portal (encerra a sessão e revoga o token no GitHub) e volta para a tela de login. */
 export async function signOutAction(form: FormData): Promise<void> {
-  if (await checkCsrf(form)) await endSession();
+  if (await checkCsrf(form)) await signOut();
   redirect(LOGIN_PAGE);
 }

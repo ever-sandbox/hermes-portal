@@ -1,5 +1,6 @@
+import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
-import { getReportSource } from "@/lib/data";
+import { viewerSource } from "@/lib/data";
 import { devModeStatus, type DevModeStatus } from "@/lib/data/parse-delivery";
 import type { RepoConfig } from "@/lib/data/delivery";
 import type { Governance } from "@/lib/data/types";
@@ -16,9 +17,10 @@ export interface GovernanceState {
 export const loadGovernance = cache(async (): Promise<GovernanceState> => {
   const today = new Date().toISOString().slice(0, 10);
   try {
-    const governance = await getReportSource().getGovernance();
+    const governance = await (await viewerSource()).getGovernance();
     return { governance, status: devModeStatus(governance.devMode, today), today };
   } catch (error) {
+    unstable_rethrow(error);
     const governance = {
       devMode: null,
       repoDevModeAllowed: false,
