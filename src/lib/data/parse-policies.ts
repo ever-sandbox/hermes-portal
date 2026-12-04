@@ -4,12 +4,14 @@ import {
   POLICY_MODES,
   POLICY_SCOPES,
   POLICY_STATUSES,
+  type CollectionInfo,
   type ComplianceReport,
   type ComplianceRule,
   type PolicyCatalog,
   type PolicyDomain,
   type PolicyFinding,
   type PolicyRule,
+  type ReportOrigin,
 } from "./policies";
 
 /**
@@ -117,7 +119,8 @@ export function parseCatalog(source: string): Parsed<PolicyCatalog> {
 function finding(raw: Dict): PolicyFinding | null {
   const target = text(raw.alvo);
   const message = text(raw.mensagem);
-  return target || message ? { target: target ?? "—", message: message ?? "" } : null;
+  const pending = raw.status === "a_verificar";
+  return target || message ? { target: target ?? "—", message: message ?? "", pending } : null;
 }
 
 function complianceRule(raw: Dict): ComplianceRule | null {
@@ -133,6 +136,32 @@ function complianceRule(raw: Dict): ComplianceRule | null {
     status: status ?? "a_verificar",
     reason: status ? text(raw.motivo) : `status desconhecido no relatório (${String(raw.status)})`,
     findings,
+  };
+}
+
+function count(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null;
+}
+
+/** `coleta`; presente mas ilegível conta como incompleta (nunca como completa). */
+function collection(value: unknown): CollectionInfo | null {
+  if (value === undefined || value === null) return null;
+  const raw = dict(value);
+  return {
+    complete: raw.completa === true,
+    reason: text(raw.motivo),
+    collected: count(raw.repos_coletados),
+    total: count(raw.repos_total),
+  };
+}
+
+function origin(value: unknown): ReportOrigin | null {
+  if (value === undefined || value === null) return null;
+  const raw = dict(value);
+  return {
+    engine: text(dict(raw.engine).versao),
+    rulesCommit: text(dict(raw.regras).commit),
+    catalog: text(dict(raw.catalogo).sha256),
   };
 }
 
@@ -154,6 +183,9 @@ export function parseCompliance(source: string): Parsed<ComplianceReport> {
   return {
     value: {
       generatedAt: text(root.gerado_em),
+      validUntil: text(root.valido_ate),
+      collection: collection(root.coleta),
+      origin: origin(root.proveniencia),
       org: text(root.org),
       policy: { code: text(policy.codigo), version: text(policy.versao) },
       rules: root.regras.map((item) => complianceRule(dict(item))).filter(present),

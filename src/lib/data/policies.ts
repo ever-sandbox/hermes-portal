@@ -55,6 +55,8 @@ export interface PolicyCatalog {
 export interface PolicyFinding {
   target: string;
   message: string;
+  /** Faltou dado para conferir: não é violação. */
+  pending: boolean;
 }
 
 export interface ComplianceRule {
@@ -64,8 +66,27 @@ export interface ComplianceRule {
   findings: PolicyFinding[];
 }
 
+/** A coleta viu todos os repositórios da org? */
+export interface CollectionInfo {
+  complete: boolean;
+  reason: string | null;
+  collected: number | null;
+  total: number | null;
+}
+
+/** Com o que o relatório foi feito (`proveniencia`, gravada pelo engine). */
+export interface ReportOrigin {
+  engine: string | null;
+  rulesCommit: string | null;
+  catalog: string | null;
+}
+
 export interface ComplianceReport {
   generatedAt: string | null;
+  /** Depois desta data o relatório é velho; `null` = relatório antigo, sem validade. */
+  validUntil: string | null;
+  collection: CollectionInfo | null;
+  origin: ReportOrigin | null;
   org: string | null;
   policy: { code: string | null; version: string | null };
   rules: ComplianceRule[];
