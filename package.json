@@ -18,6 +18,7 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "contracts:generate": "tsx scripts/generate-contracts.ts",
     "contracts:check": "tsx scripts/generate-contracts.ts --check",
     "guard:literals": "tsx scripts/guard-literals.ts",
