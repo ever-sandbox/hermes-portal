@@ -16,7 +16,7 @@ import { REPORT_TABS, ReportTabContent, ReportTabs } from "@/features/runs/Repor
 import { RunList } from "@/features/runs/RunList";
 import { RunDevFindings } from "@/features/security/DevMode";
 import { loadSecurityContext } from "@/features/security/load";
-import { getReportSource } from "@/lib/data";
+import { viewerSource } from "@/lib/data";
 import type { RunRecord } from "@/lib/data/types";
 import { prHref, runHref } from "@/lib/routes";
 
@@ -58,7 +58,7 @@ export default async function PullRequestPage({ params, searchParams }: Props) {
   const monorepo = await requireMonorepo(repo);
   const prNumber = Number(n);
   if (!Number.isInteger(prNumber) || prNumber <= 0) notFound();
-  const runs = runsForPullRequest(await getReportSource().listRuns(monorepo.name), prNumber);
+  const runs = runsForPullRequest(await (await viewerSource()).listRuns(monorepo.name), prNumber);
   const latest = runs[0];
   if (!latest) notFound();
   const tab = pickTab((await searchParams).aba, REPORT_TABS);

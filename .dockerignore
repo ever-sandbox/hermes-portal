@@ -1,0 +1,17 @@
+# Só o que o build precisa; nunca variáveis locais, segredos ou pacotes de marca corporativos.
+*
+!package.json
+!package-lock.json
+!next.config.ts
+!tsconfig.json
+!eslint.config.mjs
+!src
+!scripts
+!contracts
+!fixtures
+!brand
+brand/*
+!brand/default
+!brand/brand.schema.json
+**/.env*
+**/.hermes-forbidden

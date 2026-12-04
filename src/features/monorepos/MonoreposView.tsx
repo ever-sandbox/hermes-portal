@@ -5,7 +5,7 @@ import { loadGovernance, repoDevModeFor } from "@/features/governance/load";
 import { OverviewBand } from "@/features/overview/OverviewBand";
 import { TeamsNotice } from "@/features/teams/TeamsNotice";
 import { getBrand } from "@/lib/brand/manifest";
-import { getReportSource } from "@/lib/data";
+import { viewerSource } from "@/lib/data";
 import { plural } from "@/lib/format";
 import { attentionItems, inScope, teamScope, viewerTeams } from "./attention";
 import { AttentionPanel } from "./AttentionPanel";
@@ -29,23 +29,40 @@ const TEAMS_ORIGIN = {
   none: "sem times",
 } as const;
 
-function NoResults({ filters, total }: { filters: Filters; total: number }) {
+/** Com a fonte GitHub, lista vazia é falta de leitura: o portal sempre tem repositórios. */
+const NOTHING = {
+  github: {
+    title: "Nenhum monorepo que você possa ler",
+    text: "O portal só mostra repositórios que a sua conta lê no GitHub. Peça leitura (read) ao time dono e espere um minuto.",
+  },
+  fixtures: {
+    title: "Nenhum monorepo configurado",
+    text: "Adicione exemplos em fixtures/ ou use a fonte GitHub (HERMES_PORTAL_REPOS).",
+  },
+} as const;
+
+function NoResults({ filters, kind }: { filters: Filters; kind: keyof typeof NOTHING | null }) {
+  if (kind) {
+    return (
+      <div className="panel">
+        <EmptyState icon={SearchX} title={NOTHING[kind].title}>
+          {NOTHING[kind].text}
+        </EmptyState>
+      </div>
+    );
+  }
   return (
     <div className="panel">
       <EmptyState
         icon={SearchX}
-        title={total === 0 ? "Nenhum monorepo configurado" : "Nenhum monorepo com estes filtros"}
+        title="Nenhum monorepo com estes filtros"
         action={
-          total > 0 && (
-            <ButtonLink href={toggleHref(filters, { q: "", health: [], sync: [], team: [] })}>
-              Limpar filtros
-            </ButtonLink>
-          )
+          <ButtonLink href={toggleHref(filters, { q: "", health: [], sync: [], team: [] })}>
+            Limpar filtros
+          </ButtonLink>
         }
       >
-        {total === 0
-          ? "Configure HERMES_PORTAL_REPOS (fonte GitHub) ou adicione exemplos em fixtures/."
-          : "Ajuste a busca ou os filtros laterais."}
+        Ajuste a busca ou os filtros laterais.
       </EmptyState>
     </div>
   );
@@ -71,7 +88,8 @@ export async function MonoreposView({ filters }: { filters: Filters }) {
     monorepos.map((m) => [m.monorepo.name, repoDevModeFor(governance, m.delivery.config)]),
   );
   const now = Date.now();
-  const source = getReportSource().kind === "github" ? "GitHub" : "exemplos locais";
+  const { kind } = await viewerSource();
+  const source = kind === "github" ? "GitHub" : "exemplos locais";
   return (
     <div className="stack">
       <OverviewBand
@@ -105,7 +123,7 @@ export async function MonoreposView({ filters }: { filters: Filters }) {
             <ViewToggle filters={scoped} />
           </div>
           {visible.length === 0 ? (
-            <NoResults filters={scoped} total={summaries.length} />
+            <NoResults filters={scoped} kind={summaries.length === 0 ? kind : null} />
           ) : filters.view === "list" ? (
             <MonorepoRows summaries={visible} now={now} devModes={devModes} />
           ) : (

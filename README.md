@@ -30,8 +30,7 @@ para a seção (mantendo `amb`, `promover`…); `/`, `/times`, `/execucoes` e `/
 `/monorepos` (com `?time=`); `/candidatas` vai para o painel de candidatas em andamento;
 `/targets?monorepo=<repo>` vai para os targets desse monorepo.
 
-Login (OAuth) desligado por enquanto: "meus monorepos" é o filtro de time da URL. O gancho para
-abrir nos times da pessoa logada é `viewerTeams()` em `src/features/monorepos/attention.ts`.
+"Meus monorepos" ainda é o filtro de time da URL. O gancho para abrir nos times da pessoa logada é `viewerTeams()` em `src/features/monorepos/attention.ts`.
 
 ## Rodar localmente (com exemplos)
 
@@ -75,7 +74,56 @@ externo apontado por `HERMES_BRAND_DIR`. Formato em [docs/marca.md](docs/marca.m
 | `HERMES_PORTAL_TEAMS_FILE`   | `<fixtures>/teams.json` | Times de reserva quando a API de times não serve. Só com `github`                                      |
 | `HERMES_BRAND_DIR`           | `brand/default`         | Pacote de marca usado por `npm run brand` (roda antes de `dev` e `build`)                              |
 
-O token só é lido no servidor; o navegador nunca fala com a API do GitHub.
+O token só é lido no servidor; o navegador nunca fala com a API do GitHub. Repositórios homônimos
+de orgs diferentes aparecem como `<org>~<repo>`.
+
+### Login e acesso
+
+Com a fonte `github`, o login é obrigatório: sem as três variáveis de OAuth válidas o portal
+**recusa subir**. Só entra quem é membro ativo de uma org ou time de `HERMES_PORTAL_ACCESS`, e cada
+pessoa só vê os repositórios que ela lê no GitHub (conferido com o token dela, cache de 1 min). Quem
+está fora vê a tela `/sem-acesso`.
+
+| Variável                                | Uso                                                                                                                                       |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `HERMES_PORTAL_OAUTH_CLIENT_ID`         | Login com GitHub. Callback registrado no app: `https://<portal>/auth/callback`                                                            |
+| `HERMES_PORTAL_OAUTH_CLIENT_SECRET`     | Segredo do app. Só no servidor                                                                                                            |
+| `HERMES_PORTAL_SESSION_SECRET`          | 32+ caracteres. Chave (HKDF) do cookie de sessão cifrado com AES-256-GCM (httpOnly, `Secure`, `SameSite=Lax`, 8 h)                        |
+| `HERMES_PORTAL_SESSION_SECRET_PREVIOUS` | Rotação: o segredo antigo, só para ler sessões. Apague depois de 8 h                                                                      |
+| `HERMES_PORTAL_ACCESS`                  | Quem entra: `org` ou `org*time`, por vírgula. Padrão: as orgs donas de `HERMES_PORTAL_REPOS`. O token de leitura precisa de Members: read |
+| `HERMES_PORTAL_REQUIRE_GITHUB_APP`      | `true` recusa OAuth App (recomendado em produção)                                                                                         |
+| `HERMES_PORTAL_ALLOW_HTTP_LOCALHOST`    | `true` tira o `Secure` dos cookies quando o portal é aberto por http em localhost                                                         |
+| `HERMES_PORTAL_TRUSTED_PROXIES`         | Quantos proxies de confiança há na frente (padrão 0). Com 1 ou mais, o limite de logins é por endereço; com 0, é um só para o portal      |
+| `HERMES_PORTAL_DEV_NO_AUTH`             | **Só `next dev`**: `true` abre a fonte `github` sem login, com faixa de aviso. Um app compilado recusa subir com ela                      |
+
+Prefira um **GitHub App** ao OAuth App: permissões de repositório Actions (leitura e escrita) e
+Metadata (leitura), instalado nos repositórios do portal, com tokens de usuário que expiram. O token
+da pessoa vale a interseção entre o app e o que ela pode. Com OAuth App o portal funciona, mas pede o
+escopo `repo` inteiro e avisa na subida. Sair encerra a sessão e revoga o token no GitHub.
+
+Para trocar o segredo de sessão sem derrubar ninguém: ponha o atual em
+`HERMES_PORTAL_SESSION_SECRET_PREVIOUS`, um novo em `HERMES_PORTAL_SESSION_SECRET`, reinicie e apague
+o anterior depois de 8 h. Se o segredo vazou, troque direto: todos entram de novo.
+
+### Produção
+
+```bash
+docker build -t hermes-portal .
+docker run --read-only --tmpfs /app/.next/cache -p 3000:3000 --env-file portal.env hermes-portal
+```
+
+A imagem roda sem root (uid 65532), sem shell, com bases fixadas por digest. Um pacote de marca
+próprio entra montado em `/app/public/brand` (a saída de `npm run brand`). Ponha TLS no proxy,
+encaminhe `Host` e `X-Forwarded-Proto` e apague o `X-Forwarded-For` que vier de fora.
+
+- `/healthz`: o processo responde. `/readyz`: configuração válida e token de leitura aceito. Nenhum
+  dos dois mostra dados.
+- Log: uma linha JSON por evento (`auth.login`, `auth.denied`, `auth.logout`, `promotion.requested`
+  com quem pediu o quê, `report.invalid` com o motivo), sem tokens.
+- Limites por processo: login (20/min por endereço, ou 60/min no total sem proxy de confiança),
+  disparo (6/min por pessoa) e 10 chamadas simultâneas ao GitHub. Caches com tamanho máximo.
+- Cada réplica tem os próprios caches, limites e sessões encerradas. Uma sessão encerrada numa
+  réplica cai nas outras quando o cache de acesso vence (1 min), porque o token já foi revogado.
 
 ### Políticas por organização (só admins)
 
@@ -124,20 +172,15 @@ com `{ ref: <branch padrão>, inputs: { ambiente, target, motivo } }`. O Hermes 
 CI e merge continuam no PR. Antes de mostrar o botão, o portal confere (com o token de leitura) se o
 workflow existe; se não existe, avisa "atualize o engine".
 
-| Variável                                 | Uso                                                                                                                            |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `HERMES_PORTAL_OAUTH_CLIENT_ID`          | Login com GitHub (OAuth web flow). Callback registrado no app: `https://<portal>/auth/callback`                                |
-| `HERMES_PORTAL_OAUTH_CLIENT_SECRET`      | Segredo do app OAuth (ou GitHub App). Só no servidor                                                                           |
-| `HERMES_PORTAL_SESSION_SECRET`           | 32+ caracteres. Chave (HKDF) do cookie de sessão cifrado com AES-256-GCM (httpOnly, `SameSite=Lax`, 8 h)                       |
-| `HERMES_PORTAL_DISPATCH_TOKEN`           | **Só desenvolvimento**, usado quando não há OAuth: token com Actions: write. A interface mostra "disparo com token de serviço" |
-| `HERMES_PORTAL_DISPATCH_USES_READ_TOKEN` | **Só desenvolvimento**: `true` faz o `HERMES_PORTAL_TOKEN` também disparar, quando há um só token (precisa de Actions: write)  |
+| Variável                                 | Uso                                                                                                                                                  |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HERMES_PORTAL_DISPATCH_TOKEN`           | **Só desenvolvimento**, usado quando não há OAuth: token com Actions: write. Recusado em produção. A interface mostra "disparo com token de serviço" |
+| `HERMES_PORTAL_DISPATCH_USES_READ_TOKEN` | **Só desenvolvimento**: `true` faz o `HERMES_PORTAL_TOKEN` também disparar, quando há um só token (precisa de Actions: write)                        |
 
-- **Com OAuth** (as três variáveis): o portal só abre depois do login (tela `/entrar`, que volta
+- **Com login** (veja "Login e acesso"): o portal só abre depois do login (tela `/entrar`, que volta
   para a página pedida); a barra superior mostra a foto e o login do GitHub, com o botão Sair. O
   disparo sai em nome de quem clicou, com o token da pessoa (fica
   só no servidor). Quem não tem escrita no repositório recebe 403 do GitHub e uma mensagem clara.
-  Com OAuth App, o escopo pedido é `repo`; com GitHub App, dê só **Actions: write** (o escopo é
-  ignorado e o token da pessoa vale a interseção com o que ela pode).
 - **Sem OAuth, com `HERMES_PORTAL_DISPATCH_TOKEN`**: o disparo sai em nome do token (faixa de aviso).
   Se for igual a `HERMES_PORTAL_TOKEN`, é ignorado: o token de leitura só escreve com a opção explícita
   `HERMES_PORTAL_DISPATCH_USES_READ_TOKEN=true` (desenvolvimento local com um só token).
@@ -153,7 +196,7 @@ igual ao do cookie `hermes_csrf` (double submit), além da checagem de origem da
 npm run lint && npm run format:check
 npm run typecheck && npm run contracts:check
 npm test
-npm run build
+npm run build && npm run test:e2e   # sobe o app compilado em portas livres
 npm run guard:size && npm run guard:workflows && npm run guard:brand && npm run guard:literals
 ```
 

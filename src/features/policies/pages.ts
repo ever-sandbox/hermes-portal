@@ -1,6 +1,6 @@
 import "server-only";
-import { notFound } from "next/navigation";
-import { getReportSource } from "@/lib/data";
+import { notFound, unstable_rethrow } from "next/navigation";
+import { viewerSource } from "@/lib/data";
 import { monorepoHref } from "@/lib/routes";
 import { canSeePolicies } from "./flag";
 import { violationsOf, type RepoViolations } from "./findings";
@@ -47,10 +47,11 @@ export interface RepoPage extends OrgPage {
 async function portalMonorepo(org: string, repo: string): Promise<string | null> {
   try {
     const wanted = `${org}/${repo}`.toLowerCase();
-    const monorepos = await getReportSource().listMonorepos();
+    const monorepos = await (await viewerSource()).listMonorepos();
     const found = monorepos.find((m) => m.repo.toLowerCase() === wanted);
     return found ? monorepoHref(found.name) : null;
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return null;
   }
 }

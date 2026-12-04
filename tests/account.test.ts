@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLoginPage, loginPage } from "@/lib/auth/paths";
+import { isBarePage, loginPage } from "@/lib/auth/paths";
 import { safeBack } from "@/lib/auth/session";
 
 describe("tela de login", () => {
@@ -13,11 +13,12 @@ describe("tela de login", () => {
     expect(loginPage("/monorepos", true)).toBe("/entrar?voltar=%2Fmonorepos&login=erro");
   });
 
-  it("reconhece a própria tela (sem moldura, sem redirecionar)", () => {
-    expect(isLoginPage("/entrar")).toBe(true);
-    expect(isLoginPage("/entrar?voltar=%2F")).toBe(true);
-    expect(isLoginPage("/entrarx")).toBe(false);
-    expect(isLoginPage("/monorepos")).toBe(false);
+  it("reconhece as telas abertas (sem moldura, sem redirecionar)", () => {
+    expect(isBarePage("/entrar")).toBe(true);
+    expect(isBarePage("/entrar?voltar=%2F")).toBe(true);
+    expect(isBarePage("/entrarx")).toBe(false);
+    expect(isBarePage("/sem-acesso")).toBe(true);
+    expect(isBarePage("/monorepos")).toBe(false);
   });
 
   it("não volta para fora do portal", () => {

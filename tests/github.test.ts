@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { createReportSource } from "@/lib/data";
+import { createReportSource } from "@/lib/data/source";
 import { extractReportJson } from "@/lib/github/artifact";
 import { readGitHubConfig } from "@/lib/github/config";
 import { toReleases } from "@/lib/github/mappers";

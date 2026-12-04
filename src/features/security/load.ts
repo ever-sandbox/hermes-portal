@@ -1,4 +1,5 @@
-import { getReportSource } from "@/lib/data";
+import { unstable_rethrow } from "next/navigation";
+import { viewerSource } from "@/lib/data";
 import type { RunRecord, SecurityLevel } from "@/lib/data/types";
 
 export interface SecurityContext {
@@ -27,11 +28,12 @@ export async function loadSecurityContext(run: RunRecord): Promise<SecurityConte
 
 async function configLevel(monorepo: string) {
   try {
-    const { config } = await getReportSource().getDelivery(monorepo);
+    const { config } = await (await viewerSource()).getDelivery(monorepo);
     const level = config?.securityLevel ?? null;
     const mode = config?.securityMode ?? null;
     return { level, mode, levelSource: level ? ("config" as const) : null };
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return { level: null, mode: null, levelSource: null };
   }
 }

@@ -28,6 +28,7 @@ export function toReleases(raw: RawRelease[]): Release[] {
 interface RawArtifact {
   id: number;
   expired: boolean;
+  size_in_bytes?: number;
   workflow_run?: { id?: number | null } | null;
 }
 
@@ -43,4 +44,23 @@ export function artifactUrls(repo: string, artifacts: RawArtifact[]): Map<string
     );
   }
   return urls;
+}
+
+export interface ArtifactRef {
+  artifactId: number;
+  runId: number;
+  bytes: number;
+}
+
+/** Um artefato por execução: o mais novo (o engine regrava o relatório ao longo dos jobs). */
+export function artifactRefs(raw: RawArtifact[]): ArtifactRef[] {
+  const newest = new Map<number, ArtifactRef>();
+  for (const artifact of raw) {
+    const runId = artifact.workflow_run?.id;
+    if (artifact.expired || !runId) continue;
+    const seen = newest.get(runId);
+    if (seen && seen.artifactId > artifact.id) continue;
+    newest.set(runId, { artifactId: artifact.id, runId, bytes: artifact.size_in_bytes ?? 0 });
+  }
+  return [...newest.values()];
 }

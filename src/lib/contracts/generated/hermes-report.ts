@@ -60,6 +60,7 @@ export type Gate =
   | "secrets"
   | "sast"
   | "test"
+  | "build"
   | "vulnerability"
   | "signature"
   | "sca"
