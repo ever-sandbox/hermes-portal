@@ -1,9 +1,11 @@
+import { unstable_rethrow } from "next/navigation";
 import { deriveDelivery, type DeliveryView } from "@/features/delivery/derive";
 import { listTargets, type TargetSummary } from "@/features/targets/derive";
 import { teamFor } from "@/features/teams/derive";
-import { getReportSource } from "@/lib/data";
+import { viewerSource } from "@/lib/data";
 import { EMPTY_DELIVERY } from "@/lib/data/delivery";
 import type { DeliveryData, Monorepo, RunRecord, Team, TeamDirectory } from "@/lib/data/types";
+import { errorFields, log } from "@/lib/log";
 import { loadTeams } from "@/features/teams/load";
 import { summarizeMonorepo, type MonorepoSummary } from "./summary";
 
@@ -28,9 +30,10 @@ export interface PortalData {
 
 async function safeDelivery(monorepo: string): Promise<[DeliveryData, string | null]> {
   try {
-    return [await getReportSource().getDelivery(monorepo), null];
+    return [await (await viewerSource()).getDelivery(monorepo), null];
   } catch (error) {
-    console.warn(`hermes-portal: entrega de ${monorepo} indisponível`, error);
+    unstable_rethrow(error);
+    log("warn", "delivery.unavailable", { monorepo, ...errorFields(error) });
     return [EMPTY_DELIVERY, `não foi possível ler overlays e PRs: ${(error as Error).message}`];
   }
 }
@@ -38,7 +41,7 @@ async function safeDelivery(monorepo: string): Promise<[DeliveryData, string | n
 /** Carrega um monorepo com execuções, overlays, PRs do Hermes, resumo e targets. */
 export async function loadMonorepo(monorepo: Monorepo, teams: Team[]): Promise<MonorepoData> {
   const [runs, [raw, deliveryError]] = await Promise.all([
-    getReportSource().listRuns(monorepo.name),
+    (await viewerSource()).listRuns(monorepo.name),
     safeDelivery(monorepo.name),
   ]);
   const team = teamFor(monorepo, teams);
@@ -56,7 +59,7 @@ export async function loadMonorepo(monorepo: Monorepo, teams: Team[]): Promise<M
 
 /** Tudo o que as visões gerais precisam (times, monorepos e targets), em paralelo. */
 export async function loadPortal(): Promise<PortalData> {
-  const source = getReportSource();
+  const source = await viewerSource();
   const [monorepos, directory] = await Promise.all([source.listMonorepos(), loadTeams()]);
   const { teams, origin, notice } = directory;
   return {

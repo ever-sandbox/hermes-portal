@@ -1,6 +1,5 @@
 import "server-only";
-import { Octokit } from "@octokit/rest";
-import { validateReport } from "@/lib/contracts/validate";
+import type { Octokit } from "@octokit/rest";
 import { sortRuns } from "@/lib/data/sort";
 import type { WorkflowState } from "@/lib/data/promotion";
 import type {
@@ -16,27 +15,29 @@ import type {
 import { EMPTY_DELIVERY } from "@/lib/data/delivery";
 import { readPoliciesDir } from "@/lib/data/policies-dir";
 import { parseAdmins, parseDevMode, parseRepoDevModeAllowed } from "@/lib/data/parse-delivery";
-import { extractReportJson, REPORT_ARTIFACT_NAME, SBOM_ARTIFACT_NAME } from "./artifact";
-import { TtlCache } from "./cache";
+import { errorFields, log } from "@/lib/log";
+import { REPORT_ARTIFACT_NAME, SBOM_ARTIFACT_NAME } from "./artifact";
+import { TtlCache, mapLimit } from "./cache";
+import { githubClient } from "./client";
 import type { GitHubConfig } from "./config";
 import { readDelivery, readFile } from "./delivery";
 import { readPromoteWorkflow } from "./promote";
 import { readTeamMembership, readTeams } from "./teams";
-import { artifactUrls, toReleases } from "./mappers";
+import { artifactRefs, artifactUrls, toReleases, type ArtifactRef } from "./mappers";
+import { monorepoNames } from "./names";
+import { ReportCache } from "./reports";
 
 const PAGE_SIZE = 30;
 /** Overlays e PRs mudam a cada promoção: cache curto. */
 const DELIVERY_TTL_MS = 60_000;
+/** Execuções novas aparecem em segundos, sem repetir a listagem a cada página. */
+const RUNS_TTL_MS = 20_000;
 const GOVERNANCE_TTL_MS = 5 * 60_000;
+const DOWNLOADS = 6;
 
 interface Repo {
   owner: string;
   repo: string;
-}
-
-interface ArtifactRef {
-  artifactId: number;
-  runId: number;
 }
 
 /**
@@ -46,9 +47,11 @@ interface ArtifactRef {
  */
 export class GitHubSource implements ReportSource {
   readonly kind = "github" as const;
+  readonly governanceRepo: string;
   private readonly octokit: Octokit;
-  /** Artefatos são imutáveis: o relatório de um artefato pode ficar em cache. */
-  private readonly reports = new Map<number, Promise<RunRecord | null>>();
+  private readonly monorepos: Monorepo[];
+  private readonly reports: ReportCache;
+  private readonly runs = new TtlCache<RunRecord[]>(RUNS_TTL_MS);
   private readonly delivery = new TtlCache<DeliveryData>(DELIVERY_TTL_MS);
   private readonly governance = new TtlCache<Governance>(GOVERNANCE_TTL_MS);
   private readonly teams = new TtlCache<TeamDirectory>(GOVERNANCE_TTL_MS);
@@ -59,15 +62,19 @@ export class GitHubSource implements ReportSource {
   private readonly releases = new TtlCache<Release[]>(DELIVERY_TTL_MS);
 
   constructor(private readonly config: GitHubConfig) {
-    this.octokit = new Octokit({ auth: config.token, userAgent: "hermes-portal" });
-  }
-
-  async listMonorepos(): Promise<Monorepo[]> {
-    return this.config.repos.map((repo) => ({
-      name: repo.split("/")[1] ?? repo,
+    this.octokit = githubClient(config.token, "read");
+    this.governanceRepo = config.orgRepo;
+    this.reports = new ReportCache(this.octokit);
+    const names = monorepoNames(config.repos);
+    this.monorepos = config.repos.map((repo) => ({
+      name: names.get(repo) ?? repo,
       repo,
       description: null,
     }));
+  }
+
+  async listMonorepos(): Promise<Monorepo[]> {
+    return this.monorepos;
   }
 
   /** Times da org (API de times), com reserva em arquivo; cache de 5 min. */
@@ -79,26 +86,19 @@ export class GitHubSource implements ReportSource {
 
   async listRuns(monorepo: string): Promise<RunRecord[]> {
     const target = this.resolve(monorepo);
-    if (!target) return [];
+    return target ? this.runs.get(monorepo, () => this.readRuns(monorepo, target)) : [];
+  }
+
+  private async readRuns(monorepo: string, target: Repo): Promise<RunRecord[]> {
     const list = (name: string) =>
       this.octokit.rest.actions.listArtifactsForRepo({ ...target, name, per_page: PAGE_SIZE });
     const [{ data }, sbom] = await Promise.all([
       list(REPORT_ARTIFACT_NAME),
       list(SBOM_ARTIFACT_NAME).catch(() => null),
     ]);
-    const refs = data.artifacts.flatMap((artifact): ArtifactRef[] => {
-      const runId = artifact.workflow_run?.id;
-      return !artifact.expired && runId ? [{ artifactId: artifact.id, runId }] : [];
-    });
     const sbomUrls = artifactUrls(`${target.owner}/${target.repo}`, sbom?.data.artifacts ?? []);
-    const runs = await Promise.all(
-      refs.map((ref) =>
-        // Uma falha passageira da API (5xx) num artefato não derruba a lista inteira.
-        this.cachedRun(monorepo, target, ref).catch((error: unknown) => {
-          console.warn(`hermes-portal: execução ${ref.runId} de ${monorepo} indisponível`, error);
-          return null;
-        }),
-      ),
+    const runs = await mapLimit(artifactRefs(data.artifacts), DOWNLOADS, (ref) =>
+      this.safeRun(monorepo, target, ref),
     );
     return sortRuns(
       runs.flatMap((run) => (run ? [{ ...run, sbomUrl: sbomUrls.get(run.id) ?? null }] : [])),
@@ -180,47 +180,22 @@ export class GitHubSource implements ReportSource {
 
   /** Só repositórios configurados são consultados (o nome vem da URL). */
   private resolve(monorepo: string): Repo | null {
-    const full = this.config.repos.find((repo) => repo.split("/")[1] === monorepo);
-    const [owner, repo] = full?.split("/") ?? [];
+    const found = this.monorepos.find((m) => m.name === monorepo);
+    const [owner, repo] = found?.repo.split("/") ?? [];
     return owner && repo ? { owner, repo } : null;
   }
 
-  private cachedRun(monorepo: string, target: Repo, ref: ArtifactRef): Promise<RunRecord | null> {
-    let pending = this.reports.get(ref.artifactId);
-    if (!pending) {
-      pending = this.loadRun(monorepo, target, ref);
-      this.reports.set(ref.artifactId, pending);
-      pending.catch(() => this.reports.delete(ref.artifactId));
-    }
-    return pending;
-  }
-
-  private async loadRun(
+  /** Uma falha passageira da API (5xx) num artefato não derruba a lista inteira. */
+  private async safeRun(
     monorepo: string,
     target: Repo,
-    { artifactId, runId }: ArtifactRef,
+    ref: ArtifactRef,
   ): Promise<RunRecord | null> {
-    const zip = await this.octokit.rest.actions.downloadArtifact({
-      ...target,
-      artifact_id: artifactId,
-      archive_format: "zip",
-    });
-    const text = extractReportJson(new Uint8Array(zip.data as ArrayBuffer));
-    const result = text ? validateReport(JSON.parse(text)) : null;
-    if (!result?.ok) {
-      console.warn(
-        `hermes-portal: artefato ${artifactId} de ${monorepo} ignorado (relatório inválido)`,
-      );
+    try {
+      return await this.reports.get(monorepo, target, ref);
+    } catch (error) {
+      log("warn", "report.unavailable", { monorepo, run: ref.runId, ...errorFields(error) });
       return null;
     }
-    const run = await this.octokit.rest.actions.getWorkflowRun({ ...target, run_id: runId });
-    return {
-      id: String(runId),
-      monorepo,
-      prNumber: run.data.pull_requests?.[0]?.number ?? null,
-      branch: run.data.head_branch ?? null,
-      report: result.report,
-      sbomUrl: null,
-    };
   }
 }

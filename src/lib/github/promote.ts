@@ -1,5 +1,5 @@
 import "server-only";
-import { Octokit } from "@octokit/rest";
+import type { Octokit } from "@octokit/rest";
 import {
   PROMOTE_WORKFLOW,
   dispatchBody,
@@ -8,6 +8,8 @@ import {
   type DispatchResult,
   type WorkflowState,
 } from "@/lib/data/promotion";
+import { errorFields, log } from "@/lib/log";
+import { githubClient } from "./client";
 import type { Repo } from "./repo-files";
 
 /**
@@ -27,7 +29,10 @@ export async function readPromoteWorkflow(octokit: Octokit, repo: Repo): Promise
     return data.state === "active" ? "present" : "disabled";
   } catch (error) {
     if (status(error) === 404) return "missing";
-    console.warn(`hermes-portal: não deu para ver o ${PROMOTE_WORKFLOW}`, error);
+    log("warn", "github.workflow_unreadable", {
+      repo: `${repo.owner}/${repo.repo}`,
+      ...errorFields(error),
+    });
     return "unknown";
   }
 }
@@ -65,7 +70,7 @@ export async function dispatchPromotion(
   input: DispatchInput,
   actor: string | null,
 ): Promise<DispatchResult> {
-  const octokit = new Octokit({ auth: token, userAgent: "hermes-portal" });
+  const octokit = githubClient(token, "user");
   const since = new Date();
   try {
     const { data } = await octokit.rest.repos.get({ ...repo });
