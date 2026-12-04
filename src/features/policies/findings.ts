@@ -42,11 +42,16 @@ function byLevel(a: RuleHit, b: RuleHit): number {
   );
 }
 
+/** Achados que são violação; os que só faltou dado para conferir ficam de fora. */
+export function violations(rule: Pick<PolicyRow, "findings">): PolicyRow["findings"] {
+  return rule.findings.filter((finding) => !finding.pending);
+}
+
 /** Achados agrupados por alvo; dentro do alvo, uma linha por regra (DEVE primeiro). */
-export function groupByTarget(rows: PolicyRow[]): TargetGroup[] {
+export function groupByTarget(rows: PolicyRow[], withPending = false): TargetGroup[] {
   const groups = new Map<string, TargetGroup>();
   for (const rule of rows) {
-    for (const finding of rule.findings) {
+    for (const finding of withPending ? rule.findings : violations(rule)) {
       const group = groups.get(finding.target) ?? {
         ...parseTarget(finding.target),
         target: finding.target,
@@ -56,7 +61,8 @@ export function groupByTarget(rows: PolicyRow[]): TargetGroup[] {
       groups.set(finding.target, group);
       let hit = group.hits.find((h) => h.rule.id === rule.id);
       if (!hit) group.hits.push((hit = { rule, messages: [] }));
-      if (finding.message) hit.messages.push(finding.message);
+      const note = finding.pending ? "A verificar: " : "";
+      if (finding.message) hit.messages.push(note + finding.message);
       group.findings += 1;
     }
   }
@@ -114,7 +120,7 @@ export interface OrgSummary {
 export function summarizeOrg(rows: PolicyRow[]): OrgSummary {
   return {
     counts: countByStatus(rows),
-    findings: rows.reduce((total, row) => total + row.findings.length, 0),
+    findings: rows.reduce((total, row) => total + violations(row).length, 0),
     repos: repoViolations(rows).length,
   };
 }

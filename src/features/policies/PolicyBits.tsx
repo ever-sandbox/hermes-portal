@@ -12,6 +12,7 @@ import {
   POLICY_STATUS_LABEL,
   POLICY_STATUS_TONE,
 } from "./labels";
+import { originLine, reportFreshness } from "./freshness";
 import type { OrgState } from "./load";
 
 export function PolicyStatusPill({ status }: { status: PolicyStatus }) {
@@ -65,7 +66,9 @@ function auditLine(org: OrgState): string {
   if (!org.compliance) {
     return `Sem auditoria de ${org.org}: rode hermes politicas auditar para ver a conformidade.`;
   }
-  return `Auditoria de ${org.org} gerada em ${formatDateTime(org.compliance.generatedAt)}.`;
+  const until = org.compliance.validUntil;
+  const valid = until ? `, válida até ${formatDateTime(until)}` : "";
+  return `Auditoria de ${org.org} gerada em ${formatDateTime(org.compliance.generatedAt)}${valid}.`;
 }
 
 /** Cabeçalho de uma org: código e versão da política, de onde veio e quando a auditoria rodou. */
@@ -79,6 +82,8 @@ export function PoliciesHeader({
   title?: string;
 }) {
   const policy = org.catalog?.policy ?? null;
+  const { warnings } = reportFreshness(org.compliance, new Date());
+  const origin = originLine(org.compliance);
   const catalog = org.ownCatalog ? "catálogo próprio da org" : "catálogo padrão";
   return (
     <PageHeader
@@ -89,9 +94,12 @@ export function PoliciesHeader({
         {auditLine(org)}{" "}
         <span className="subtle">
           {policy?.title ? `${policy.title}, ` : ""}
-          {catalog}.{source && ` Fonte: ${source}.`}
+          {catalog}.{source && ` Fonte: ${source}.`} {origin}
         </span>
       </p>
+      {warnings.map((warning) => (
+        <PoliciesNotice key={warning} error={warning} />
+      ))}
     </PageHeader>
   );
 }

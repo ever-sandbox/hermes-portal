@@ -3,11 +3,13 @@ import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Panel } from "@/components/ui/Panel";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { Table } from "@/components/ui/Table";
 import { POLICY_STATUSES } from "@/lib/data/policies";
 import { formatDateTime } from "@/lib/format";
 import { policyOrgHref } from "@/lib/routes";
 import { summarizeOrg } from "./findings";
+import { reportFreshness } from "./freshness";
 import { POLICY_STATUS_LABEL } from "./labels";
 import type { OrgState, PoliciesState } from "./load";
 import { PoliciesEmpty, PoliciesNotice } from "./PolicyBits";
@@ -22,6 +24,7 @@ const HEAD = [
 
 function OrgRow({ org }: { org: OrgState }) {
   const summary = summarizeOrg(org.rows);
+  const { labels } = reportFreshness(org.compliance, new Date());
   return (
     <tr>
       <th scope="row">
@@ -32,7 +35,12 @@ function OrgRow({ org }: { org: OrgState }) {
           {org.error && <span className="subtle">{org.error}</span>}
         </div>
       </th>
-      <td>{org.compliance ? formatDateTime(org.compliance.generatedAt) : "sem auditoria"}</td>
+      <td>
+        <div className="stack-xs">
+          {org.compliance ? formatDateTime(org.compliance.generatedAt) : "sem auditoria"}
+          {labels.length > 0 && <StatusPill tone="warn">{labels.join(", ")}</StatusPill>}
+        </div>
+      </td>
       {POLICY_STATUSES.map((status) => (
         <td key={status} className="num">
           {summary.counts[status]}

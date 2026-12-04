@@ -36,7 +36,7 @@ function Findings({ org, row }: { org: string; row: PolicyRow }) {
         : "Sem achados para mostrar.";
     return <EmptyState compact>{message}</EmptyState>;
   }
-  const groups = groupByTarget([row]).sort((a, b) => a.target.localeCompare(b.target));
+  const groups = groupByTarget([row], true).sort((a, b) => a.target.localeCompare(b.target));
   return (
     <Table caption={`Achados de ${row.id} por alvo`} head={["Alvo", "Mensagens"]}>
       {groups.map((group) => (
