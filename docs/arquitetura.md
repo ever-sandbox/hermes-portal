@@ -43,6 +43,28 @@ O ESLint proíbe importar `@octokit/rest` ou `@/lib/github` fora de `src/lib/git
 componente de cliente tentar usá-los. O disparo e o OAuth também moram em `src/lib/github`; o
 resto do app chega neles por `@/lib/data/dispatch` e `@/lib/data/auth`.
 
+## Login, permissões e caches
+
+Duas barreiras independentes; nenhuma resposta sem sessão carrega dados:
+
+1. **Middleware** (`src/middleware.ts`, runtime Node.js): decifra a sessão e confere prazo e
+   encerramento antes de página, RSC, prefetch, Server Action ou rota. Sem sessão: GET vai para
+   `/entrar` (redirecionamento sem página), outros métodos recebem 401. Só uma lista exata de rotas
+   é aberta (`PUBLIC_PATHS`), e nenhuma lê dados.
+2. **Camada de dados** (`src/lib/data/viewer.ts`): a única porta é `viewerSource()`, que confere a
+   sessão de novo, a participação na org/times (token do servidor) e o que a pessoa lê, repositório
+   por repositório (token dela). O resultado é um `ScopedSource`: repositório fora da lista responde
+   como inexistente **antes** de tocar na fonte e nos caches compartilhados. O ESLint proíbe
+   importar a fonte sem escopo fora de `src/lib/data`.
+
+O cache de acesso é por login e sessão (1 min); falha ao conferir fecha e não fica em cache; um 401
+encerra a sessão. A exceção é a área Políticas: a auditoria cobre a org inteira e só admins a veem
+(`loadPolicies` confere de novo). `npm run test:e2e` sobe o app compilado com e sem o middleware e
+tenta cada rota de `src/app` de várias formas.
+
+A configuração é conferida na subida (`src/instrumentation.ts`): login pela metade, fonte `github`
+sem login ou opção de desenvolvimento em produção encerram o processo com o motivo no log.
+
 ## Domínio
 
 Hermes é feito para **monorepos**. Hierarquia: **Time → Monorepos → Targets**. Um time quase
@@ -159,7 +181,7 @@ A exceção ao "só lê". O portal nunca escreve no Git nem aprova: só pede ao 
 - **Quem dispara:** com OAuth (`/auth/login` → GitHub → `/auth/callback`), o token de quem clicou,
   guardado num cookie httpOnly `SameSite=Lax` cifrado com AES-256-GCM (chave HKDF de
   `HERMES_PORTAL_SESSION_SECRET`, 8 h); o `state` do OAuth vai cifrado em outro cookie (10 min).
-  Sem OAuth, o token de desenvolvimento (faixa de aviso). Sem nenhum, o botão vira link para o
+  Sem OAuth, o token de desenvolvimento (faixa de aviso; recusado em produção). Sem nenhum, o botão vira link para o
   "Run workflow" do GitHub. Com fixtures, o disparo é simulado.
 - **CSRF:** o middleware garante o cookie `hermes_csrf`; cada formulário leva o mesmo valor
   escondido e a action compara em tempo constante. As Server Actions do Next também conferem a
@@ -222,7 +244,7 @@ A exceção ao "só lê". O portal nunca escreve no Git nem aprova: só pede ao 
 - **Linha do tempo:** waves em ordem, cada alvo com o `cache` (`reused`/`executed`) e seus gates.
 
 O GitHubSource lista artefatos `hermes-report` não expirados, baixa o zip, extrai
-`hermes-report.json`, valida contra o schema (relatórios inválidos são ignorados com aviso no log)
+`hermes-report.json`, valida contra o schema (relatórios inválidos são ignorados, com o motivo no log)
 e busca o número do PR na execução do workflow. Artefatos são imutáveis e ficam em cache no
 processo.
 
