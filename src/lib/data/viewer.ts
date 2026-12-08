@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { PATH_HEADER, NO_ACCESS_PAGE, loginPage } from "@/lib/auth/paths";
 import { endSession, safeBack, sessionId, type Session } from "@/lib/auth/session";
-import { SessionRefusedError, isMemberOfAny, readableRepos } from "@/lib/github/access";
+import { SessionRefusedError, canWrite, isMemberOfAny, readableRepos } from "@/lib/github/access";
 import { TtlCache } from "@/lib/github/cache";
 import { githubClient } from "@/lib/github/client";
 import { readGitHubConfig } from "@/lib/github/config";
@@ -25,6 +25,7 @@ const ACCESS_TTL_MS = 60_000;
 
 const reposCache = () =>
   processState("access.repos", () => new TtlCache<Set<string>>(ACCESS_TTL_MS));
+const writeCache = () => processState("access.write", () => new TtlCache<boolean>(ACCESS_TTL_MS));
 const memberCache = () => processState("access.member", () => new TtlCache<boolean>(ACCESS_TTL_MS));
 
 /** A pessoa pode entrar? Exemplos (dados fictícios) não têm org; `github` sempre confere. */
@@ -70,4 +71,26 @@ export const viewerSource = cache(async (): Promise<ReportSource> => {
     return toLogin();
   }
   return new ScopedSource(unscopedSource(), readable);
+});
+
+/** Quem entrou com GitHub e se escreve no repositório (`<owner>/<nome>`). */
+export interface ViewerRole {
+  login: string;
+  canWrite: boolean;
+}
+
+/**
+ * Para destacar o que espera a pessoa ("esperando você"). Sem login com GitHub, `null`: o portal
+ * não sabe quem é. Uma falha da API vira "não escreve" (só tira o destaque).
+ */
+export const viewerRole = cache(async (repo: string): Promise<ViewerRole | null> => {
+  if (!authConfig().oauth) return null;
+  const session = await currentSession();
+  if (!session) return null;
+  if (unscopedSource().kind === "fixtures") return { login: session.login, canWrite: true };
+  const key = `${session.login.toLowerCase()}:${sessionId(session)}:${repo.toLowerCase()}`;
+  const writes = await writeCache()
+    .get(key, () => canWrite(session.token, repo))
+    .catch(() => false);
+  return { login: session.login, canWrite: writes };
 });

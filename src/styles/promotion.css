@@ -208,3 +208,13 @@
   flex: none;
   margin-top: 3px;
 }
+
+/* "Esperando você": o PR a caminho só anda com uma ação de quem está no portal. */
+.table td.cell-waiting {
+  background: var(--progressing-bg);
+  box-shadow: inset 3px 0 0 var(--progressing-solid);
+}
+
+.pending-card.is-waiting {
+  box-shadow: 0 0 0 2px var(--progressing-solid);
+}

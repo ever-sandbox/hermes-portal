@@ -1,0 +1,154 @@
+{
+  "repositorio": "acme/loja-web",
+  "versao": 1,
+  "gerado_em": "2026-12-07T15:20:00Z",
+  "janela": {
+    "dias": 30,
+    "de": "2026-11-07T15:20:00Z",
+    "ate": "2026-12-07T15:20:00Z"
+  },
+  "producao": ["prod"],
+  "dora": {
+    "lead_time": {
+      "mediana": 49.8,
+      "p90": 71.8,
+      "amostras": 2,
+      "unidade": "horas"
+    },
+    "deploys": {
+      "entregas": 3,
+      "por_semana": 0.7
+    },
+    "taxa_falha": {
+      "correcoes": 1,
+      "entregas": 3,
+      "percentual": 33.3
+    },
+    "mttr": {
+      "mediana": 5.5,
+      "p90": 5.5,
+      "amostras": 1,
+      "unidade": "horas"
+    }
+  },
+  "trunk": {
+    "prs": 5,
+    "pr_linhas": {
+      "mediana": 86.0,
+      "p90": 612.0,
+      "amostras": 5,
+      "unidade": "linhas"
+    },
+    "branch_idade": {
+      "mediana": 1.0,
+      "p90": 5.0,
+      "amostras": 4,
+      "unidade": "dias"
+    },
+    "main_verde_percentual": 88.4,
+    "teriam_bloqueado": {
+      "TBD001": 1,
+      "TBD002": 1,
+      "TBD003": 1
+    },
+    "limites": {
+      "branch_idade_max_dias": 3,
+      "pr_linhas_max": 400,
+      "modo": "warn",
+      "main_vermelha": "warn"
+    }
+  },
+  "mudancas": [
+    {
+      "pr": 48,
+      "commit": "d400c7e111111111111111111111111111111111",
+      "titulo": "feat: cupom no checkout (#48)",
+      "merge": "2026-12-07T15:10:00Z",
+      "producao": null,
+      "lead_time_horas": null,
+      "muda_imagem": true,
+      "linhas": 86,
+      "branch_idade_dias": 1,
+      "main_vermelha": false,
+      "teria_bloqueado": []
+    },
+    {
+      "pr": 47,
+      "commit": "c3b2a19222222222222222222222222222222222",
+      "titulo": "feat: nova vitrine de ofertas (#47)",
+      "merge": "2026-12-06T18:30:00Z",
+      "producao": null,
+      "lead_time_horas": null,
+      "muda_imagem": true,
+      "linhas": 612,
+      "branch_idade_dias": 5,
+      "main_vermelha": true,
+      "teria_bloqueado": ["TBD001", "TBD002", "TBD003"]
+    },
+    {
+      "pr": 44,
+      "commit": "b28b7af333333333333333333333333333333333",
+      "titulo": "fix: arredondamento do frete (#44)",
+      "merge": "2026-11-21T11:00:00Z",
+      "producao": "2026-11-24T10:45:00Z",
+      "lead_time_horas": 71.8,
+      "muda_imagem": true,
+      "linhas": 12,
+      "branch_idade_dias": 0,
+      "main_vermelha": false,
+      "teria_bloqueado": []
+    },
+    {
+      "pr": 42,
+      "commit": "a91f0c2444444444444444444444444444444444",
+      "titulo": "feat: frete por região (#42)",
+      "merge": "2026-11-18T09:20:00Z",
+      "producao": "2026-11-19T13:05:00Z",
+      "lead_time_horas": 27.8,
+      "muda_imagem": true,
+      "linhas": 148,
+      "branch_idade_dias": 2,
+      "main_vermelha": false,
+      "teria_bloqueado": []
+    },
+    {
+      "pr": 38,
+      "commit": "9e8d7c6555555555555555555555555555555555",
+      "titulo": "docs: como rodar local (#38)",
+      "merge": "2026-11-15T16:00:00Z",
+      "producao": null,
+      "lead_time_horas": null,
+      "muda_imagem": false,
+      "linhas": 20,
+      "branch_idade_dias": null,
+      "main_vermelha": null,
+      "teria_bloqueado": []
+    }
+  ],
+  "producao_eventos": [
+    {
+      "commit": "b28b7af333333333333333333333333333333333",
+      "em": "2026-11-24T10:45:00Z",
+      "tipo": "entrega",
+      "ambiente": "prod"
+    },
+    {
+      "commit": "7c6b5a4666666666666666666666666666666666",
+      "em": "2026-11-20T18:35:00Z",
+      "tipo": "hotfix",
+      "ambiente": "prod"
+    },
+    {
+      "commit": "a91f0c2444444444444444444444444444444444",
+      "em": "2026-11-19T13:05:00Z",
+      "tipo": "entrega",
+      "ambiente": "prod"
+    },
+    {
+      "commit": "6b5a493777777777777777777777777777777777",
+      "em": "2026-11-12T09:00:00Z",
+      "tipo": "entrega",
+      "ambiente": "prod"
+    }
+  ]
+}

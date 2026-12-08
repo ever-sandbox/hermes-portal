@@ -1,8 +1,10 @@
-import { GitPullRequestArrow } from "lucide-react";
+import { GitPullRequestArrow, Hand } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Time } from "@/components/ui/Time";
+import { WAITING_LABEL, type WaitingAction, type WaitingOf } from "@/features/promotion/waiting";
 import type { CandidateView } from "@/features/releases/candidates";
+import { parseTitleStep } from "@/lib/data/trail";
 import type { EnvironmentConfig, PromotionPullRequest } from "@/lib/data/types";
 import type { Tone } from "@/lib/labels";
 import { PrLink } from "./refs";
@@ -12,6 +14,8 @@ export interface PendingItem {
   monorepo: string;
   pr: PromotionPullRequest;
   env: EnvironmentConfig | null;
+  /** O PR espera uma ação de quem está no portal ("esperando você"). */
+  waiting?: WaitingAction | null;
 }
 
 export const KIND_LABEL: Record<PromotionPullRequest["kind"], string> = {
@@ -40,12 +44,24 @@ function Checklist({ requirements }: { requirements: Requirement[] }) {
   );
 }
 
+/** `etapa 3/5 · root 0.3.0 → 0.3.1`, do fim do título (engine v0.40.0+). */
+function TitleStep({ title }: { title: string }) {
+  const step = parseTitleStep(title);
+  if (!step) return null;
+  return (
+    <span className="subtle">
+      etapa {step.step} de {step.total}
+      {step.moves && <> · {step.moves}</>}
+    </span>
+  );
+}
+
 function PendingCard({ item, devMode }: { item: PendingItem; devMode: boolean }) {
-  const { pr, env } = item;
+  const { pr, env, waiting } = item;
   const requirements = pendingRequirements(pr, env, devMode);
   const { tone, label } = pendingVerdict(requirements);
   return (
-    <li className={`pending-card tone-${tone}`}>
+    <li className={`pending-card tone-${tone}${waiting ? " is-waiting" : ""}`}>
       <div className="row-between">
         <span className="row-inline">
           <span>
@@ -55,8 +71,16 @@ function PendingCard({ item, devMode }: { item: PendingItem; devMode: boolean })
           </span>
           <PrLink pr={pr} />
           {pr.sha7 && <span className="subtle mono">{pr.sha7}</span>}
+          <TitleStep title={pr.title} />
         </span>
-        <StatusPill tone={tone}>{label}</StatusPill>
+        <span className="row-inline">
+          {waiting && (
+            <StatusPill tone="warn" icon={Hand}>
+              {WAITING_LABEL[waiting]}
+            </StatusPill>
+          )}
+          <StatusPill tone={tone}>{label}</StatusPill>
+        </span>
       </div>
       <p className="subtle">
         aberto <Time iso={pr.createdAt} />
@@ -92,6 +116,7 @@ export function pendingItems(
   pending: PromotionPullRequest[],
   environments: EnvironmentConfig[],
   candidates: CandidateView[] = [],
+  waitingOf: WaitingOf = () => null,
 ): PendingItem[] {
   return pending.map((pr) => {
     // O PR de candidata só adiciona o manifesto: os targets vêm dele.
@@ -101,6 +126,7 @@ export function pendingItems(
       monorepo,
       pr: { ...pr, targets },
       env: environments.find((e) => e.name === pr.environment) ?? null,
+      waiting: waitingOf(pr),
     };
   });
 }

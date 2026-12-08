@@ -1,7 +1,10 @@
 import type { HermesReport } from "@/lib/contracts";
 import type { DeliveryData, Governance } from "./delivery";
+import type { MainHealth } from "./main-state";
+import type { MetricsState } from "./metrics";
 import type { PoliciesData } from "./policies";
 import type { WorkflowState } from "./promotion";
+import type { Trail } from "./trail";
 
 export type * from "./delivery";
 export type * from "./policies";
@@ -76,6 +79,12 @@ export interface ReportSource {
   getPromoteWorkflow(monorepo: string): Promise<WorkflowState>;
   /** `login` é membro ativo do time `org/time`? (decide quem é admin; pode lançar) */
   isTeamMember(org: string, team: string, login: string): Promise<boolean>;
+  /** Métricas DORA e trunk do último push no branch padrão (artefato `hermes-metricas`). */
+  getMetrics(monorepo: string): Promise<MetricsState>;
+  /** A main está vermelha? `null` = não se sabe. */
+  getMainHealth(monorepo: string): Promise<MainHealth | null>;
+  /** Caminho até produção do PR de código (comentário do Hermes), se houver. */
+  getTrail(monorepo: string, pr: number): Promise<Trail | null>;
   /** Políticas por organização: catálogo padrão e, por org, catálogo efetivo e auditoria (pasta local). */
   getPolicies(): Promise<PoliciesData>;
 }

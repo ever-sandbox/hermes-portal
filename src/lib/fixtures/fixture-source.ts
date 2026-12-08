@@ -3,6 +3,9 @@ import { join } from "node:path";
 import { parseReport } from "@/lib/contracts/validate";
 import { sortRuns } from "@/lib/data/sort";
 import { EMPTY_DELIVERY } from "@/lib/data/delivery";
+import type { MainHealth } from "@/lib/data/main-state";
+import { parseMetrics, type MetricsState } from "@/lib/data/metrics";
+import { parseTrail, type Trail } from "@/lib/data/trail";
 import {
   overlayFile,
   parseAdmins,
@@ -174,6 +177,32 @@ export class FixtureSource implements ReportSource {
     const key = `${org}*${team}`.toLowerCase();
     const entry = Object.entries(members).find(([name]) => name.toLowerCase() === key)?.[1];
     return (entry ?? []).some((member) => member.toLowerCase() === login.toLowerCase());
+  }
+
+  /** `metricas.json` do monorepo (o mesmo `hermes-metricas.json` do artefato). */
+  async getMetrics(monorepo: string): Promise<MetricsState> {
+    const dir = await this.monorepoDir(monorepo);
+    const data = dir ? await readJson<unknown>(join(dir, "metricas.json"), null) : null;
+    if (data === null) return { kind: "missing" };
+    const parsed = parseMetrics(data);
+    return parsed.ok
+      ? { kind: "ok", metrics: parsed.metrics, runUrl: null }
+      : { kind: "invalid", reason: parsed.reason };
+  }
+
+  /** `main.json`: o estado da main já decidido (`{ "red": false }` ou o culpado). */
+  async getMainHealth(monorepo: string): Promise<MainHealth | null> {
+    const dir = await this.monorepoDir(monorepo);
+    return dir ? readJson<MainHealth | null>(join(dir, "main.json"), null) : null;
+  }
+
+  /** `caminhos.json`: `{ "<pr>": "<corpo do comentário do Hermes>" }`. */
+  async getTrail(monorepo: string, pr: number): Promise<Trail | null> {
+    const dir = await this.monorepoDir(monorepo);
+    if (!dir) return null;
+    const bodies = await readJson<Record<string, string>>(join(dir, "caminhos.json"), {});
+    const parsed = parseTrail(bodies[String(pr)] ?? "");
+    return parsed && { ...parsed, updatedAt: null, url: null };
   }
 
   async getPolicies(): Promise<PoliciesData> {

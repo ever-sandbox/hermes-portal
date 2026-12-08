@@ -1,0 +1,3 @@
+{
+  "42": "<!-- hermes:caminho -->\n<h3>Hermes · Caminho até produção</h3>\n<sub><b>Acme</b> · PR #42 · commit a91f0c2</sub>\n\n**código ✅ → dev ✅ → homolog ⏳ → candidata ○ → prod ○**\n\n| Target | Versão |\n|---|---|\n| `checkout-api` | 1.5.0 |\n| `vitrine` | — |\n\n**Próximo passo:** merge manual do PR #46 (qualquer pessoa com acesso de escrita).\n\n---\n<sub>Hermes · atualizado pelo Hermes a cada etapa da entrega</sub>\n"
+}

@@ -11,7 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { Tabs } from "@/components/ui/Tabs";
@@ -22,6 +22,7 @@ import { SecurityLevelTag } from "@/features/security/SecurityPanel";
 import { teamName, teamSlug } from "@/features/teams/derive";
 import { loadReleases } from "@/features/releases/load";
 import { loadTeams } from "@/features/teams/load";
+import { MainRedBanner } from "@/features/trunk/MainRedBanner";
 import type { Monorepo } from "@/lib/data/types";
 import { MONOREPO_SECTIONS, sectionHref, type MonorepoSection } from "@/lib/routes";
 import { loadMonorepo, type MonorepoData } from "./load";
@@ -96,6 +97,9 @@ export async function MonorepoFrame({
   return (
     <>
       <MonorepoHeader data={data} devMode={devMode} />
+      <Suspense fallback={null}>
+        <MainRedBanner monorepo={monorepo} />
+      </Suspense>
       <Tabs
         label={`Seções de ${monorepo.name}`}
         active={section}

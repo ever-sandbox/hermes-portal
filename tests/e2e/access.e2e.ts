@@ -32,16 +32,16 @@ describe("cada pessoa só vê o que lê no GitHub", () => {
     expect(beta.body).toContain("beta/loja");
     expect((await get("/monorepos/beta~loja/runs/2", ANA)).body).toContain("marcabeta");
     expect((await get("/monorepos/loja/targets", ANA)).status).toBe(404);
-    for (const route of appRoutes().filter((r) => r.startsWith("/monorepos/"))) {
+    for (const route of appRoutes().filter((r) => /^\/(monorepos|metricas)\//.test(r))) {
       expect([200, 307], route).toContain((await get(route, ANA)).status);
     }
   });
 
   it("Bia, com os caches quentes, não vê nada do cofre nem da outra org", async () => {
     expect((await get("/monorepos", BIA)).body).toContain("acme~loja");
-    const others = appRoutes().filter((r) => r.startsWith("/monorepos/"));
+    const others = appRoutes().filter((r) => /^\/(monorepos|metricas)\//.test(r));
     const paths = [...others, ...others.map((r) => r.replace("/cofre", "/beta~loja"))];
-    for (const path of ["/monorepos", "/monorepos?q=cofre", ...paths]) {
+    for (const path of ["/monorepos", "/monorepos?q=cofre", "/metricas", ...paths]) {
       for (const headers of [{}, { RSC: "1" }, { RSC: "1", "Next-Router-Prefetch": "1" }]) {
         const reply = await get(path, BIA, headers as Record<string, string>);
         const leak = reply.body.match(/marca(cofre|beta)|acme\/cofre|beta\/loja/)?.[0];
@@ -49,6 +49,7 @@ describe("cada pessoa só vê o que lê no GitHub", () => {
       }
     }
     expect((await get("/monorepos/cofre/targets", BIA)).status).toBe(404);
+    expect((await get("/metricas/cofre", BIA)).status).toBe(404);
   });
 
   it("políticas: quem não é admin recebe 404 sem dados", async () => {

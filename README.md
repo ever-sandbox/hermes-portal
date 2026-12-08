@@ -24,11 +24,26 @@ um monorepo, as seções dele. Os targets são as unidades `apps/`, `libs/`, `se
 | `/monorepos/<repo>/execucoes`        | Execuções do monorepo                                                                                                    |
 | `/monorepos/<repo>/runs/<id>`        | Execução em abas: resumo, árvore, gates (segurança, nível e SBOM), achados, imagens (assinatura)                         |
 | `/monorepos/<repo>/releases`         | Releases do GitHub (candidatas e liberadas)                                                                              |
+| `/metricas`                          | Métricas DORA e trunk-based de cada monorepo (artefato `hermes-metricas`, engine v0.41.0+), com glossário                |
+| `/metricas/<repo>`                   | Métricas do monorepo: mudanças (PR, lead time, linhas, "teria bloqueado") e eventos em produção                          |
 
 Endereços antigos continuam funcionando por redirecionamento: `/monorepos/<repo>?aba=<aba>` vai
 para a seção (mantendo `amb`, `promover`…); `/`, `/times`, `/execucoes` e `/releases` vão para
 `/monorepos` (com `?time=`); `/candidatas` vai para o painel de candidatas em andamento;
 `/targets?monorepo=<repo>` vai para os targets desse monorepo.
+
+Entrega trunk-based (engine v0.40.0 e v0.41.0):
+
+- **Métricas**: o job `metricas` de cada push no branch padrão publica `hermes-metricas.json`; o
+  portal lê o artefato mais novo do branch padrão (mesmos limites do relatório). `null` é "não se
+  sabe" e aparece como "—", nunca 0. Sem o artefato: "engine anterior à v0.41.0".
+- **main vermelha**: se o status `Hermes CI` da ponta do branch padrão falhou (mesma regra do
+  engine: até 10 commits pelo primeiro pai, `pending` é pulado), uma faixa nas páginas do monorepo
+  e na lista diz desde qual commit e como destravar (`git revert`).
+- **Caminho até produção**: a página do PR mostra o comentário `<!-- hermes:caminho -->` que o
+  Hermes mantém no PR de código (só de bot ou de gente da org).
+- **Esperando você**: com login, a matriz de versões e os PRs pendentes destacam o que só anda com
+  uma ação sua (aceite, aprovação de produção ou merge manual), pelas mesmas regras do checklist.
 
 "Meus monorepos" ainda é o filtro de time da URL. O gancho para abrir nos times da pessoa logada é `viewerTeams()` em `src/features/monorepos/attention.ts`.
 

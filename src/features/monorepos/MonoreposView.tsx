@@ -1,9 +1,11 @@
 import { SearchX } from "lucide-react";
+import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { loadGovernance, repoDevModeFor } from "@/features/governance/load";
 import { OverviewBand } from "@/features/overview/OverviewBand";
 import { TeamsNotice } from "@/features/teams/TeamsNotice";
+import { MainRedList } from "@/features/trunk/MainRedBanner";
 import { getBrand } from "@/lib/brand/manifest";
 import { viewerSource } from "@/lib/data";
 import { plural } from "@/lib/format";
@@ -107,6 +109,9 @@ export async function MonoreposView({ filters }: { filters: Filters }) {
         ]}
       />
       <TeamsNotice notice={teamsNotice} />
+      <Suspense fallback={null}>
+        <MainRedList monorepos={inTeams.map((m) => m.monorepo)} />
+      </Suspense>
       <AttentionPanel attention={attentionItems(inTeams)} devModes={devModes} />
       <div className="monorepos-layout">
         <MonorepoFilters
