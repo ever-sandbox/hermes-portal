@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   Boxes,
   Crosshair,
+  Gauge,
   GitPullRequest,
   LayoutDashboard,
   Layers,
@@ -25,6 +26,7 @@ import {
 
 const ICONS: Record<Section, LucideIcon> = {
   monorepos: Boxes,
+  metricas: Gauge,
   politicas: ShieldCheck,
   visao: LayoutDashboard,
   targets: Crosshair,

@@ -1,5 +1,8 @@
 import "server-only";
 import { EMPTY_DELIVERY } from "./delivery";
+import type { MainHealth } from "./main-state";
+import type { MetricsState } from "./metrics";
+import type { Trail } from "./trail";
 import type { WorkflowState } from "./promotion";
 import type {
   DeliveryData,
@@ -66,6 +69,18 @@ export class ScopedSource implements ReportSource {
 
   async getPromoteWorkflow(monorepo: string): Promise<WorkflowState> {
     return (await this.knows(monorepo)) ? this.inner.getPromoteWorkflow(monorepo) : "unknown";
+  }
+
+  async getMetrics(monorepo: string): Promise<MetricsState> {
+    return (await this.knows(monorepo)) ? this.inner.getMetrics(monorepo) : { kind: "missing" };
+  }
+
+  async getMainHealth(monorepo: string): Promise<MainHealth | null> {
+    return (await this.knows(monorepo)) ? this.inner.getMainHealth(monorepo) : null;
+  }
+
+  async getTrail(monorepo: string, pr: number): Promise<Trail | null> {
+    return (await this.knows(monorepo)) ? this.inner.getTrail(monorepo, pr) : null;
   }
 
   /**

@@ -2,6 +2,8 @@ import { Clock, HeartPulse, Image as ImageIcon, Recycle, Users } from "lucide-re
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { MainRedBanner } from "@/features/trunk/MainRedBanner";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel } from "@/components/ui/Panel";
 import { StatCard, StatGrid } from "@/components/ui/StatCard";
@@ -50,6 +52,9 @@ export default async function TargetPage({ params, searchParams }: Props) {
           monorepo <Link href={monorepoHref(monorepo.name)}>{monorepo.name}</Link>
         </span>
       </PageHeader>
+      <Suspense fallback={null}>
+        <MainRedBanner monorepo={monorepo} />
+      </Suspense>
       <StatGrid>
         <StatCard
           label="Saúde"

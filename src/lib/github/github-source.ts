@@ -13,6 +13,9 @@ import type {
   RunRecord,
 } from "@/lib/data/types";
 import { EMPTY_DELIVERY } from "@/lib/data/delivery";
+import type { MainHealth } from "@/lib/data/main-state";
+import type { MetricsState } from "@/lib/data/metrics";
+import type { Trail } from "@/lib/data/trail";
 import { readPoliciesDir } from "@/lib/data/policies-dir";
 import { parseAdmins, parseDevMode, parseRepoDevModeAllowed } from "@/lib/data/parse-delivery";
 import { errorFields, log } from "@/lib/log";
@@ -21,6 +24,7 @@ import { TtlCache, mapLimit } from "./cache";
 import { githubClient } from "./client";
 import type { GitHubConfig } from "./config";
 import { readDelivery, readFile } from "./delivery";
+import { MetricsReader, readMainHealth, readTrail } from "./insights";
 import { readPromoteWorkflow } from "./promote";
 import { readTeamMembership, readTeams } from "./teams";
 import { artifactRefs, artifactUrls, toReleases, type ArtifactRef } from "./mappers";
@@ -60,11 +64,19 @@ export class GitHubSource implements ReportSource {
   private readonly workflows = new TtlCache<WorkflowState>(DELIVERY_TTL_MS);
   /** A aba "Releases" mostra a contagem em toda seção: cache curto para não repetir a chamada. */
   private readonly releases = new TtlCache<Release[]>(DELIVERY_TTL_MS);
+  /** Branch padrão quase nunca muda. */
+  private readonly branches = new TtlCache<string>(GOVERNANCE_TTL_MS);
+  /** Métricas mudam a cada push no branch padrão. */
+  private readonly metrics = new TtlCache<MetricsState>(GOVERNANCE_TTL_MS);
+  private readonly metricsReader: MetricsReader;
+  private readonly mains = new TtlCache<MainHealth | null>(DELIVERY_TTL_MS);
+  private readonly trails = new TtlCache<Trail | null>(DELIVERY_TTL_MS);
 
   constructor(private readonly config: GitHubConfig) {
     this.octokit = githubClient(config.token, "read");
     this.governanceRepo = config.orgRepo;
     this.reports = new ReportCache(this.octokit);
+    this.metricsReader = new MetricsReader(this.octokit);
     const names = monorepoNames(config.repos);
     this.monorepos = config.repos.map((repo) => ({
       name: names.get(repo) ?? repo,
@@ -171,6 +183,30 @@ export class GitHubSource implements ReportSource {
   async isTeamMember(org: string, team: string, login: string): Promise<boolean> {
     const key = `${org}*${team}*${login}`.toLowerCase();
     return this.memberships.get(key, () => readTeamMembership(this.octokit, org, team, login));
+  }
+
+  async getMetrics(monorepo: string): Promise<MetricsState> {
+    const target = this.resolve(monorepo);
+    if (!target) return { kind: "missing" };
+    return this.metrics.get(monorepo, async () => {
+      const branch = await this.branches.get(monorepo, async () => {
+        const { data } = await this.octokit.rest.repos.get({ ...target });
+        return data.default_branch;
+      });
+      return this.metricsReader.read(target, branch);
+    });
+  }
+
+  async getMainHealth(monorepo: string): Promise<MainHealth | null> {
+    const target = this.resolve(monorepo);
+    if (!target) return null;
+    return this.mains.get(monorepo, () => readMainHealth(this.octokit, target));
+  }
+
+  async getTrail(monorepo: string, pr: number): Promise<Trail | null> {
+    const target = this.resolve(monorepo);
+    if (!target) return null;
+    return this.trails.get(`${monorepo}#${pr}`, () => readTrail(this.octokit, target, pr));
   }
 
   /** Catálogo e relatório reais ficam fora do GitHub: só de `HERMES_PORTAL_POLICIES_DIR`. */

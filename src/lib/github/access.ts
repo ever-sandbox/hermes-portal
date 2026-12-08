@@ -74,3 +74,16 @@ export async function isMemberOfAny(
   if (failure) throw failure;
   return false;
 }
+
+/** A pessoa escreve (push) no repositório? Com o token dela; dúvida = não. */
+export async function canWrite(token: string, full: string): Promise<boolean> {
+  const [owner = "", repo = ""] = full.split("/");
+  try {
+    const { data } = await githubClient(token, "user").rest.repos.get({ owner, repo });
+    return data.permissions?.push === true;
+  } catch (error) {
+    if (status(error) === 401)
+      throw new SessionRefusedError("token da sessão recusado pelo GitHub");
+    return false;
+  }
+}

@@ -1,4 +1,4 @@
-import { ExternalLink, GitMerge, Undo2 } from "lucide-react";
+import { ExternalLink, GitMerge, Hand, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusPill } from "@/components/ui/StatusPill";
@@ -8,6 +8,7 @@ import { PrLink } from "@/features/delivery/refs";
 import { targetHref } from "@/lib/routes";
 import type { MatrixCell, MatrixRow } from "./matrix";
 import { VersionWithDigest } from "./VersionBadge";
+import { WAITING_LABEL } from "./waiting";
 
 /** "entrou há 2 dias pelo PR #41" (PR detalhado, ou só o número citado no commit). */
 function EnteredBy({ cell, repo }: { cell: MatrixCell; repo: string }) {
@@ -45,6 +46,11 @@ function Cell({ cell, repo }: { cell: MatrixCell; repo: string }) {
           a caminho: <PrLink pr={cell.incoming} />
         </span>
       )}
+      {cell.waiting && (
+        <StatusPill tone="warn" icon={Hand}>
+          {WAITING_LABEL[cell.waiting]}
+        </StatusPill>
+      )}
     </span>
   );
 }
@@ -81,7 +87,7 @@ export function VersionMatrix({
             </th>
           )}
           {row.cells.map((cell) => (
-            <td key={cell.environment}>
+            <td key={cell.environment} className={cell.waiting ? "cell-waiting" : undefined}>
               <Cell cell={cell} repo={repo} />
             </td>
           ))}

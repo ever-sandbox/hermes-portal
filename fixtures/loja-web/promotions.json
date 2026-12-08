@@ -1,7 +1,7 @@
 [
   {
     "number": 46,
-    "title": "hermes: promover homolog (d400c7e)",
+    "title": "hermes: promover homolog (d400c7e) · etapa 3/5 · checkout-api 1.4.0 → 1.5.0",
     "url": "https://github.com/acme/loja-web/pull/46",
     "kind": "promotion",
     "environment": "homolog",

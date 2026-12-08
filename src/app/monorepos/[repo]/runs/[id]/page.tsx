@@ -2,6 +2,8 @@ import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { MainRedBanner } from "@/features/trunk/MainRedBanner";
 import { StatusBadge } from "@/components/Badge";
 import { Sha } from "@/components/Code";
 import { PageHeader } from "@/components/PageHeader";
@@ -69,6 +71,9 @@ export default async function RunPage({ params, searchParams }: Props) {
         <span className="sep num"> {formatDuration(timeline.durationMs)}</span>
         <span className="sep"> engine {report.engine.version}</span>
       </PageHeader>
+      <Suspense fallback={null}>
+        <MainRedBanner monorepo={monorepo} />
+      </Suspense>
       <RunDevFindings report={report} />
       <ReportTabs report={report} base={base} active={tab} />
       {tab === "resumo" ? (

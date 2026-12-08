@@ -12,6 +12,7 @@ import { PendingPromotions, pendingItems } from "./PendingPromotions";
 import { MergeInfo, PrLink } from "./refs";
 import { getPromoteCapability } from "@/lib/data/dispatch";
 import { promotionPlans } from "@/features/promotion/eligibility";
+import { loadWaiting } from "@/features/promotion/load-waiting";
 import { versionMatrix } from "@/features/promotion/matrix";
 import { PromotionPanel } from "@/features/promotion/PromotionPanel";
 import type { PromotionQuery } from "@/features/promotion/query";
@@ -85,9 +86,10 @@ export async function DeliveryPanel({
   const view = data.delivery;
   const name = data.monorepo.name;
   const focus = focusEnvironment(view, requested);
-  const [governance, capability] = await Promise.all([
+  const [governance, capability, waitingOf] = await Promise.all([
     loadGovernance(),
     getPromoteCapability(data.monorepo),
+    loadWaiting(data),
   ]);
   const configs = view.environments.map((e) => e.config);
   const hrefFor = (env: string) =>
@@ -114,7 +116,7 @@ export async function DeliveryPanel({
           monorepo={name}
           repo={data.monorepo.repo}
           environments={configs.map((c) => ({ name: c.name, production: c.production }))}
-          rows={versionMatrix(view)}
+          rows={versionMatrix(view, undefined, waitingOf)}
         />
       </Panel>
       <PromotionPanel
@@ -130,7 +132,7 @@ export async function DeliveryPanel({
         hint="PRs abertos pelo Hermes e o que falta para cada um entrar (Hermes CI, aprovação, merge)."
       >
         <PendingPromotions
-          items={pendingItems(name, view.pending, configs, view.candidates)}
+          items={pendingItems(name, view.pending, configs, view.candidates, waitingOf)}
           devMode={repoDevModeFor(governance, view.config).effective}
         />
       </Panel>

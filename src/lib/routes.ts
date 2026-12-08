@@ -9,6 +9,9 @@ type Params = Record<string, string | string[] | undefined>;
 export const MONOREPOS_HOME = "/monorepos";
 /** Políticas por organização (só admins): org → monorepos com violação, regras e o detalhe. */
 export const POLICIES_HOME = "/politicas";
+/** Métricas DORA e trunk-based de cada monorepo (artefato `hermes-metricas`, engine v0.41.0). */
+export const METRICS_HOME = "/metricas";
+export const metricsHref = (monorepo: string) => `${METRICS_HOME}/${enc(monorepo)}`;
 export const policyOrgHref = (org: string) => `${POLICIES_HOME}/${enc(org)}`;
 export const policyRepoHref = (org: string, repo: string) =>
   `${policyOrgHref(org)}/repos/${enc(repo)}`;

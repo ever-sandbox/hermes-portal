@@ -1,0 +1,85 @@
+{
+  "repositorio": "acme/frota",
+  "versao": 1,
+  "gerado_em": "2026-12-07T15:20:00Z",
+  "janela": {
+    "dias": 30,
+    "de": "2026-11-07T15:20:00Z",
+    "ate": "2026-12-07T15:20:00Z"
+  },
+  "producao": ["prod"],
+  "dora": {
+    "lead_time": {
+      "mediana": null,
+      "p90": null,
+      "amostras": 0,
+      "unidade": "horas"
+    },
+    "deploys": {
+      "entregas": 2,
+      "por_semana": 0.5
+    },
+    "taxa_falha": {
+      "correcoes": 0,
+      "entregas": 2,
+      "percentual": 0.0
+    },
+    "mttr": {
+      "mediana": null,
+      "p90": null,
+      "amostras": 0,
+      "unidade": "horas"
+    }
+  },
+  "trunk": {
+    "prs": 2,
+    "pr_linhas": {
+      "mediana": 40.0,
+      "p90": 64.0,
+      "amostras": 2,
+      "unidade": "linhas"
+    },
+    "branch_idade": null,
+    "main_verde_percentual": null,
+    "teriam_bloqueado": {
+      "TBD001": 0,
+      "TBD002": 0,
+      "TBD003": 0
+    },
+    "limites": {
+      "branch_idade_max_dias": 3,
+      "pr_linhas_max": 400,
+      "modo": "warn",
+      "main_vermelha": "warn"
+    }
+  },
+  "mudancas": [
+    {
+      "pr": 14,
+      "commit": "9c2f4e1888888888888888888888888888888888",
+      "titulo": "feat: rota alternativa (#14)",
+      "merge": "2026-11-18T10:00:00Z",
+      "producao": null,
+      "lead_time_horas": null,
+      "muda_imagem": true,
+      "linhas": 64,
+      "branch_idade_dias": null,
+      "main_vermelha": null,
+      "teria_bloqueado": []
+    },
+    {
+      "pr": 13,
+      "commit": "0b4e8a1999999999999999999999999999999999",
+      "titulo": "fix: fuso do rastreio (#13)",
+      "merge": "2026-11-17T10:00:00Z",
+      "producao": null,
+      "lead_time_horas": null,
+      "muda_imagem": true,
+      "linhas": 16,
+      "branch_idade_dias": null,
+      "main_vermelha": null,
+      "teria_bloqueado": []
+    }
+  ],
+  "producao_eventos": []
+}

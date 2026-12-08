@@ -4,6 +4,7 @@ import type { MonorepoData } from "@/features/monorepos/load";
 import { getPromoteCapability } from "@/lib/data/dispatch";
 import { targetHref } from "@/lib/routes";
 import { promotionPlans } from "./eligibility";
+import { loadWaiting } from "./load-waiting";
 import { versionMatrix } from "./matrix";
 import { PromotionPanel } from "./PromotionPanel";
 import type { PromotionQuery } from "./query";
@@ -23,7 +24,10 @@ export async function TargetPromotion({
   const view = data.delivery;
   if (!view.targets.includes(target)) return null;
   const name = data.monorepo.name;
-  const capability = await getPromoteCapability(data.monorepo);
+  const [capability, waitingOf] = await Promise.all([
+    getPromoteCapability(data.monorepo),
+    loadWaiting(data),
+  ]);
   return (
     <>
       <Panel
@@ -39,7 +43,7 @@ export async function TargetPromotion({
             name: e.config.name,
             production: e.config.production,
           }))}
-          rows={versionMatrix(view, target)}
+          rows={versionMatrix(view, target, waitingOf)}
           showTarget={false}
         />
       </Panel>
