@@ -67,6 +67,7 @@ export type Gate =
   | "sca"
   | "sbom"
   | "dast";
+export type Seconds = number | null;
 /**
  * Resultado de um check. Ausente, pulado sem motivo ou com zero testes nunca é sucesso.
  *
@@ -227,6 +228,7 @@ export interface GateResult {
   enforcement: Enforcement;
   findings?: Findings1;
   gate: Gate;
+  seconds?: Seconds;
   status: CheckStatus;
   target?: Target1;
 }
