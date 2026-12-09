@@ -9,7 +9,8 @@ import type { NewRepoSpec } from "@/lib/data/new-repo-result";
 export const TIPOS = ["monorepo", "single"] as const;
 export const CATEGORIAS = ["backend", "frontend", "services"] as const;
 export const STACKS = ["dotnet", "java", "angular"] as const;
-export const NIVEIS = ["wood", "bronze", "silver", "gold"] as const;
+/** Níveis de um repositório novo: o engine não aceita `wood` no pedido (hermes-novo.schema.json). */
+export const NIVEIS = ["bronze", "silver", "gold"] as const;
 export const MODOS = ["warn", "block"] as const;
 export const VISIBILIDADES = ["private", "internal"] as const;
 

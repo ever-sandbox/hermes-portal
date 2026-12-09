@@ -33,10 +33,6 @@ export const VISIBILIDADE_TEXT: Record<Visibilidade, { label: string; text: stri
 
 /** O que cada nível liga (a matriz de gates do engine, domain/levels.py). */
 export const NIVEL_TEXT: Record<Nivel, { label: string; text: string }> = {
-  wood: {
-    label: "Wood",
-    text: "O básico: segredos, conformidade e build bloqueiam. Para protótipos.",
-  },
   bronze: {
     label: "Bronze",
     text: "Mais análise estática (SAST) e testes bloqueando; dependências em observação.",

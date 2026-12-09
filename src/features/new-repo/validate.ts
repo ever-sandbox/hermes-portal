@@ -114,6 +114,23 @@ function duplicateIds(draft: Draft, errors: FieldErrors): void {
   });
 }
 
+/** O engine recusa um nome que é target direto e bounded context na mesma categoria. */
+function contextClash(draft: Draft, errors: FieldErrors): void {
+  const direct = new Set(
+    draft.alvos.filter((a) => !a.bc.trim()).map((a) => `${a.categoria}/${a.nome.trim()}`),
+  );
+  draft.alvos.forEach((alvo, index) => {
+    const bc = alvo.bc.trim();
+    if (bc && direct.has(`${alvo.categoria}/${bc}`)) {
+      put(
+        errors,
+        `a${index}_bc`,
+        `${bc} já é um target em ${alvo.categoria}: troque um dos nomes.`,
+      );
+    }
+  });
+}
+
 function targetErrors(draft: Draft): FieldErrors {
   const errors: FieldErrors = {};
   const single = draft.tipo === "single";
@@ -126,7 +143,10 @@ function targetErrors(draft: Draft): FieldErrors {
     );
   }
   draft.alvos.forEach((alvo, index) => alvoErrors(draft, alvo, index, errors));
-  if (!single) duplicateIds(draft, errors);
+  if (!single) {
+    duplicateIds(draft, errors);
+    contextClash(draft, errors);
+  }
   return errors;
 }
 
