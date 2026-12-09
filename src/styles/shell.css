@@ -78,7 +78,7 @@
   text-transform: uppercase;
 }
 
-/* Nome do monorepo aberto, acima das seções dele. */
+/* "Repositório aberto", acima do link para o monorepo. */
 .nav-heading-repo {
   display: block;
   margin-top: var(--space-4);

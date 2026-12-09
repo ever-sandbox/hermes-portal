@@ -1,6 +1,7 @@
 /**
  * Navegação do portal a partir da URL. Tudo é característica de um monorepo: a barra lateral
- * mostra "Monorepos" e, dentro de um monorepo, as seções dele; as migalhas seguem
+ * mostra "Monorepos" e, dentro de um monorepo, um link para ele; as seções ficam só nas abas
+ * da página (UX-P1-03: sem a mesma lista duas vezes). As migalhas seguem
  * Monorepos › <repo> › <seção> › <item>.
  */
 import {
@@ -97,13 +98,21 @@ export function globalNav(isAdmin: boolean): NavItem[] {
   return isAdmin ? [...items, POLICIES_ITEM] : items;
 }
 
-/** Seções do monorepo aberto, na ordem da barra lateral. */
+/** Seções do monorepo aberto, na ordem das abas. */
 export function monorepoNav(monorepo: string): NavItem[] {
   return MONOREPO_SECTIONS.map((s) => ({
     id: s.id,
     href: sectionHref(monorepo, s.id),
     label: s.label,
   }));
+}
+
+/**
+ * O monorepo aberto na barra lateral: um link só, para a visão geral. As seções ficam nas abas
+ * da página e nas migalhas (UX-P1-03).
+ */
+export function monorepoNavItem(monorepo: string): NavItem {
+  return { id: "visao", href: monorepoHref(monorepo), label: monorepo };
 }
 
 function detailCrumb(base: string, kind: string, id: string): Crumb | null {
