@@ -6,6 +6,7 @@ import type { Gate, HermesReport } from "@/lib/contracts";
 import type { SecurityLevel } from "@/lib/data/types";
 import type { SecurityContext } from "./load";
 import { ENFORCEMENT_LABEL } from "@/lib/labels";
+import { gateLabel } from "@/lib/rules";
 import {
   expectedEnforcement,
   GATE_DESCRIPTION,
@@ -44,8 +45,8 @@ function GateCard({
   return (
     <article className="gate-card" aria-labelledby={`gate-${summary.gate}`}>
       <div className="row-between">
-        <h3 className="mono" id={`gate-${summary.gate}`}>
-          {summary.gate}
+        <h3 id={`gate-${summary.gate}`} title={summary.gate}>
+          {gateLabel(summary.gate)}
         </h3>
         {summary.status ? (
           <StatusBadge status={summary.status} />

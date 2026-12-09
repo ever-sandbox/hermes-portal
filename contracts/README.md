@@ -36,3 +36,15 @@ expressa (single repo com exatamente 1 target, Angular sem banco, IDs de target 
 target e bounded context na mesma categoria) ficam em `src/lib/contracts/validate-novo.ts` (servidor)
 e `src/features/new-repo/validate.ts` (passo a passo no wizard). Repositório novo não oferece o
 nível `wood`.
+
+## Nomes das regras e dos gates (`hermes-rules.json`)
+
+`hermes-rules.json` é o nome curto de cada regra (`RULE_TITLE`, em
+`src/hermes/domain/rule_titles.py`) e o rótulo de cada gate (`GATE_LABEL`, em
+`src/hermes/domain/gate_jobs.py`), copiados da tag do engine indicada em `engine_tag`. O portal
+mostra `TBD001 · branch longa` com link para `<HERMES_PORTAL_DOCS_URL>/referencia/regras/#tbd001`,
+o mesmo texto do comentário do PR. Não edite à mão; para atualizar:
+
+```bash
+npm run contracts:rules -- ../hermes-engine hermes/vX.Y.Z
+```
