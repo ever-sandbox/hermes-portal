@@ -36,7 +36,7 @@ const MARKS: Record<string, StageMark> = { "✅": "done", "⏳": "waiting", "○
 const STAGE = /^(.+?) (✅|⏳|○)(?: .*)?$/;
 const PATH_LINE = /^\*\*(.+→.+)\*\*$/;
 const NEXT = /^\*\*Próximo passo:\*\*\s*(.+?)\.?\s*$/;
-const ARRIVED = /^\*\*Chegou a produção\.\*\*/;
+const ARRIVED = /^\*\*Chegou [aà] produção\.\*\*/;
 const VERSION_ROW = /^\| `([^`]+)` \| (.+?) \|$/;
 const KICKER = /commit ([0-9a-f]{7,40})\b/;
 

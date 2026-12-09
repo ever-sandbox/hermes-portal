@@ -16,6 +16,15 @@ export const loadMainHealth = cache(async (monorepo: string): Promise<MainHealth
   }
 });
 
+/**
+ * Começa a ler o estado da main junto com os dados da página. A faixa da main vermelha é
+ * renderizada sem Suspense (nada "salta" depois de pintar a página, UX-P1-12); com a leitura
+ * disparada cedo, a espera é a maior das leituras, não a soma.
+ */
+export function preloadMainHealth(monorepo: string): void {
+  void loadMainHealth(monorepo);
+}
+
 /** Métricas uma vez por requisição; falha da API vira um motivo mostrado na página. */
 export const loadMetrics = cache(async (monorepo: string): Promise<MetricsState> => {
   try {
