@@ -1,12 +1,40 @@
-import { Send, Zap } from "lucide-react";
+import { GitPullRequestArrow, GitPullRequestClosed, Info, Send, Zap } from "lucide-react";
 import { Linkify } from "@/components/ui/Linkify";
 import { Panel } from "@/components/ui/Panel";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Table } from "@/components/ui/Table";
 import type { HermesReport } from "@/lib/contracts";
+import { deliveryLine, type DeliveryKind } from "./delivery-lines";
+
+const ICON: Record<DeliveryKind, typeof Send> = {
+  opened: GitPullRequestArrow,
+  closed: GitPullRequestClosed,
+  smoke: Zap,
+  other: Info,
+};
+
+/** Uma ação de entrega: ícone, frase e, num PR aberto, o link do PR no GitHub. */
+function DeliveryItem({ line }: { line: string }) {
+  const item = deliveryLine(line);
+  const Icon = ICON[item.kind];
+  return (
+    <li className="delivery-item">
+      <Icon size={14} aria-hidden className="delivery-icon" />
+      {item.kind === "other" ? (
+        <Linkify text={item.text} />
+      ) : item.href ? (
+        <a href={item.href} rel="noreferrer" target="_blank">
+          {item.text}
+        </a>
+      ) : (
+        <span>{item.text}</span>
+      )}
+    </li>
+  );
+}
 
 /**
- * O que o `hermes promote` fez neste commit (`delivery`) e os smokes que rodou (`smoke`),
+ * O que o Hermes fez depois deste commit (`delivery`) e os smokes que rodou (`smoke`),
  * gravados pelo engine v0.12+. Relatórios antigos não têm os campos: nada aparece.
  */
 export function DeliveryActions({ report }: { report: HermesReport }) {
@@ -23,9 +51,7 @@ export function DeliveryActions({ report }: { report: HermesReport }) {
         >
           <ul className="item-list">
             {actions.map((line, index) => (
-              <li key={`${index}-${line}`}>
-                <Linkify text={line} />
-              </li>
+              <DeliveryItem key={`${index}-${line}`} line={line} />
             ))}
           </ul>
         </Panel>
