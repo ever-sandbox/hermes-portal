@@ -24,7 +24,7 @@ export type NewRepoSpec = {
     banco: boolean;
     porta: number;
   }>;
-  seguranca: { nivel: "wood" | "bronze" | "silver" | "gold"; modo: "warn" | "block" };
+  seguranca: { nivel: "bronze" | "silver" | "gold"; modo: "warn" | "block" };
   pedido_por: string;
 };
 

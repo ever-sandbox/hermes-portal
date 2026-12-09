@@ -7,6 +7,10 @@
 export type ContentHash = string | null;
 export type Digest = string;
 export type Image = string;
+/**
+ * Papel da imagem publicada: a aplicação do target ou as migrações de banco (ADR 0037).
+ */
+export type ImageKind = "app" | "migration";
 export type Signed = boolean;
 export type Tags = string[];
 export type Target = string;
@@ -158,6 +162,13 @@ export type Versions = VersionInfo[];
  * via the `definition` "CacheStatus".
  */
 export type CacheStatus1 = "reused" | "executed" | "unknown";
+/**
+ * Papel da imagem publicada: a aplicação do target ou as migrações de banco (ADR 0037).
+ *
+ * This interface was referenced by `HermesReportV1`'s JSON-Schema
+ * via the `definition` "ImageKind".
+ */
+export type ImageKind1 = "app" | "migration";
 
 /**
  * Raiz do ``hermes-report.json``.
@@ -188,6 +199,7 @@ export interface Artifact {
   content_hash?: ContentHash;
   digest: Digest;
   image: Image;
+  kind?: ImageKind;
   signed?: Signed;
   tags?: Tags;
   target: Target;

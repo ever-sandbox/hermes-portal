@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- logos vêm do pacote de marca, em tempo de build */
 import Link from "next/link";
 import type { BrandManifest } from "@/lib/brand/brand";
+import { SIDEBAR_ID } from "./keys";
 import { SidebarNav } from "./SidebarNav";
 import { SidebarToggle } from "./Toggles";
 
@@ -21,7 +22,7 @@ function BrandLink({ brand }: { brand: BrandManifest }) {
 
 export function Sidebar({ brand, isAdmin = false }: { brand: BrandManifest; isAdmin?: boolean }) {
   return (
-    <aside className="sidebar" aria-label="Barra lateral">
+    <aside id={SIDEBAR_ID} className="sidebar" aria-label="Barra lateral">
       <div className="sidebar-brand">
         <BrandLink brand={brand} />
       </div>

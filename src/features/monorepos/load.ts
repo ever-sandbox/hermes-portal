@@ -7,6 +7,7 @@ import { EMPTY_DELIVERY } from "@/lib/data/delivery";
 import type { DeliveryData, Monorepo, RunRecord, Team, TeamDirectory } from "@/lib/data/types";
 import { errorFields, log } from "@/lib/log";
 import { loadTeams } from "@/features/teams/load";
+import { loadMainHealth } from "@/features/trunk/load";
 import { summarizeMonorepo, type MonorepoSummary } from "./summary";
 
 export interface MonorepoData {
@@ -43,9 +44,10 @@ async function safeDelivery(monorepo: string): Promise<[DeliveryData, string | n
 
 /** Carrega um monorepo com execuções, overlays, PRs do Hermes, resumo e targets. */
 export async function loadMonorepo(monorepo: Monorepo, teams: Team[]): Promise<MonorepoData> {
-  const [runs, [raw, deliveryError]] = await Promise.all([
+  const [runs, [raw, deliveryError], main] = await Promise.all([
     (await viewerSource()).listRuns(monorepo.name),
     safeDelivery(monorepo.name),
+    loadMainHealth(monorepo.name),
   ]);
   const team = teamFor(monorepo, teams);
   const delivery = deriveDelivery(runs, raw);
@@ -55,7 +57,7 @@ export async function loadMonorepo(monorepo: Monorepo, teams: Team[]): Promise<M
     runs,
     delivery,
     deliveryError,
-    summary: summarizeMonorepo(monorepo, runs, raw, team),
+    summary: summarizeMonorepo(monorepo, runs, raw, team, main),
     targets: listTargets(monorepo.name, team, runs, delivery),
   };
 }

@@ -5,83 +5,139 @@
  */
 
 /**
- * Pedido de repositório novo (hermes novo --spec): o que o portal põe no bloco json da issue de pedido no .github.
+ * Migrações Liquibase (ADR 0037) em infra/database/liquibase/<ID>/.
  */
-export type HermesNovoSpec = {
-  [k: string]: unknown;
-} & {
-  version: 1;
-  tipo: Tipo;
-  /**
-   * Nome do repositório: <bu>-<vertical>-<produto>.
-   */
-  nome: string;
-  produto: Kebab;
-  descricao: string;
-  visibilidade: Visibilidade;
-  times: Times;
-  /**
-   * @minItems 1
-   * @maxItems 20
-   */
-  alvos: Alvo[];
-  seguranca: Seguranca;
-  /**
-   * Login de quem pediu (o portal preenche a partir da sessão).
-   */
-  pedido_por: string;
-};
+export type Banco = boolean;
 /**
- * This interface was referenced by `undefined`'s JSON-Schema
- * via the `definition` "Tipo".
+ * Bounded context: agrupa subtargets em apps/<categoria>/<bc>/<nome>/ (ID <bc>-<nome>). Ignorado no single repo.
  */
-export type Tipo = "monorepo" | "single";
+export type Bc = string | null;
 /**
- * This interface was referenced by `undefined`'s JSON-Schema
- * via the `definition` "Kebab".
+ * Pasta em apps/. Ignorada no single repo.
  */
-export type Kebab = string;
+export type Categoria = "backend" | "frontend" | "services";
 /**
- * This interface was referenced by `undefined`'s JSON-Schema
- * via the `definition` "Visibilidade".
+ * Nome do target (ou do subtarget). Ignorado no single repo.
  */
-export type Visibilidade = "private" | "internal";
+export type Nome = string;
 /**
- * Slug de time do GitHub.
+ * Porta HTTP do contêiner.
+ */
+export type Porta = number;
+/**
+ * Stacks com suporte no MVP. Adicionar uma é mudança de contrato (ADR).
  *
- * This interface was referenced by `undefined`'s JSON-Schema
- * via the `definition` "Slug".
+ * This interface was referenced by `HermesNovoSpec`'s JSON-Schema
+ * via the `definition` "Stack".
  */
-export type Slug = string;
+export type Stack = "dotnet" | "java" | "angular";
+/**
+ * @minItems 1
+ * @maxItems 20
+ */
+export type Alvos = NewRepoTarget[];
+/**
+ * Uma linha sobre o produto.
+ */
+export type Descricao = string;
+/**
+ * Nome do repositório em kebab-case, 3 a 63 caracteres. No monorepo, o padrão recomendado é <bu>-<vertical>-<produto>.
+ */
+export type Nome1 = string;
+/**
+ * Quem pediu (login do GitHub).
+ */
+export type PedidoPor = string;
+/**
+ * Nome em kebab-case (minúsculas, dígitos e hífens; começa com letra).
+ */
+export type Produto = string;
+/**
+ * warn avisa nos gates de segurança; block reprova. Segredos sempre bloqueiam.
+ */
+export type Modo = "warn" | "block";
+/**
+ * Nível de segurança do hermes.yml (nomes do engine: bronze, silver, gold; wood não é oferecido para repositório novo).
+ */
+export type Nivel = "bronze" | "silver" | "gold";
+/**
+ * Padrão: squad-<produto>-lead.
+ */
+export type Lead = string | null;
+/**
+ * Padrão: squad-<produto>-release-manager.
+ */
+export type ReleaseManager = string | null;
+/**
+ * Padrão: squad-<produto>.
+ */
+export type Squad = string | null;
+export type Tipo = "monorepo" | "single";
+export type Version = 1;
+export type Visibilidade = "private" | "internal";
 
 /**
- * This interface was referenced by `undefined`'s JSON-Schema
- * via the `definition` "Times".
+ * Pedido de repositório novo, como o portal o envia.
  */
-export interface Times {
-  squad: Slug;
-  lead: Slug;
-  release_manager: Slug;
+export interface HermesNovoSpec {
+  alvos: Alvos;
+  descricao?: Descricao;
+  nome: Nome1;
+  pedido_por: PedidoPor;
+  produto: Produto;
+  seguranca?: NewRepoSecurity;
+  times?: NewRepoTeams;
+  tipo: Tipo;
+  version: Version;
+  visibilidade?: Visibilidade;
 }
 /**
- * Target. ID = bc ? <bc>-<nome> : <nome>; caminho apps/<categoria>/<bc?>/<nome> (single: raiz, ID root).
+ * Um target do repositório novo.
  *
- * This interface was referenced by `undefined`'s JSON-Schema
- * via the `definition` "Alvo".
+ * This interface was referenced by `HermesNovoSpec`'s JSON-Schema
+ * via the `definition` "NewRepoTarget".
  */
-export interface Alvo {
-  categoria: "backend" | "frontend" | "services";
-  nome: Kebab;
-  bc: Kebab | null;
-  stack: "dotnet" | "java" | "angular";
-  banco: boolean;
-  porta: number;
+export interface NewRepoTarget {
+  banco?: Banco;
+  bc?: Bc;
+  categoria?: Categoria;
+  nome?: Nome;
+  porta?: Porta;
+  stack: Stack;
 }
 /**
- * This interface was referenced by `undefined`'s JSON-Schema
- * via the `definition` "Seguranca".
+ * Nível e modo de segurança iniciais. Os padrões são os seguros para começar.
  */
-export interface Seguranca {
-  nivel: "wood" | "bronze" | "silver" | "gold";
-  modo: "warn" | "block";
+export interface NewRepoSecurity {
+  modo?: Modo;
+  nivel?: Nivel;
+}
+/**
+ * Times do produto. Vazio usa o padrão do monorepo a partir do produto.
+ */
+export interface NewRepoTeams {
+  lead?: Lead;
+  release_manager?: ReleaseManager;
+  squad?: Squad;
+}
+/**
+ * Nível e modo de segurança iniciais. Os padrões são os seguros para começar.
+ *
+ * This interface was referenced by `HermesNovoSpec`'s JSON-Schema
+ * via the `definition` "NewRepoSecurity".
+ */
+export interface NewRepoSecurity1 {
+  modo?: Modo;
+  nivel?: Nivel;
+}
+/**
+ * Times do produto. Vazio usa o padrão do monorepo a partir do produto.
+ *
+ * This interface was referenced by `HermesNovoSpec`'s JSON-Schema
+ * via the `definition` "NewRepoTeams".
+ */
+export interface NewRepoTeams1 {
+  lead?: Lead;
+  release_manager?: ReleaseManager;
+  squad?: Squad;
 }

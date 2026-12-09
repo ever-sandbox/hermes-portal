@@ -5,10 +5,32 @@ import { Sha } from "@/components/Code";
 import { StatCard, StatGrid } from "@/components/ui/StatCard";
 import { Time } from "@/components/ui/Time";
 import type { PullRequestSummary } from "@/features/pull-requests/explain";
+import { plural } from "@/lib/format";
 import { EVENT_LABEL } from "@/lib/labels";
 import { EnvironmentDots, HealthPill, SyncPill } from "./StatusPills";
 import type { MonorepoSummary } from "./summary";
 import { prHref, runHref } from "@/lib/routes";
+
+/** De onde veio a saúde: a main (nunca um PR). */
+function HealthFooter({ summary }: { summary: MonorepoSummary }) {
+  const { latestMain, mainRed, failingPullRequests } = summary;
+  const source =
+    mainRed === true ? (
+      "a main está vermelha"
+    ) : latestMain ? (
+      <>
+        pela última execução na main (<Time iso={latestMain.report.run.started_at} />)
+      </>
+    ) : (
+      "sem execução na main ainda"
+    );
+  if (failingPullRequests === 0) return <>{source}</>;
+  return (
+    <>
+      {source} · {plural(failingPullRequests, "PR com CI vermelho", "PRs com CI vermelho")}
+    </>
+  );
+}
 
 /** Cartões do topo da página do monorepo: saúde, última execução, ambientes e PRs. */
 export function SummaryCards({
@@ -25,7 +47,7 @@ export function SummaryCards({
       <StatCard
         label="Saúde"
         icon={<HeartPulse size={14} aria-hidden />}
-        footer={latest ? "pelo veredito da última execução" : "sem execuções"}
+        footer={<HealthFooter summary={summary} />}
       >
         <HealthPill health={summary.health} />
       </StatCard>

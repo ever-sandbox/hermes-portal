@@ -76,7 +76,9 @@ describe("PR explicado", () => {
   it("resume o monorepo", async () => {
     const monorepo = { name: "estoque", repo: "acme/estoque", description: null };
     const summary = summarizeMonorepo(monorepo, await source.listRuns("estoque"));
-    expect(summary).toMatchObject({ runCount: 2, openPullRequests: 2, health: "degraded" });
+    // Só execuções de PR: a saúde (da main) não se sabe; os PRs vermelhos contam à parte.
+    expect(summary).toMatchObject({ runCount: 2, openPullRequests: 2, health: "unknown" });
+    expect(summary.failingPullRequests).toBeGreaterThan(0);
   });
 });
 

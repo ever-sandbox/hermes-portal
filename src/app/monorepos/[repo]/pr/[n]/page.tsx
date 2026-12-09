@@ -16,6 +16,7 @@ import { requireMonorepo } from "@/features/monorepos/require-monorepo";
 import { runsForPullRequest, splitTargets } from "@/features/pull-requests/explain";
 import { TargetList } from "@/features/pull-requests/TargetList";
 import { REPORT_TABS, ReportTabContent, ReportTabs } from "@/features/runs/ReportTabs";
+import { WhyFailed } from "@/features/runs/WhyFailed";
 import { RunList } from "@/features/runs/RunList";
 import { RunDevFindings } from "@/features/security/DevMode";
 import { loadSecurityContext } from "@/features/security/load";
@@ -103,7 +104,10 @@ export default async function PullRequestPage({ params, searchParams }: Props) {
       <RunDevFindings report={report} />
       <ReportTabs report={report} base={base} active={tab} />
       {tab === "resumo" ? (
-        <PullRequestSummary runs={runs} latest={latest} />
+        <div className="stack">
+          <WhyFailed report={report} />
+          <PullRequestSummary runs={runs} latest={latest} />
+        </div>
       ) : (
         <ReportTabContent report={report} base={base} active={tab} security={security} />
       )}

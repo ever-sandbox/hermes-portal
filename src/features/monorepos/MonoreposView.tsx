@@ -133,7 +133,7 @@ export async function MonoreposView({ filters }: { filters: Filters }) {
           counts={facetCounts(summaries, filters.q)}
           teams={teams}
         />
-        <div>
+        <div className="list-main">
           <div className="monorepos-toolbar">
             <p className="muted num" aria-live="polite">
               {plural(visible.length, "monorepo", "monorepos")} de {summaries.length}
