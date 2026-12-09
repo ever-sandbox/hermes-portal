@@ -23,7 +23,9 @@
         "path": "libs/moeda",
         "stack": "node",
         "selected": false,
-        "reasons": ["só mudaram os manifestos de implantação do target (infra/): eles são conferidos à parte e não pedem build"],
+        "reasons": [
+          "só mudaram os manifestos de implantação do target (infra/): eles são conferidos à parte e não pedem build"
+        ],
         "content_hash": "sha256:6a937d77400cf4c6",
         "cache": "unknown"
       },
@@ -32,7 +34,9 @@
         "path": "apps/checkout-api",
         "stack": "node",
         "selected": false,
-        "reasons": ["só mudaram os manifestos de implantação do target (infra/): eles são conferidos à parte e não pedem build"],
+        "reasons": [
+          "só mudaram os manifestos de implantação do target (infra/): eles são conferidos à parte e não pedem build"
+        ],
         "content_hash": "sha256:d737056eff789f91",
         "cache": "unknown"
       },
@@ -41,7 +45,9 @@
         "path": "apps/vitrine",
         "stack": "node",
         "selected": false,
-        "reasons": ["só mudaram os manifestos de implantação do target (infra/): eles são conferidos à parte e não pedem build"],
+        "reasons": [
+          "só mudaram os manifestos de implantação do target (infra/): eles são conferidos à parte e não pedem build"
+        ],
         "content_hash": "sha256:ec2799bfa04695ef",
         "cache": "unknown"
       }
