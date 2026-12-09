@@ -2,6 +2,7 @@ import { Check, X } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Tone } from "@/lib/labels";
+import { FilterFold } from "./FilterFold";
 import { Dot } from "./StatusPill";
 
 export interface FacetOption {
@@ -43,25 +44,29 @@ export function Facet({ title, options }: { title: string; options: FacetOption[
   );
 }
 
-/** Coluna lateral de filtros, como no Argo CD. `clearHref` aparece quando há filtro ativo. */
+/**
+ * Coluna lateral de filtros, como no Argo CD, recolhível ("Filtros (N)", fechada no celular).
+ * `clearHref` aparece quando há filtro ativo; `active` conta as opções marcadas.
+ */
 export function FilterPanel({
   clearHref,
+  active = 0,
   children,
 }: {
   clearHref: string | null;
+  active?: number;
   children: ReactNode;
 }) {
   return (
     <aside className="filters" aria-label="Filtros">
-      <div className="row-between">
-        <h2 className="filters-title">Filtros</h2>
-        {clearHref && (
-          <Link href={clearHref} className="btn btn-ghost btn-sm">
-            <X size={14} aria-hidden /> Limpar
-          </Link>
-        )}
-      </div>
-      {children}
+      <FilterFold active={active}>
+        <div className="filters-body">{children}</div>
+      </FilterFold>
+      {clearHref && (
+        <Link href={clearHref} className="btn btn-ghost btn-sm filters-clear">
+          <X size={14} aria-hidden /> Limpar
+        </Link>
+      )}
     </aside>
   );
 }

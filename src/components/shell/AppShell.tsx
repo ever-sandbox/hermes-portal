@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { BrandManifest } from "@/lib/brand/brand";
 import { Breadcrumbs } from "./Breadcrumbs";
+import { MenuButton } from "./MenuButton";
 import { SearchBox } from "./SearchBox";
 import { Sidebar } from "./Sidebar";
 import { ThemeToggle } from "./Toggles";
@@ -31,6 +32,7 @@ export function AppShell({
         <Sidebar brand={brand} isAdmin={isAdmin} />
         <div className="app-main">
           <header className="topbar">
+            <MenuButton />
             <Breadcrumbs />
             <div className="topbar-actions">
               <SearchBox />
