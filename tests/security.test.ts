@@ -6,8 +6,10 @@ import {
   devModeFindings,
   expectedEnforcement,
   SECURITY_MATRIX,
+  securityLevelSummary,
   summarizeGate,
 } from "@/lib/security";
+import { gateLabel } from "@/lib/rules";
 
 const source = new FixtureSource("fixtures");
 
@@ -56,5 +58,15 @@ describe("gates da cadeia de suprimentos", () => {
   it("formata a validade do modo dev", () => {
     expect(formatDay("2026-12-31")).toBe("31/12/2026");
     expect(formatDay("x")).toBe("x");
+  });
+});
+
+describe("selo do nível de segurança (UX-P2-04)", () => {
+  it("diz a posição do nível e o que bloqueia ou fica em observação", () => {
+    const silver = securityLevelSummary("silver", gateLabel);
+    expect(silver).toMatch(/^Nível 3 de 4 \(wood → bronze → silver → gold\)\./);
+    expect(silver).toContain("Vulnerabilidades");
+    expect(silver).toMatch(/Em observação: .*SBOM/);
+    expect(securityLevelSummary("gold", gateLabel)).not.toContain("Em observação");
   });
 });

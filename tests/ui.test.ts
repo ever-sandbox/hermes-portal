@@ -5,6 +5,7 @@ import {
   currentMonorepo,
   HOME_ITEM,
   monorepoNav,
+  monorepoNavItem,
 } from "@/components/shell/nav";
 import { findTrigger, trapFocusIndex } from "@/components/ui/focus";
 import { deriveDelivery } from "@/features/delivery/derive";
@@ -151,7 +152,7 @@ describe("navegação", () => {
     expect(activeSection("/monorepos/loja/releases")).toBe("releases");
   });
 
-  it("barra lateral: só Monorepos fora de um monorepo; as seções dele dentro", () => {
+  it("barra lateral: só Monorepos fora de um monorepo; dentro, um link só para ele", () => {
     expect(currentMonorepo("/monorepos")).toBeNull();
     expect(currentMonorepo("/monorepos/loja/runs/1")).toBe("loja");
     expect(HOME_ITEM.href).toBe("/monorepos");
@@ -164,6 +165,12 @@ describe("navegação", () => {
       "/monorepos/loja/execucoes",
       "/monorepos/loja/releases",
     ]);
+    // As seções ficam nas abas; a barra lateral leva à visão geral (UX-P1-03).
+    expect(monorepoNavItem("loja")).toEqual({
+      id: "visao",
+      href: "/monorepos/loja",
+      label: "loja",
+    });
   });
 });
 

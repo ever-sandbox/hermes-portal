@@ -2,6 +2,7 @@ import { Download, ShieldHalf } from "lucide-react";
 import { StatusBadge } from "@/components/Badge";
 import { Panel } from "@/components/ui/Panel";
 import { Tag } from "@/components/ui/StatusPill";
+import { Term } from "@/components/ui/Term";
 import type { Gate, HermesReport } from "@/lib/contracts";
 import type { SecurityLevel } from "@/lib/data/types";
 import type { SecurityContext } from "./load";
@@ -10,6 +11,8 @@ import { gateLabel } from "@/lib/rules";
 import {
   expectedEnforcement,
   GATE_DESCRIPTION,
+  SECURITY_MODE_LABEL,
+  securityLevelSummary,
   summarizeGate,
   SUPPLY_CHAIN_GATES,
   type GateSummary,
@@ -116,11 +119,19 @@ export function SecurityPanel({
   );
 }
 
+/** Selo "segurança silver" com o que o nível exige num balão (UX-P2-04). */
 export function SecurityLevelTag({ level, mode }: { level: SecurityLevel; mode: string | null }) {
+  const modeText = mode && mode !== "block" ? (SECURITY_MODE_LABEL[mode] ?? mode) : null;
+  const summary = securityLevelSummary(level, gateLabel);
+  const label = modeText
+    ? `${summary} Modo ${mode}: gate que falha ${modeText} (segredos e conformidade bloqueiam sempre).`
+    : summary;
   return (
-    <Tag title="seguranca.nivel e seguranca.modo do hermes.yml">
-      <ShieldHalf size={12} aria-hidden /> segurança {level}
-      {mode && mode !== "block" ? ` · ${mode}` : ""}
-    </Tag>
+    <Term label={label}>
+      <Tag>
+        <ShieldHalf size={12} aria-hidden /> segurança {level}
+        {modeText ? ` · ${modeText}` : ""}
+      </Tag>
+    </Term>
   );
 }

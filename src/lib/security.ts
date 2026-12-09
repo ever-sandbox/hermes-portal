@@ -26,6 +26,31 @@ export function expectedEnforcement(gate: Gate, level: SecurityLevel): Enforceme
   return SECURITY_MATRIX[gate][SECURITY_LEVELS.indexOf(level)] ?? X;
 }
 
+/**
+ * O que o nível exige, para o balão do selo "segurança silver" (UX-P2-04): a posição do nível e
+ * os gates que bloqueiam ou ficam em observação, com os nomes do engine.
+ */
+export function securityLevelSummary(level: SecurityLevel, label: (gate: Gate) => string): string {
+  const index = SECURITY_LEVELS.indexOf(level);
+  const gates = Object.keys(SECURITY_MATRIX) as Gate[];
+  const named = (mode: Enforcement) =>
+    gates.filter((g) => SECURITY_MATRIX[g][index] === mode).map(label);
+  const blocking = named(B);
+  const observed = named(O);
+  const parts = [
+    `Nível ${index + 1} de ${SECURITY_LEVELS.length} (${SECURITY_LEVELS.join(" → ")}).`,
+  ];
+  if (blocking.length > 0) parts.push(`Bloqueiam: ${blocking.join(", ")}.`);
+  if (observed.length > 0) parts.push(`Em observação: ${observed.join(", ")}.`);
+  return parts.join(" ");
+}
+
+/** `seguranca.modo` em palavras: `block` é o normal e não aparece no selo. */
+export const SECURITY_MODE_LABEL: Record<string, string> = {
+  observe: "só observa",
+  warn: "só avisa",
+};
+
 export const SECURITY_LEVEL_LABEL: Record<SecurityLevel, string> = {
   wood: "wood",
   bronze: "bronze",

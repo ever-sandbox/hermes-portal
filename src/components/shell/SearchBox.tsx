@@ -3,7 +3,10 @@
 import { Search } from "lucide-react";
 import { useEffect, useRef } from "react";
 
-/** Busca de monorepos (GET em `/?q=`); "/" foca o campo, como no Argo CD. */
+/**
+ * Busca de repositórios pelo nome (GET em `/monorepos?q=`); "/" foca o campo, como no Argo CD.
+ * O texto diz só o que a busca faz: PR, target e commit não entram (UX-P2-09).
+ */
 export function SearchBox() {
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -22,14 +25,14 @@ export function SearchBox() {
     <form role="search" action="/monorepos" className="search">
       <Search size={16} aria-hidden />
       <label htmlFor="busca" className="visually-hidden">
-        Buscar monorepos
+        Buscar repositório pelo nome
       </label>
       <input
         ref={input}
         id="busca"
         name="q"
         type="search"
-        placeholder="Buscar monorepos…"
+        placeholder="Buscar repositório…"
         autoComplete="off"
       />
       <kbd aria-hidden>/</kbd>

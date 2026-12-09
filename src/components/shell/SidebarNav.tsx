@@ -21,7 +21,7 @@ import {
   activeSection,
   currentMonorepo,
   globalNav,
-  monorepoNav,
+  monorepoNavItem,
   type NavItem,
   type Section,
 } from "./nav";
@@ -59,8 +59,8 @@ function NavLink({ item, current }: { item: NavItem; current: boolean }) {
 }
 
 /**
- * Barra lateral: "Monorepos" (a lista), "Políticas" (só admins) e, dentro de um monorepo, as
- * seções dele. Candidatas, execuções e releases são características de cada monorepo.
+ * Barra lateral: "Monorepos" (a lista), "Políticas" (só admins) e, dentro de um monorepo, um
+ * link para ele (as seções ficam nas abas da página, UX-P1-03).
  * `isAdmin` vem do servidor (layout); as páginas de políticas conferem de novo.
  */
 export function SidebarNav({ isAdmin = false }: { isAdmin?: boolean }) {
@@ -77,13 +77,11 @@ export function SidebarNav({ isAdmin = false }: { isAdmin?: boolean }) {
       </ul>
       {monorepo && (
         <>
-          <p className="nav-heading nav-heading-repo truncate" id="nav-monorepo" title={monorepo}>
-            {monorepo}
+          <p className="nav-heading nav-heading-repo" id="nav-monorepo">
+            Repositório aberto
           </p>
           <ul className="nav-group" aria-labelledby="nav-monorepo">
-            {monorepoNav(monorepo).map((item) => (
-              <NavLink key={item.id} item={item} current={item.id === active} />
-            ))}
+            <NavLink item={monorepoNavItem(monorepo)} current={active === "visao"} />
           </ul>
         </>
       )}
