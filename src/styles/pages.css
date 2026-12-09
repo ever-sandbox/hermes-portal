@@ -236,3 +236,18 @@
   background: var(--accent-soft);
   color: var(--text);
 }
+
+/* Regra com nome: `TBD001 · branch longa`, link para a documentação quando houver. */
+.rule-ref {
+  overflow-wrap: anywhere;
+}
+
+.rule-ref-title {
+  font-weight: var(--weight-regular);
+  color: var(--text-muted);
+}
+
+a.rule-ref {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

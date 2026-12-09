@@ -5,6 +5,7 @@ import type { RepoDevModeState } from "@/features/governance/dev-mode";
 import { loadGovernance } from "@/features/governance/load";
 import type { HermesReport } from "@/lib/contracts";
 import { devModeFindings } from "@/lib/security";
+import { RuleRef } from "@/components/ui/RuleRef";
 
 /** `2026-12-31` → `31/12/2026`. */
 export function formatDay(day: string): string {
@@ -118,7 +119,7 @@ export function RunDevFindings({ report }: { report: HermesReport }) {
       <div>
         {findings.map((f) => (
           <p key={`${f.rule_id}-${f.message}`}>
-            <strong className="mono">{f.rule_id}</strong> {f.message}
+            <RuleRef id={f.rule_id} /> {f.message}
           </p>
         ))}
       </div>
