@@ -1,18 +1,20 @@
 /**
- * Pedidos de repositório novo (puro). O portal dispara o `hermes-criar-repo.yml` no repositório da
- * org; o workflow abre uma issue com a etiqueta `hermes-novo-repo`, um admin aceita (`aprovado`),
- * o Hermes cria (`criando` → `pronto`) ou o pedido é recusado (`recusado`). O portal só lê.
+ * Pedidos de repositório novo (puro). O portal abre a issue `hermes: criar <nome>` no repositório
+ * da org, com o pedido num bloco ```json; o workflow `hermes-novo-repo` põe a etiqueta
+ * `hermes-novo-repo` e publica o plano (ou o erro, com `invalido`), um admin comenta `/aprovar`
+ * (`aprovado`), o Hermes cria (`criando` → `pronto`) ou o pedido é recusado (`recusado`).
  */
 
-/** Workflow do repositório da org (`.github`) que recebe o pedido (`workflow_dispatch`). */
-export const NEW_REPO_WORKFLOW = "hermes-criar-repo.yml";
 /** Etiqueta das issues de pedido. */
 export const REQUEST_LABEL = "hermes-novo-repo";
+/** Começo do título da issue de pedido (o workflow reconhece o pedido sem a etiqueta). */
+export const REQUEST_TITLE_PREFIX = "hermes: criar ";
 
-export type RequestState = "pedido" | "aguardando" | "criando" | "pronto" | "recusado";
+export type RequestState = "pedido" | "invalido" | "aguardando" | "criando" | "pronto" | "recusado";
 
 export const REQUEST_STATE_LABEL: Record<RequestState, string> = {
   pedido: "Pedido enviado",
+  invalido: "Pedido inválido",
   aguardando: "Aguardando aceite",
   criando: "Criando",
   pronto: "Pronto",
@@ -99,7 +101,59 @@ export function requestState(open: boolean, labels: readonly string[]): RequestS
   if (has("pronto")) return "pronto";
   if (!open) return "recusado";
   if (has("criando") || has("aprovado")) return "criando";
+  if (has("invalido")) return "invalido";
   return "aguardando";
+}
+
+/** A issue é um pedido? A etiqueta, ou o título (antes de o workflow pôr a etiqueta). */
+export function isRequestIssue(issue: RawIssue): boolean {
+  if (issue.pull_request) return false;
+  return labelNames(issue).includes(REQUEST_LABEL) || issue.title.startsWith(REQUEST_TITLE_PREFIX);
+}
+
+/** Título e corpo da issue de pedido: resumo para gente e o pedido no primeiro bloco ```json. */
+export function newRepoIssue(spec: {
+  tipo: string;
+  nome: string;
+  produto: string;
+  descricao: string;
+  pedido_por: string;
+  alvos: ReadonlyArray<{
+    categoria: string;
+    nome: string;
+    bc: string | null;
+    stack: string;
+    banco: boolean;
+  }>;
+  seguranca: { nivel: string; modo: string };
+}): { title: string; body: string } {
+  const tipo = spec.tipo === "single" ? "single repo" : "monorepo";
+  const alvos = spec.alvos
+    .map((a) => {
+      const id = spec.tipo === "single" ? "root" : a.bc ? `${a.bc}-${a.nome}` : a.nome;
+      return `- \`${id}\`: ${a.stack}${a.banco ? ", com banco" : ""}`;
+    })
+    .join("\n");
+  const body = [
+    `Pedido de ${tipo} feito pelo portal do Hermes por @${spec.pedido_por}.`,
+    "",
+    `- **Repositório:** \`${spec.nome}\``,
+    `- **Produto:** \`${spec.produto}\`${spec.descricao ? `, ${spec.descricao}` : ""}`,
+    `- **Segurança:** nível ${spec.seguranca.nivel}, modo ${spec.seguranca.modo}`,
+    "",
+    "**Targets**",
+    "",
+    alvos,
+    "",
+    "O Hermes confere o pedido e publica o plano aqui. Um admin da plataforma (que não seja quem " +
+      "pediu) comenta `/aprovar` para criar, ou `/recusar <motivo>`.",
+    "",
+    "```json",
+    JSON.stringify(spec, null, 2),
+    "```",
+    "",
+  ].join("\n");
+  return { title: `${REQUEST_TITLE_PREFIX}${spec.nome}`, body };
 }
 
 const str = (value: unknown) => (typeof value === "string" ? value : null);
@@ -192,7 +246,7 @@ export function newRepoUrl(owner: string | null, nome: string | null): string | 
   return owner && nome ? `https://github.com/${owner}/${nome}` : null;
 }
 
-/** Página das execuções do workflow de pedido no repositório da org. */
-export function newRepoWorkflowUrl(repo: string): string {
-  return `https://github.com/${repo}/actions/workflows/${NEW_REPO_WORKFLOW}`;
+/** Issues de pedido no repositório da org. */
+export function requestIssuesUrl(repo: string): string {
+  return `https://github.com/${repo}/issues?q=${encodeURIComponent(`is:issue "${REQUEST_TITLE_PREFIX}"`)}`;
 }

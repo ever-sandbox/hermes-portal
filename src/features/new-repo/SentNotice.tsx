@@ -1,18 +1,15 @@
 import { CircleCheck, ExternalLink, FlaskConical } from "lucide-react";
 import Link from "next/link";
 import { AutoRefresh } from "@/features/promotion/AutoRefresh";
-import { newRepoWorkflowUrl, type RepoRequest } from "@/lib/data/repo-requests";
+import { requestIssuesUrl, type RepoRequest } from "@/lib/data/repo-requests";
 import { requestHref, type SentQuery } from "./routes";
 import { Timeline } from "./Timeline";
 import { sentTimeline } from "./timeline";
 
-function RunLink({ repo, runId }: { repo: string; runId: string | null }) {
-  const href = runId
-    ? `https://github.com/${repo}/actions/runs/${runId}`
-    : newRepoWorkflowUrl(repo);
+function IssuesLink({ repo }: { repo: string }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="row-inline">
-      {runId ? "Ver a execução no GitHub" : "Ver as execuções no GitHub"}
+    <a href={requestIssuesUrl(repo)} target="_blank" rel="noreferrer" className="row-inline">
+      Ver os pedidos no GitHub
       <span className="visually-hidden"> (abre em nova aba)</span>
       <ExternalLink size={12} aria-hidden />
     </a>
@@ -52,17 +49,17 @@ export function SentNotice({
         </h2>
         {sent.simulated ? (
           <p className="row-inline subtle">
-            <FlaskConical size={14} aria-hidden /> Exemplo (fixtures): nada foi disparado de
+            <FlaskConical size={14} aria-hidden /> Exemplo (fixtures): nenhuma issue foi aberta de
             verdade.
           </p>
         ) : (
           <>
             <p className="muted">
-              Em menos de um minuto a issue de aceite aparece aqui; esta página se atualiza sozinha.
+              Em menos de um minuto o pedido aparece aqui; esta página se atualiza sozinha.
             </p>
             {repo && (
               <p>
-                <RunLink repo={repo} runId={sent.runId} />
+                <IssuesLink repo={repo} />
               </p>
             )}
             <AutoRefresh />

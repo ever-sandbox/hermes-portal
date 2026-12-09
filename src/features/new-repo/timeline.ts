@@ -31,18 +31,27 @@ function statusOf(key: RequestState, state: RequestState): MilestoneStatus {
 
 function opening(request: RepoRequest): Milestone[] {
   return [
-    {
-      key: "pedido",
-      label: "Pedido",
-      text: "Feito pelo portal; o Hermes conferiu o spec.",
-      status: "done",
-      at: request.createdAt,
-      actor: request.spec?.pedidoPor ?? request.author,
-    },
+    request.state === "invalido"
+      ? {
+          key: "invalido",
+          label: "Pedido inválido",
+          text: "O pedido não segue o contrato; o erro está na issue. Corrija o corpo da issue ou peça de novo.",
+          status: "failed",
+          at: request.createdAt,
+          actor: request.spec?.pedidoPor ?? request.author,
+        }
+      : {
+          key: "pedido",
+          label: "Pedido",
+          text: "Feito pelo portal; o Hermes conferiu o pedido e publicou o plano na issue.",
+          status: "done",
+          at: request.createdAt,
+          actor: request.spec?.pedidoPor ?? request.author,
+        },
     {
       key: "aguardando",
       label: "Aguardando aceite",
-      text: "Um admin da plataforma comenta /aprovar na issue. Quem pediu não aprova.",
+      text: "Um admin da plataforma comenta /aprovar na issue (ou /recusar <motivo>). Quem pediu não aprova.",
       status: request.state === "recusado" ? "done" : statusOf("aguardando", request.state),
       at: request.createdAt,
       actor: null,
@@ -101,7 +110,7 @@ export function sentTimeline(now: string): Milestone[] {
     {
       key: "pedido",
       label: "Pedido enviado",
-      text: "O Hermes está conferindo o spec e abrindo a issue de aceite.",
+      text: "Issue aberta; o Hermes confere o pedido e publica o plano nela.",
       status: "current",
       at: now,
       actor: null,

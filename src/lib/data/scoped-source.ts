@@ -111,8 +111,8 @@ export class ScopedSource implements ReportSource {
   }
 
   /**
-   * Pedidos moram no repositório da org: quem não o lê não vê pedido algum (nem o próprio; quem
-   * pede precisa de escrita nele, então sempre lê).
+   * Pedidos moram no repositório da org: quem não o lê não vê pedido algum (quem pede abre a
+   * issue nele, então sempre lê).
    */
   async listRepoRequests(): Promise<RepoRequests> {
     const repo = this.inner.governanceRepo;

@@ -3,6 +3,8 @@ import { requestTimeline } from "@/features/new-repo/timeline";
 import { parseSent, pedidoEnviadoHref } from "@/features/new-repo/routes";
 import { parseOrgRepositories } from "@/lib/data/parse-delivery";
 import {
+  isRequestIssue,
+  newRepoIssue,
   parseRequestSpec,
   requestState,
   toRepoRequest,
@@ -11,7 +13,7 @@ import {
 } from "@/lib/data/repo-requests";
 import { createReportSource } from "@/lib/data/source";
 import { FixtureSource } from "@/lib/fixtures/fixture-source";
-import { dispatchNewRepo, readRepoRequests } from "@/lib/github/new-repo";
+import { openNewRepoIssue, readRepoRequests } from "@/lib/github/new-repo";
 
 const issue = (over: Partial<RawIssue> = {}): RawIssue => ({
   number: 7,
@@ -77,12 +79,49 @@ describe("pedidos: estado e spec a partir da issue", () => {
     expect(refused.map((m) => m.status)).toEqual(["done", "done", "failed"]);
   });
 
-  it("aviso de envio: só nome e execução que conferem", () => {
-    const href = pedidoEnviadoHref("fin-pag-pix", { runId: "123", simulated: false });
+  it("depois do envio: o pedido aberto; no exemplo, o aviso com o nome que confere", () => {
+    expect(pedidoEnviadoHref("fin-pag-pix", { issue: 12, simulated: false })).toBe(
+      "/novo/pedidos/12",
+    );
+    const href = pedidoEnviadoHref("fin-pag-pix", { issue: null, simulated: true });
     const query = Object.fromEntries(new URL(href, "http://x").searchParams);
-    expect(parseSent(query)).toEqual({ nome: "fin-pag-pix", runId: "123", simulated: false });
+    expect(parseSent(query)).toEqual({ nome: "fin-pag-pix", simulated: true });
     expect(parseSent({ enviado: "<script>" })).toBeNull();
-    expect(parseSent({ enviado: "fin-x", execucao: "1/../2" })?.runId).toBeNull();
+  });
+
+  it("pedido inválido: estado e linha do tempo com o erro", () => {
+    expect(requestState(true, ["hermes-novo-repo", "invalido"])).toBe("invalido");
+    expect(requestState(true, ["invalido", "criando"])).toBe("criando");
+    const timeline = requestTimeline(toRepoRequest(issue({ labels: ["invalido"] })), []);
+    expect(timeline[0]).toMatchObject({ key: "invalido", status: "failed" });
+  });
+
+  it("issue de pedido: título, resumo e o pedido no primeiro bloco json", () => {
+    const spec = {
+      version: 1,
+      tipo: "monorepo",
+      nome: "fin-pag-pix",
+      produto: "pix",
+      descricao: "Pix.",
+      pedido_por: "ana",
+      alvos: [{ categoria: "backend", nome: "api", bc: "cobranca", stack: "java", banco: true }],
+      seguranca: { nivel: "bronze", modo: "warn" },
+    };
+    const { title, body } = newRepoIssue(spec);
+    expect(title).toBe("hermes: criar fin-pag-pix");
+    expect(body).toContain("@ana");
+    expect(body).toContain("`cobranca-api`: java, com banco");
+    expect(body).toContain("/aprovar");
+    const block = /```json\n([\s\S]*?)\n```/.exec(body)?.[1];
+    expect(JSON.parse(block ?? "")).toEqual(spec);
+    expect(parseRequestSpec(body)?.nome).toBe("fin-pag-pix");
+  });
+
+  it("pedido reconhecido pela etiqueta ou pelo título (antes de o workflow etiquetar)", () => {
+    expect(isRequestIssue(issue())).toBe(true);
+    expect(isRequestIssue(issue({ labels: [] }))).toBe(true);
+    expect(isRequestIssue(issue({ labels: [], title: "outra coisa" }))).toBe(false);
+    expect(isRequestIssue(issue({ pull_request: {} }))).toBe(false);
   });
 
   it("exemplos: quatro pedidos, um em cada estado", async () => {
@@ -130,33 +169,37 @@ const json = (status: number, data: unknown) =>
 describe("GitHub (mock)", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("dispara o hermes-criar-repo.yml na main do repositório da org com o spec em texto", async () => {
-    const calls = mockGitHub((url) => {
-      if (url.includes("/dispatches")) return json(204, null);
-      if (url.includes("/runs"))
-        return json(200, { workflow_runs: [{ id: 55, actor: { login: "ana" } }] });
-      return null;
+  const ISSUE = { title: "hermes: criar fin-pag-pix", body: "corpo" };
+
+  it("abre a issue no repositório da org com a etiqueta, com o token de quem pediu", async () => {
+    const calls = mockGitHub((url, method) =>
+      method === "POST" && url.endsWith("/issues") ? json(201, { number: 31 }) : null,
+    );
+    const result = await openNewRepoIssue("ghu_ana", { owner: "acme", repo: ".github" }, ISSUE);
+    expect(result).toEqual({ ok: true, issue: 31, simulated: false });
+    const [call] = calls;
+    expect(call?.url).toContain("/repos/acme/.github/issues");
+    expect(call?.body).toEqual({ ...ISSUE, labels: ["hermes-novo-repo"] });
+    expect(call?.auth).toBe("token ghu_ana");
+  });
+
+  it("etiqueta recusada: abre de novo sem ela (o workflow etiqueta pelo título)", async () => {
+    const calls = mockGitHub((_url, method) => {
+      if (method !== "POST") return null;
+      return calls.length === 1 ? json(422, { message: "x" }) : json(201, { number: 32 });
     });
-    const spec = '{"version":1}';
-    const result = await dispatchNewRepo(
-      "ghu_ana",
-      { owner: "acme", repo: ".github" },
-      spec,
-      "ana",
-    );
-    expect(result).toEqual({ ok: true, runId: "55", simulated: false });
-    const dispatch = calls.find((c) => c.url.includes("/dispatches"));
-    expect(dispatch?.url).toContain(
-      "/repos/acme/.github/actions/workflows/hermes-criar-repo.yml/dispatches",
-    );
-    expect(dispatch?.body).toEqual({ ref: "main", inputs: { spec } });
-    expect(calls.every((c) => c.auth === "token ghu_ana")).toBe(true);
+    const result = await openNewRepoIssue("t", { owner: "acme", repo: ".github" }, ISSUE);
+    expect(result).toEqual({ ok: true, issue: 32, simulated: false });
+    expect(calls.map((c) => (c.body as { labels: string[] }).labels)).toEqual([
+      ["hermes-novo-repo"],
+      [],
+    ]);
   });
 
   it("erro do GitHub vira código amigável", async () => {
-    mockGitHub((url) => (url.includes("/dispatches") ? json(403, { message: "x" }) : null));
-    const result = await dispatchNewRepo("t", { owner: "acme", repo: ".github" }, "{}", null);
-    expect(result).toEqual({ ok: false, code: "forbidden", status: 403 });
+    mockGitHub((_url, method) => (method === "POST" ? json(404, { message: "x" }) : null));
+    const result = await openNewRepoIssue("t", { owner: "acme", repo: ".github" }, ISSUE);
+    expect(result).toEqual({ ok: false, code: "not-found", status: 404 });
   });
 
   it("lê as issues com a etiqueta e deixa PRs de fora", async () => {

@@ -114,6 +114,14 @@ function repoRead(repo, rest) {
 
 const hermesYml = () => readFileSync("fixtures/estoque/hermes.yml", "utf-8");
 
+/** Issue de pedido de repositório (`POST .../issues`), com o token de quem pediu. */
+function userIssue(user, method, path) {
+  const match = /^\/repos\/([^/]+\/[^/]+)\/issues$/.exec(path);
+  if (!match || method !== "POST") return null;
+  if (!user.repos.includes(match[1])) return missing();
+  return json(201, { number: 4242, html_url: `https://github.com/${match[1]}/issues/4242` });
+}
+
 /** Disparo (`POST .../dispatches`) e a lista de execuções, com o token de quem clicou. */
 function userActions(user, method, path) {
   const match = /^\/repos\/([^/]+\/[^/]+)\/actions\/workflows\/[^/]+\/(dispatches|runs)/.exec(path);
@@ -125,7 +133,7 @@ function userActions(user, method, path) {
 
 function userRead(token, user, path, method) {
   if (path === "/user") return json(200, { login: user.login, avatar_url: "https://a.example/x" });
-  const action = userActions(user, method, path);
+  const action = userIssue(user, method, path) ?? userActions(user, method, path);
   if (action) return action;
   const repo = /^\/repos\/([^/]+\/[^/?]+)$/.exec(path)?.[1];
   if (!repo) return missing();

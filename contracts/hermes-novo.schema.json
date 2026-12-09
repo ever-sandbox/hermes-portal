@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hermes.schemas/hermes-novo.schema.json",
   "title": "HermesNovoSpec",
-  "description": "Pedido de repositório novo (hermes novo --spec): o que o portal envia ao hermes-criar-repo.yml.",
+  "description": "Pedido de repositório novo (hermes novo --spec): o que o portal põe no bloco json da issue de pedido no .github.",
   "type": "object",
   "additionalProperties": false,
   "required": [
