@@ -5,6 +5,7 @@ import { StatusPill } from "@/components/ui/StatusPill";
 import { worstTone } from "@/features/tree/layout";
 import { CACHE_LABEL } from "@/lib/labels";
 import type { Timeline, TimelineTarget } from "./timeline";
+import { gateLabel } from "@/lib/rules";
 
 const CACHE_ICON = { reused: Recycle, executed: Play, unknown: CircleDashed } as const;
 
@@ -25,7 +26,7 @@ function TargetCard({ target }: { target: TimelineTarget }) {
         <ul className="digest-list" aria-label={`Gates de ${target.id}`}>
           {target.gates.map((gate, index) => (
             <li key={`${gate.gate}-${index}`}>
-              <span className="mono">{gate.gate}</span>
+              <span title={gate.gate}>{gateLabel(gate.gate)}</span>
               <StatusBadge status={gate.status} />
             </li>
           ))}

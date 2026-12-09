@@ -21,6 +21,7 @@
     "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "contracts:generate": "tsx scripts/generate-contracts.ts",
     "contracts:check": "tsx scripts/generate-contracts.ts --check",
+    "contracts:rules": "tsx scripts/engine-rules.ts",
     "guard:literals": "tsx scripts/guard-literals.ts",
     "guard:workflows": "tsx scripts/guard-workflows.ts",
     "guard:size": "tsx scripts/guard-size.ts",

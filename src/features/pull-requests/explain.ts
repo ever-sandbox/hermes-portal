@@ -1,6 +1,7 @@
 import type { Finding, GateResult, HermesReport, TargetPlan } from "@/lib/contracts";
 import { checkStatusTone, type Tone } from "@/lib/labels";
 import type { RunRecord } from "@/lib/data/types";
+import { gateLabel } from "@/lib/rules";
 
 export function runsForPullRequest(runs: RunRecord[], prNumber: number): RunRecord[] {
   return runs.filter((run) => run.prNumber === prNumber);
@@ -77,7 +78,7 @@ export interface FixItem {
 export function collectFixes(report: HermesReport): FixItem[] {
   const fromGates = report.gates.flatMap((gate) =>
     (gate.findings ?? []).map((finding) => ({
-      where: gate.target ? `${gate.gate} · ${gate.target}` : gate.gate,
+      where: gate.target ? `${gateLabel(gate.gate)} · ${gate.target}` : gateLabel(gate.gate),
       finding,
     })),
   );
