@@ -34,3 +34,20 @@ export function PageSkeleton() {
     </div>
   );
 }
+
+/** Esqueleto de um painel (título e linhas), para a parte da página que ainda está carregando. */
+export function PanelSkeleton({ rows = 4 }: { rows?: number }) {
+  return (
+    <div className="panel" role="status" aria-live="polite" aria-busy="true">
+      <span className="visually-hidden">Carregando…</span>
+      <div className="panel-header">
+        <Skeleton width={180} height={18} />
+      </div>
+      <div className="panel-body stack">
+        {Array.from({ length: rows }, (_, i) => (
+          <Skeleton key={i} height={44} />
+        ))}
+      </div>
+    </div>
+  );
+}

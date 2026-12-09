@@ -204,3 +204,10 @@ td a:not([class]),
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* Link no meio dos metadados do cabeçalho ("monorepo frota"): sublinhado também. */
+.sep a:not([class]),
+a.sep {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
