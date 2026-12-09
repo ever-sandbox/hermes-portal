@@ -5,6 +5,7 @@ import { Table } from "@/components/ui/Table";
 import type { GateResult } from "@/lib/contracts";
 import { ENFORCEMENT_LABEL } from "@/lib/labels";
 import { groupGates } from "./explain";
+import { gateLabel } from "@/lib/rules";
 
 /** Âncora usada pela árvore: `#repositorio` ou `#target-<id>`. */
 export function gateAnchor(target: string | null | undefined): string {
@@ -31,7 +32,7 @@ export function GateTable({ gates }: { gates: GateResult[] }) {
             <td>
               {index === 0 ? (group.target ?? <span className="muted">repositório</span>) : ""}
             </td>
-            <td className="mono">{gate.gate}</td>
+            <td title={gate.gate}>{gateLabel(gate.gate)}</td>
             <td>{ENFORCEMENT_LABEL[gate.enforcement]}</td>
             <td>
               <StatusBadge status={gate.status} />

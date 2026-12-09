@@ -33,3 +33,15 @@ npm run contracts:generate
 
 O Ajv roda em modo estrito: `if`/`then` precisam declarar `type`. As regras que um schema não
 expressa (IDs de target únicos) ficam em `src/features/new-repo/validate.ts`.
+
+## Nomes das regras e dos gates (`hermes-rules.json`)
+
+`hermes-rules.json` é o nome curto de cada regra (`RULE_TITLE`, em
+`src/hermes/domain/rule_titles.py`) e o rótulo de cada gate (`GATE_LABEL`, em
+`src/hermes/domain/gate_jobs.py`), copiados da tag do engine indicada em `engine_tag`. O portal
+mostra `TBD001 · branch longa` com link para `<HERMES_PORTAL_DOCS_URL>/referencia/regras/#tbd001`,
+o mesmo texto do comentário do PR. Não edite à mão; para atualizar:
+
+```bash
+npm run contracts:rules -- ../hermes-engine hermes/vX.Y.Z
+```

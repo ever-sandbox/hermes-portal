@@ -12,6 +12,7 @@ import { prHref, runHref } from "@/lib/routes";
 import type { DeliveryCell } from "@/features/delivery/derive";
 import { BuildRef, OriginRef, PrLink, SmokeRef } from "@/features/delivery/refs";
 import type { TargetHistoryEntry } from "./derive";
+import { gateLabel } from "@/lib/rules";
 
 /** Digest do target em cada ambiente e por quê (build, PR, merge, aprovação, smoke). */
 export function TargetEnvironmentsTable({
@@ -111,7 +112,7 @@ export function TargetHistoryTable({
                 ? "—"
                 : gates.map((gate, index) => (
                     <span key={`${gate.gate}-${index}`} className="row" title={gate.gate}>
-                      <span className="subtle mono">{gate.gate}</span>
+                      <span className="subtle">{gateLabel(gate.gate)}</span>
                       <StatusBadge status={gate.status} />
                     </span>
                   ))}

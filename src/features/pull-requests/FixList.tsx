@@ -3,6 +3,7 @@ import { StatusPill, Tag } from "@/components/ui/StatusPill";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SEVERITY_LABEL, severityTone } from "@/lib/labels";
 import type { FixItem } from "./explain";
+import { RuleRef } from "@/components/ui/RuleRef";
 
 export function FixList({ items }: { items: FixItem[] }) {
   if (items.length === 0) {
@@ -20,7 +21,7 @@ export function FixList({ items }: { items: FixItem[] }) {
             <StatusPill tone={severityTone(finding.severity)}>
               {SEVERITY_LABEL[finding.severity]}
             </StatusPill>
-            <code className="item-title">{finding.rule_id}</code>
+            <RuleRef id={finding.rule_id} className="item-title" />
             <Tag>{where}</Tag>
             {finding.waivable === false && (
               <Tag title="Não pode ser dispensado por waiver">não dispensável</Tag>
