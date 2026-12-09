@@ -100,6 +100,16 @@ export function legacyTabHref(monorepo: string, query: Params): string | null {
 export type LegacyGlobalPage =
   "/" | "/times" | "/targets" | "/candidatas" | "/execucoes" | "/releases";
 
+/** Aviso mostrado na lista para quem chegou por uma página antiga (`?de=`). */
+export const LEGACY_NOTICE: Readonly<Record<string, string>> = {
+  execucoes: "As execuções agora ficam dentro de cada repositório: abra um e vá em Execuções.",
+  releases: "As releases agora ficam dentro de cada repositório: abra um e vá em Releases.",
+  targets: "Os targets agora ficam dentro de cada repositório: abra um e vá em Targets.",
+  times: "Os times agora aparecem como filtro nesta lista e no cabeçalho de cada repositório.",
+  candidatas:
+    "As candidatas em andamento estão no painel abaixo e na seção Candidatas de cada repositório.",
+};
+
 /** Ancoragem do painel de candidatas em andamento na página de monorepos. */
 export const CANDIDATES_PANEL_ID = "candidatas-em-andamento";
 
@@ -115,7 +125,10 @@ function onlyValue(value: string | string[] | undefined): string | null {
  */
 export function legacyGlobalHref(page: LegacyGlobalPage, query: Params): string {
   const extra = Object.keys(query).filter((key) => key !== "time" && key !== "q");
-  const home = withQuery(MONOREPOS_HOME, keep(query, extra));
+  const params = keep(query, extra);
+  // `?de=execucoes`: a lista explica para onde a página antiga foi (sem sumir em silêncio).
+  if (page !== "/") params.set("de", page.slice(1));
+  const home = withQuery(MONOREPOS_HOME, params);
   const monorepo = page === "/targets" ? onlyValue(query.monorepo) : null;
   if (monorepo) return withQuery(targetsHref(monorepo), keep(query, ["monorepo", "time"]));
   if (page === "/candidatas") return `${home}#${CANDIDATES_PANEL_ID}`;

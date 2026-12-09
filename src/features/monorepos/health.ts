@@ -8,7 +8,7 @@ export type Health = "healthy" | "degraded" | "unknown";
 export const HEALTH_LABEL: Record<Health, string> = {
   healthy: "Saudável",
   degraded: "Degradado",
-  unknown: "Desconhecido",
+  unknown: "Sem execuções",
 };
 
 export const HEALTH_TONE: Record<Health, Tone> = {

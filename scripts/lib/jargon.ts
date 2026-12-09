@@ -7,10 +7,20 @@
 export const JARGON: ReadonlyArray<{ term: string; pattern: RegExp; use: string }> = [
   { term: "--why", pattern: /--why\b/i, use: "o que mudou e o que depende disso" },
   { term: "hermes promote", pattern: /hermes promote/i, use: "o que o Hermes fez" },
-  { term: "wave", pattern: /\bwaves?\b/i, use: "etapa / ordem de execução" },
+  { term: "wave", pattern: /\bwaves?\b/i, use: "onda (grupo de targets do plano)" },
   { term: "overlay", pattern: /\boverlays?\b/i, use: "repositório de implantação" },
   { term: "promove_de", pattern: /promove_de/i, use: "vem de" },
   { term: "modo_dev", pattern: /modo_dev/i, use: "modo desenvolvimento" },
+  // Termos oficiais (hermes-docs, tools/termos.json, "proibidos"): o portal fala como a documentação.
+  { term: "alvo", pattern: /\balvos?\b/i, use: "target" },
+  { term: "trilha", pattern: /\btrilhas?\b/i, use: "caminho até produção" },
+  { term: "isenção", pattern: /\bisenç(ão|ões)\b/i, use: "waiver" },
+  { term: "pós-morte", pattern: /\bpós-morte\b/i, use: "pós-mortem" },
+  {
+    term: "o autor não conta",
+    pattern: /o autor não conta|nunca o autor|que não seja o autor/i,
+    use: "exceto quem abriu o PR",
+  },
 ];
 
 /** Arquivos de interface verificados. */

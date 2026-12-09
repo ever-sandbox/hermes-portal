@@ -3,7 +3,7 @@ import type { Tone } from "@/lib/labels";
 
 /**
  * Regras de aprovação do engine (services/approvals.py), em leitura: produção precisa de
- * APPROVED de um aprovador permitido que não seja o autor; no modo dev, a etiqueta
+ * APPROVED de um aprovador permitido, exceto quem abriu o PR; no modo dev, a etiqueta
  * `hermes:aprovado` também vale e o autor pode aprovar a própria promoção.
  */
 export function validApprovals(
@@ -72,7 +72,9 @@ function approvalRequirement(
     };
   }
   const who = env.approvers.length > 0 ? env.approvers.join(", ") : "um revisor";
-  const hint = devMode ? " ou a etiqueta hermes:aprovado (modo dev)" : "; o autor não conta";
+  const hint = devMode
+    ? " ou a etiqueta hermes:aprovado (modo dev)"
+    : "; vale qualquer aprovador, exceto quem abriu o PR";
   return {
     id: "approval",
     tone: "bad",
@@ -94,7 +96,9 @@ function acceptanceRequirement(
   }
   const allowed = acceptorsOf(env);
   const who = allowed.length > 0 ? allowed.join(", ") : "um revisor";
-  const hint = devMode ? " ou a etiqueta hermes:aprovado (modo dev)" : "; o autor não conta";
+  const hint = devMode
+    ? " ou a etiqueta hermes:aprovado (modo dev)"
+    : "; vale qualquer aprovador, exceto quem abriu o PR";
   return {
     id: "acceptance",
     tone: "bad",

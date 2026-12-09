@@ -90,7 +90,10 @@ describe("filtros de monorepos", () => {
       sync: ["pending"],
       team: [],
       view: "list",
+      all: false,
     });
+    expect(parseFilters({ escopo: "todos" }).all).toBe(true);
+    expect(toggleHref(parseFilters({}), { all: true })).toBe("/monorepos?escopo=todos");
     expect(toggleHref(filters, { health: [], team: ["vendas"] })).toBe(
       "/monorepos?q=loja&time=vendas&sync=pending&ver=lista",
     );
@@ -184,15 +187,19 @@ describe("rotas antigas", () => {
   it("páginas globais vão para a lista de monorepos (ou para dentro do monorepo)", () => {
     expect(legacyGlobalHref("/", {})).toBe("/monorepos");
     expect(legacyGlobalHref("/", { time: "vendas", x: "1" })).toBe("/monorepos?time=vendas");
-    expect(legacyGlobalHref("/times", {})).toBe("/monorepos");
-    expect(legacyGlobalHref("/execucoes", {})).toBe("/monorepos");
-    expect(legacyGlobalHref("/releases", { q: "loja" })).toBe("/monorepos?q=loja");
-    expect(legacyGlobalHref("/candidatas", {})).toBe("/monorepos#candidatas-em-andamento");
-    expect(legacyGlobalHref("/targets", { time: "vendas" })).toBe("/monorepos?time=vendas");
+    expect(legacyGlobalHref("/times", {})).toBe("/monorepos?de=times");
+    expect(legacyGlobalHref("/execucoes", {})).toBe("/monorepos?de=execucoes");
+    expect(legacyGlobalHref("/releases", { q: "loja" })).toBe("/monorepos?q=loja&de=releases");
+    expect(legacyGlobalHref("/candidatas", {})).toBe(
+      "/monorepos?de=candidatas#candidatas-em-andamento",
+    );
+    expect(legacyGlobalHref("/targets", { time: "vendas" })).toBe(
+      "/monorepos?time=vendas&de=targets",
+    );
     expect(legacyGlobalHref("/targets", { monorepo: "loja", stack: "go", time: "vendas" })).toBe(
       "/monorepos/loja/targets?stack=go",
     );
-    expect(legacyGlobalHref("/targets", { monorepo: "loja,frota" })).toBe("/monorepos");
+    expect(legacyGlobalHref("/targets", { monorepo: "loja,frota" })).toBe("/monorepos?de=targets");
   });
 
   it("rotas novas das seções", () => {

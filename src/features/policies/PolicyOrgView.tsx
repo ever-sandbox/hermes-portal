@@ -41,7 +41,7 @@ function TargetsPanel({ org, groups }: { org: string; groups: TargetGroup[] }) {
   );
 }
 
-const HEAD_TARGETS = ["Alvo", "Regras violadas", "Achados"];
+const HEAD_TARGETS = ["Onde", "Regras violadas", "Achados"];
 const HEAD_REPOS = ["Repositório", "Regras violadas", "Achados", "DEVE", "DEVERIA"];
 
 function ReposPanel({ org, repos }: { org: string; repos: RepoViolations[] }) {

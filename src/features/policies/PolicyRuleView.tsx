@@ -38,7 +38,7 @@ function Findings({ org, row }: { org: string; row: PolicyRow }) {
   }
   const groups = groupByTarget([row], true).sort((a, b) => a.target.localeCompare(b.target));
   return (
-    <Table caption={`Achados de ${row.id} por alvo`} head={["Alvo", "Mensagens"]}>
+    <Table caption={`Achados de ${row.id} por lugar`} head={["Onde", "Mensagens"]}>
       {groups.map((group) => (
         <tr key={group.target}>
           <th scope="row">

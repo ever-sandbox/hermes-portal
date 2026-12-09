@@ -24,7 +24,9 @@ export const KIND_LABEL: Record<PromotionPullRequest["kind"], string> = {
   candidate: "candidata",
 };
 
-const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+/** Primeira letra minúscula, menos em nome próprio ("Hermes CI vermelho"). */
+const lower = (text: string) =>
+  text.startsWith("Hermes") ? text : text.charAt(0).toLowerCase() + text.slice(1);
 
 /**
  * Resumo do que falta para o PR entrar, dizendo quem age: "pronto: falta o merge (quem tem
