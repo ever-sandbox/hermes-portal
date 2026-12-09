@@ -59,7 +59,8 @@ function goTo(draft: Draft, target: number): Outcome {
 function editTargets(draft: Draft, action: string): Outcome | null {
   if (action === "adicionar" && draft.tipo === "monorepo" && draft.alvos.length < MAX_ALVOS) {
     const alvos = [...draft.alvos, newAlvo(draft.alvos)];
-    return { kind: "redirect", href: stepHref({ ...draft, alvos }, 3, `alvo-${alvos.length - 1}`) };
+    const last = alvos.length - 1;
+    return { kind: "redirect", href: stepHref({ ...draft, alvos }, 3, `alvo-${last}`) };
   }
   const removed = /^remover:(\d{1,2})$/.exec(action);
   if (removed && draft.alvos.length > 1) {

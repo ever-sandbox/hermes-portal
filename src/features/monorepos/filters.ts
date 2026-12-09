@@ -11,6 +11,8 @@ export interface MonorepoFilters {
   /** Slugs de time (`sem-time` para monorepos sem dono declarado). */
   team: string[];
   view: MonorepoViewMode;
+  /** `?escopo=todos`: todos os repositórios, não só os dos times de quem está vendo. */
+  all: boolean;
 }
 
 type Params = Record<string, string | string[] | undefined>;
@@ -41,6 +43,7 @@ export function parseFilters(params: Params): MonorepoFilters {
     sync: list(params.sync, SYNCS),
     team: [...new Set(values(params.time).filter((slug) => SLUG.test(slug)))],
     view: params.ver === "lista" ? "list" : "tiles",
+    all: firstParam(params.escopo) === "todos",
   };
 }
 
@@ -91,6 +94,7 @@ export function toggleHref(filters: MonorepoFilters, patch: Partial<MonorepoFilt
   if (next.health.length) params.set("saude", next.health.join(","));
   if (next.sync.length) params.set("sync", next.sync.join(","));
   if (next.view === "list") params.set("ver", "lista");
+  if (next.all) params.set("escopo", "todos");
   const query = params.toString();
   return query ? `${MONOREPOS_PATH}?${query}` : MONOREPOS_PATH;
 }

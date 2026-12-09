@@ -189,7 +189,7 @@ export function layoutPlan(report: HermesReport): TreeLayout {
   let previousWave: TreeNode[] = [];
   report.plan.waves.forEach((wave, waveIndex) => {
     const column = waveIndex + 1;
-    columns.push({ label: `Etapa ${column}`, x: columnX(column) });
+    columns.push({ label: `Onda ${column}`, x: columnX(column) });
     let y = top;
     const current: TreeNode[] = [];
     for (const id of wave) {

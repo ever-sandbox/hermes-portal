@@ -3,8 +3,8 @@ import type { CacheStatus, CheckStatus, Enforcement, Event, Severity } from "@/l
 export type Tone = "ok" | "bad" | "warn" | "neutral";
 
 export const CHECK_STATUS_LABEL: Record<CheckStatus, string> = {
-  passed: "aprovado",
-  failed: "reprovado",
+  passed: "passou",
+  failed: "reprovou",
   error: "erro",
   "skipped:not-applicable": "pulado (não se aplica)",
   "skipped:not-selected": "pulado (não selecionado)",

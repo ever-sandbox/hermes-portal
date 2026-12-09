@@ -4,19 +4,7 @@ import type { CandidateState } from "@/features/releases/candidates";
 import { teamSlug } from "@/features/teams/derive";
 import type { MonorepoData } from "./load";
 
-/**
- * "Meus monorepos": os times que definem o escopo da lista quando a URL não traz `?time=`.
- *
- * TODO(login): o login com GitHub (OAuth) está desligado por enquanto. Quando ligar, devolver
- * aqui os slugs dos times da pessoa logada (sessão + `GET /user/teams`), para a lista e o painel
- * "Precisa de atenção" abrirem já nos monorepos dela. Hoje não há identidade: o escopo padrão é
- * vazio (todos os monorepos) e o filtro de time da URL manda.
- */
-export async function viewerTeams(): Promise<string[]> {
-  return [];
-}
-
-/** Times do escopo: o filtro da URL, senão os times de quem está vendo. */
+/** Times do escopo: o filtro de time da URL, senão os times de quem está vendo ("Meus"). */
 export function teamScope(fromUrl: string[], viewer: string[]): string[] {
   return fromUrl.length > 0 ? fromUrl : viewer;
 }

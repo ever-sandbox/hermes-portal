@@ -78,7 +78,7 @@ function RuleRow({ org, row }: { org: string; row: PolicyRow }) {
   );
 }
 
-const HEAD = ["Regra", "Título", "Nível", "Modo (atual → alvo)", "Status", "Achados"];
+const HEAD = ["Regra", "Título", "Nível", "Modo (atual → pretendido)", "Status", "Achados"];
 
 /** `/politicas/<org>/regras`: resumo por status e as regras da org agrupadas por domínio. */
 export function PolicyRulesView({

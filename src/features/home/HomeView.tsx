@@ -13,14 +13,7 @@ import { viewerSource } from "@/lib/data";
 import { MONOREPOS_HOME } from "@/lib/routes";
 import { FirstSteps } from "./FirstSteps";
 import { FirstVisit } from "./FirstVisit";
-import { myTeams, type MyTeams } from "./my-teams";
-
-/** Uma frase sobre de onde vem a lista "Meus repositórios". */
-function scopeNote(mine: MyTeams, filtered: boolean): string {
-  if (!mine.login) return "Sem login com GitHub, o portal não sabe quem você é: mostramos todos.";
-  if (!filtered) return "Você não está em nenhum time dono de repositório: mostramos todos.";
-  return `Dos seus times: ${mine.teams.map((t) => t.name).join(", ")}.`;
-}
+import { myTeams, scopeNote } from "./my-teams";
 
 /**
  * Início do portal: o que é o Hermes, a faixa de primeira visita, as entradas para criar

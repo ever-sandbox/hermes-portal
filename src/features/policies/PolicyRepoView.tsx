@@ -9,7 +9,7 @@ import type { RepoViolations } from "./findings";
 import type { OrgState } from "./load";
 import { LevelPill, ModeText, PoliciesHeader, PoliciesNotice } from "./PolicyBits";
 
-const HEAD = ["Regra", "Título", "Nível", "Modo (atual → alvo)", "Mensagens"];
+const HEAD = ["Regra", "Título", "Nível", "Modo (atual → pretendido)", "Mensagens"];
 
 function HitsTable({ org, repo }: { org: string; repo: RepoViolations }) {
   return (

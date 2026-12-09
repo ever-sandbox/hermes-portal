@@ -36,3 +36,10 @@ export async function myTeams(source: ReportSource, teams: Team[]): Promise<MyTe
   const checks = await Promise.all(teams.map((t) => member(source, t, session.login)));
   return { login: session.login, teams: teams.filter((_, i) => checks[i]) };
 }
+
+/** Uma frase sobre de onde vem a lista "Meus repositórios". */
+export function scopeNote(mine: MyTeams, filtered: boolean): string {
+  if (!mine.login) return "Sem login com GitHub, o portal não sabe quem você é: mostramos todos.";
+  if (!filtered) return "Você não está em nenhum time dono de repositório: mostramos todos.";
+  return `Dos seus times: ${mine.teams.map((t) => t.name).join(", ")}.`;
+}

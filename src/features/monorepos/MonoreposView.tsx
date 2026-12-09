@@ -1,4 +1,4 @@
-import { Plus, SearchX } from "lucide-react";
+import { Info, Plus, SearchX } from "lucide-react";
 import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -10,7 +10,9 @@ import { MainRedList } from "@/features/trunk/MainRedBanner";
 import { getBrand } from "@/lib/brand/manifest";
 import { viewerSource } from "@/lib/data";
 import { plural } from "@/lib/format";
-import { attentionItems, inScope, teamScope, viewerTeams } from "./attention";
+import { LEGACY_NOTICE } from "@/lib/routes";
+import { myTeams, scopeNote } from "@/features/home/my-teams";
+import { attentionItems, inScope, teamScope } from "./attention";
 import { AttentionPanel } from "./AttentionPanel";
 import {
   HEALTHS,
@@ -24,6 +26,7 @@ import { loadPortal } from "./load";
 import { MonorepoFilters } from "./MonorepoFilters";
 import { MonorepoRows } from "./MonorepoRows";
 import { MonorepoTiles } from "./MonorepoTiles";
+import { ScopeToggle } from "./ScopeToggle";
 import { ViewToggle } from "./ViewToggle";
 
 const NEW_MONOREPO = "/novo/monorepo";
@@ -79,12 +82,27 @@ function NoResults({ filters, kind }: { filters: Filters; kind: keyof typeof NOT
  * lista em blocos ou linhas, com filtros laterais. O resto (targets, ambientes, candidatas,
  * execuções, releases) mora dentro de cada monorepo.
  */
-export async function MonoreposView({ filters }: { filters: Filters }) {
-  const [{ teams, monorepos, teamsOrigin, teamsNotice }, governance, viewer] = await Promise.all([
+/** Quem chegou por uma página antiga (`?de=execucoes`) fica sabendo para onde ela foi. */
+function LegacyNotice({ from }: { from: string }) {
+  const text = LEGACY_NOTICE[from];
+  if (!text) return null;
+  return (
+    <div className="notice notice-info" role="status">
+      <Info size={16} aria-hidden />
+      <p>{text}</p>
+    </div>
+  );
+}
+
+export async function MonoreposView({ filters, from = "" }: { filters: Filters; from?: string }) {
+  const [{ teams, monorepos, teamsOrigin, teamsNotice }, governance, source] = await Promise.all([
     loadPortal(),
     loadGovernance(),
-    viewerTeams(),
+    viewerSource(),
   ]);
+  const mine = await myTeams(source, teams);
+  const hasTeams = mine.teams.length > 0;
+  const viewer = filters.all ? [] : mine.teams.map((t) => t.slug);
   const scope = teamScope(filters.team, viewer);
   const scoped = { ...filters, team: scope };
   const summaries = monorepos.map((m) => m.summary);
@@ -94,8 +112,8 @@ export async function MonoreposView({ filters }: { filters: Filters }) {
     monorepos.map((m) => [m.monorepo.name, repoDevModeFor(governance, m.delivery.config)]),
   );
   const now = Date.now();
-  const { kind } = await viewerSource();
-  const source = kind === "github" ? "GitHub" : "exemplos locais";
+  const { kind } = source;
+  const origin = kind === "github" ? "GitHub" : "exemplos locais";
   const admin = await isAdmin();
   return (
     <div className="stack">
@@ -103,7 +121,7 @@ export async function MonoreposView({ filters }: { filters: Filters }) {
         brand={getBrand()}
         title="Monorepos"
         subtitle="Cada monorepo agrupa targets, ambientes, candidatas e execuções."
-        info={admin ? `Fonte dos dados: ${source} · ${TEAMS_ORIGIN[teamsOrigin]}` : undefined}
+        info={admin ? `Fonte dos dados: ${origin} · ${TEAMS_ORIGIN[teamsOrigin]}` : undefined}
         actions={
           <>
             <ButtonLink href={NEW_MONOREPO} variant="primary">
@@ -122,6 +140,8 @@ export async function MonoreposView({ filters }: { filters: Filters }) {
           })),
         ]}
       />
+      <LegacyNotice from={from} />
+      <ScopeToggle filters={filters} hasTeams={hasTeams} note={scopeNote(mine, hasTeams)} />
       <TeamsNotice notice={teamsNotice} />
       <Suspense fallback={null}>
         <MainRedList monorepos={inTeams.map((m) => m.monorepo)} />
