@@ -1,7 +1,7 @@
 # Contratos
 
 `hermes-report.schema.json` é uma cópia fiel do schema publicado pelo `hermes-engine` na tag
-**`hermes/v0.43.1`** (`schemas/hermes-report.schema.json`, gerado a partir de
+**`hermes/v0.45.0`** (`schemas/hermes-report.schema.json`, gerado a partir de
 `src/hermes/contracts/report.py`). Não edite à mão.
 
 Para atualizar:
@@ -21,7 +21,7 @@ Para atualizar:
 
 `hermes-novo.schema.json` é o contrato do `hermes novo --spec` (o que o wizard "Criar monorepo" /
 "Criar single repo" põe no bloco ```json da issue de pedido no `.github`). É uma cópia fiel de
-`schemas/hermes-novo.schema.json` da mesma tag **`hermes/v0.43.1`** do `hermes-engine`, atualizada
+`schemas/hermes-novo.schema.json` da mesma tag **`hermes/v0.45.0`** do `hermes-engine`, atualizada
 pelo mesmo processo acima:
 
 ```bash

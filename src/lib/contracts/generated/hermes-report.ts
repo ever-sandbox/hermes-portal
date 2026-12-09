@@ -97,7 +97,7 @@ export type CacheStatus = "reused" | "executed" | "unknown";
 export type ContentHash1 = string | null;
 export type Id = string;
 /**
- * Diretório do alvo; '.' quando o alvo é a raiz do repositório.
+ * Diretório do target; '.' quando o target é a raiz do repositório.
  */
 export type Path = string;
 /**

@@ -1,6 +1,6 @@
 {
   "$comment": "GERADO por npm run contracts:rules a partir do hermes-engine. Não edite à mão.",
-  "engine_tag": "hermes/v0.43.1",
+  "engine_tag": "hermes/v0.45.0",
   "rules_page": "referencia/regras/",
   "rule_title": {
     "CFG001": "contrato inválido",
