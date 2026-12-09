@@ -40,7 +40,7 @@ export function WhyTable({ env, monorepo }: { env: DeliveryEnvironment; monorepo
   }
   return (
     <Table
-      caption={`O que está em ${env.config.name} e por quê`}
+      caption={`Origem de cada versão em ${env.config.name}: build, PR, merge e aprovação`}
       head={["Target", "Versão", "Digest", "Construído em", "Chegou por", "Smoke"]}
     >
       {cells.map((cell) => (

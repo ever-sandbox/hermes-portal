@@ -197,3 +197,10 @@ video {
     scroll-behavior: auto !important;
   }
 }
+
+/* Link em célula de tabela ou rodapé de cartão, ao lado de texto: sublinhado também. */
+td a:not([class]),
+.stat-footer a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

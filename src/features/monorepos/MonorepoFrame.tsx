@@ -98,7 +98,7 @@ export async function MonorepoFrame({
     <>
       <MonorepoHeader data={data} devMode={devMode} />
       <Suspense fallback={null}>
-        <MainRedBanner monorepo={monorepo} />
+        <MainRedBanner monorepo={monorepo} compact={section !== MONOREPO_SECTIONS[0]?.id} />
       </Suspense>
       <Tabs
         label={`Seções de ${monorepo.name}`}

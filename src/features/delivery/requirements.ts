@@ -52,7 +52,7 @@ const CI: Record<PromotionPullRequest["hermesCi"], Omit<Requirement, "id">> = {
     tone: "bad",
     label: "Hermes CI vermelho",
     detail:
-      "veja o check no PR; costuma ser o aceite (ACE001) ou a aprovação de produção (PRD001) que falta",
+      "veja o check no PR; costuma faltar o aceite (ACE001 · aceite pendente) ou a aprovação de produção (PRD001 · aprovação de produção pendente)",
   },
   missing: { tone: "warn", label: "Hermes CI ainda não rodou", detail: "sem status no commit" },
 };
@@ -98,7 +98,7 @@ function acceptanceRequirement(
   return {
     id: "acceptance",
     tone: "bad",
-    label: "Falta o aceite (ACE001)",
+    label: "Falta o aceite",
     detail: `valide no ambiente anterior e peça APPROVED de ${who}${hint}; fechar o PR reprova`,
   };
 }

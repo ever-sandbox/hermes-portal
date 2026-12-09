@@ -78,9 +78,9 @@ describe("main vermelha (mesma regra do engine)", () => {
       culprit: "feat: x (#12)",
       fix: "git revert abc1234",
     });
-    expect(mainRedRule("block")).toBe("só entram PRs fix/revert");
+    expect(mainRedRule("block")).toMatch(/só entram PRs fix\/revert/);
     expect(mainRedRule("warn")).toMatch(/só avisa/);
-    expect(mainRedRule(null)).toMatch(/TBD003/);
+    expect(mainRedRule(null)).toMatch(/barrado/);
   });
 });
 

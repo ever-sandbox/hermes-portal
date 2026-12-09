@@ -1,13 +1,30 @@
 import { OctagonAlert } from "lucide-react";
 import Link from "next/link";
 import { CopyText } from "@/components/ui/CopyText";
+import { RuleRef } from "@/components/ui/RuleRef";
+import { Term } from "@/components/ui/Term";
 import { Time } from "@/components/ui/Time";
 import { mainRedRule, mainRedText, type MainRed } from "@/lib/data/main-state";
 import type { Monorepo } from "@/lib/data/types";
 import { monorepoHref } from "@/lib/routes";
 import { loadMainHealth, mainRedMode } from "./load";
 
-/** "main vermelha há 23 minutos desde abc1234 (feat: x (#12)) — só entram PRs fix/revert." */
+/** Título da faixa: "A main está vermelha (há 3 dias)". */
+function MainRedTitle({ red }: { red: MainRed }) {
+  return (
+    <strong>
+      A main está vermelha
+      {red.at && (
+        <>
+          {" "}
+          (<Time iso={red.at} />)
+        </>
+      )}
+    </strong>
+  );
+}
+
+/** Detalhes: o commit culpado, o que a regra faz e como destravar. */
 export function MainRedLine({
   red,
   mode,
@@ -21,39 +38,47 @@ export function MainRedLine({
   return (
     <>
       <p>
-        <strong>main vermelha</strong>{" "}
-        {red.at && (
-          <>
-            (<Time iso={red.at} />){" "}
-          </>
-        )}
-        desde{" "}
+        Commit{" "}
         <a href={`https://github.com/${repo}/commit/${red.since}`} rel="noreferrer" target="_blank">
           <span className="mono">{sha7}</span>
         </a>
-        {culprit && <> ({culprit})</>} — {mainRedRule(mode)}.
+        {culprit && <> — {culprit}</>}
+      </p>
+      <p>
+        Desfazer: copie <CopyText value={fix} display={fix} kind="comando" /> e abra um PR com
+        título <span className="mono">revert: …</span>; ou corrija num PR{" "}
+        <span className="mono">fix: …</span>.
       </p>
       <p className="subtle">
-        Para destravar: <CopyText value={fix} display={fix} kind="comando" /> num PR{" "}
-        <span className="mono">revert: …</span> (ou corrija num PR{" "}
-        <span className="mono">fix: …</span>
-        ).
+        <Term label={mainRedRule(mode)}>Por que importa</Term> · <RuleRef id="TBD003" />
       </p>
     </>
   );
 }
 
-/** Faixa no topo das páginas do monorepo quando o `Hermes CI` da ponta da main falhou. */
-export async function MainRedBanner({ monorepo }: { monorepo: Monorepo }) {
+/**
+ * Faixa no topo das páginas do monorepo quando o `Hermes CI` da ponta da main falhou. Na visão
+ * geral vem aberta; nas outras páginas, uma linha com "ver detalhes".
+ */
+export async function MainRedBanner({
+  monorepo,
+  compact = true,
+}: {
+  monorepo: Monorepo;
+  compact?: boolean;
+}) {
   const health = await loadMainHealth(monorepo.name);
   if (!health?.red) return null;
   const mode = await mainRedMode(monorepo.name);
   return (
-    <div className="notice notice-bad" role="alert">
+    <div className="notice notice-bad main-red" role="alert">
       <OctagonAlert size={16} aria-hidden />
-      <div>
+      <details open={!compact}>
+        <summary>
+          <MainRedTitle red={health} /> <span className="subtle main-red-more">ver detalhes</span>
+        </summary>
         <MainRedLine red={health} mode={mode} repo={monorepo.repo} />
-      </div>
+      </details>
     </div>
   );
 }
@@ -77,6 +102,7 @@ export async function MainRedList({ monorepos }: { monorepos: Monorepo[] }) {
               <Link href={monorepoHref(monorepo.name)}>
                 <strong>{monorepo.name}</strong>
               </Link>
+              : <MainRedTitle red={health} />
             </p>
             <MainRedLine red={health} mode={modes[i] ?? null} repo={monorepo.repo} />
           </div>

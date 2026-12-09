@@ -24,11 +24,23 @@ export const KIND_LABEL: Record<PromotionPullRequest["kind"], string> = {
   candidate: "candidata",
 };
 
-/** Resumo do que falta para o PR entrar: pronto, bloqueado ou aguardando. */
+const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
+/**
+ * Resumo do que falta para o PR entrar, dizendo quem age: "pronto: falta o merge (quem tem
+ * escrita)", "bloqueado: Hermes CI vermelho", "aguardando: Hermes CI rodando".
+ */
 export function pendingVerdict(requirements: Requirement[]): { tone: Tone; label: string } {
-  if (isReady(requirements)) return { tone: "ok", label: "pronto para entrar" };
-  if (requirements.some((r) => r.tone === "bad")) return { tone: "bad", label: "bloqueado" };
-  return { tone: "warn", label: "aguardando" };
+  if (isReady(requirements)) {
+    const merge = requirements.find((r) => r.id === "merge");
+    return merge?.tone === "ok"
+      ? { tone: "ok", label: "pronto: entra sozinho" }
+      : { tone: "ok", label: "pronto: falta o merge (quem tem escrita)" };
+  }
+  const bad = requirements.find((r) => r.tone === "bad");
+  if (bad) return { tone: "bad", label: `bloqueado: ${lower(bad.label)}` };
+  const waiting = requirements.find((r) => r.tone === "warn" && r.id !== "merge");
+  return { tone: "warn", label: waiting ? `aguardando: ${lower(waiting.label)}` : "aguardando" };
 }
 
 function Checklist({ requirements }: { requirements: Requirement[] }) {
