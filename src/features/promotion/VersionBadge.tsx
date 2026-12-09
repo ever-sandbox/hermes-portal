@@ -9,7 +9,7 @@ export function VersionBadge({ info }: { info: VersionInfo }) {
   if (info.kind === "none") {
     return (
       <Term label={GLOSSARY.noVersion}>
-        <span className="version version-none">sem versão</span>
+        <span className="version version-none">{info.label}</span>
       </Term>
     );
   }

@@ -164,7 +164,7 @@ export function EnvironmentFlags({ env }: { env: EnvironmentConfig }) {
       {env.production && <Tag title="exige candidata e aprovação">produção</Tag>}
       {env.automatic && <Tag title="PR de promoção com auto-merge">automático</Tag>}
       <Tag title={env.smoke ? "smoke roda depois de cada promoção" : "sem smoke"}>
-        <Zap size={12} aria-hidden /> smoke {env.smoke ? "on" : "off"}
+        <Zap size={12} aria-hidden /> smoke {env.smoke ? "ligado" : "desligado"}
       </Tag>
       {env.frozen && (
         <StatusPill tone="bad" icon={Snowflake}>
@@ -189,8 +189,8 @@ export function SmokeRef({ cell }: { cell: DeliveryCell }) {
     );
   }
   return (
-    <Tag title={cell.smoke ? "smoke configurado e ligado no ambiente" : "sem smoke"}>
-      {cell.smoke ? "on" : "off"}
+    <Tag title={cell.smoke ? "smoke ligado; ainda sem resultado gravado" : "smoke desligado aqui"}>
+      {cell.smoke ? "sem resultado" : "desligado"}
     </Tag>
   );
 }

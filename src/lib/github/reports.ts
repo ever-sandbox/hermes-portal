@@ -45,6 +45,8 @@ export class ReportCache {
       monorepo,
       prNumber: run.data.pull_requests?.[0]?.number ?? null,
       branch: run.data.head_branch ?? null,
+      // Na execução de pull request, `display_title` é o título do PR (sem chamada extra).
+      title: run.data.pull_requests?.length ? (run.data.display_title ?? null) : null,
       report: result.report,
       sbomUrl: null,
     };

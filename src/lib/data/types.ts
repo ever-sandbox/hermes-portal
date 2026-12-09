@@ -46,6 +46,8 @@ export interface RunRecord {
   monorepo: string;
   prNumber: number | null;
   branch: string | null;
+  /** Título do PR (`display_title` da execução de pull request); ausente se não se sabe. */
+  title?: string | null;
   report: HermesReport;
   /** Link do artefato `hermes-sbom` (CycloneDX) desta execução, se publicado e não expirado. */
   sbomUrl: string | null;

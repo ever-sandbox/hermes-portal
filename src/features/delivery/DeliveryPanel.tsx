@@ -107,36 +107,6 @@ export async function DeliveryPanel({
     <div className="stack">
       <Notices data={data} />
       <Panel
-        title="Versões por ambiente"
-        icon={<Tags size={16} aria-hidden />}
-        hint={<VersionsHint />}
-        flush
-      >
-        <VersionMatrix
-          monorepo={name}
-          repo={data.monorepo.repo}
-          environments={configs.map((c) => ({ name: c.name, production: c.production }))}
-          rows={versionMatrix(view, undefined, waitingOf)}
-        />
-      </Panel>
-      <PromotionPanel
-        monorepo={name}
-        plans={promotionPlans(view)}
-        capability={capability}
-        query={promotion}
-        here={environmentsHref(name)}
-      />
-      <Panel
-        title="PRs de promoção pendentes"
-        icon={<GitPullRequestArrow size={16} aria-hidden />}
-        hint="PRs abertos pelo Hermes e o que falta para cada um entrar (Hermes CI, aprovação, merge)."
-      >
-        <PendingPromotions
-          items={pendingItems(name, view.pending, configs, view.candidates, waitingOf)}
-          devMode={repoDevModeFor(governance, view.config).effective}
-        />
-      </Panel>
-      <Panel
         title="Ambientes"
         icon={<Layers size={16} aria-hidden />}
         hint="Versão em cada ambiente (lida do repositório de implantação). Clique num ambiente para ver por quê."
@@ -147,6 +117,36 @@ export async function DeliveryPanel({
           hrefFor={hrefFor}
           selected={focus?.config.name ?? null}
           candidates={view.candidates}
+        />
+      </Panel>
+      <Panel
+        title="Promoções em andamento"
+        icon={<GitPullRequestArrow size={16} aria-hidden />}
+        hint="PRs abertos pelo Hermes e o que falta para cada um entrar (Hermes CI, aprovação, merge)."
+      >
+        <PendingPromotions
+          items={pendingItems(name, view.pending, configs, view.candidates, waitingOf)}
+          devMode={repoDevModeFor(governance, view.config).effective}
+        />
+      </Panel>
+      <PromotionPanel
+        monorepo={name}
+        plans={promotionPlans(view)}
+        capability={capability}
+        query={promotion}
+        here={environmentsHref(name)}
+      />
+      <Panel
+        title="Versões por ambiente"
+        icon={<Tags size={16} aria-hidden />}
+        hint={<VersionsHint />}
+        flush
+      >
+        <VersionMatrix
+          monorepo={name}
+          repo={data.monorepo.repo}
+          environments={configs.map((c) => ({ name: c.name, production: c.production }))}
+          rows={versionMatrix(view, undefined, waitingOf)}
         />
       </Panel>
       {focus && (

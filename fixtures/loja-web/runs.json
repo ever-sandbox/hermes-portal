@@ -15,13 +15,15 @@
     "id": "9002",
     "prNumber": 42,
     "branch": "fix/frete-arredondamento",
-    "report": "runs/9002.json"
+    "report": "runs/9002.json",
+    "title": "fix: arredondamento do frete no checkout"
   },
   {
     "id": "9001",
     "prNumber": 42,
     "branch": "fix/frete-arredondamento",
-    "report": "runs/9001.json"
+    "report": "runs/9001.json",
+    "title": "fix: arredondamento do frete no checkout"
   },
   {
     "id": "8990",

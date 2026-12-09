@@ -4,13 +4,15 @@
     "prNumber": 21,
     "branch": "fix/imagem-base",
     "report": "runs/5103.json",
-    "sbomUrl": "https://github.com/acme/frota/actions/runs/5103/artifacts/9103"
+    "sbomUrl": "https://github.com/acme/frota/actions/runs/5103/artifacts/9103",
+    "title": "fix: imagem base do rastreio sem a CVE da libcurl"
   },
   {
     "id": "5102",
     "prNumber": 14,
     "branch": "feat/rota-offline",
-    "report": "runs/5102.json"
+    "report": "runs/5102.json",
+    "title": "feat: rota offline no app do motorista"
   },
   {
     "id": "5101",
