@@ -251,3 +251,18 @@ a.rule-ref {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* "Por que reprovou": o primeiro painel do Resumo de uma execução que não passou. */
+.why-failed {
+  border-left: 4px solid var(--degraded-solid);
+}
+
+.why-failed .panel-title svg {
+  color: var(--degraded);
+}
+
+.why-failed .inline-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
