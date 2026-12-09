@@ -122,8 +122,13 @@ describe("participação em time no GitHub", () => {
 
 describe("menu e guarda das páginas de políticas", () => {
   it("'Políticas' aparece logo abaixo de 'Monorepos' só para admin", () => {
-    expect(globalNav(false).map((i) => i.id)).toEqual(["monorepos", "metricas"]);
-    expect(globalNav(true).map((i) => i.label)).toEqual(["Monorepos", "Métricas", "Políticas"]);
+    expect(globalNav(false).map((i) => i.id)).toEqual(["monorepos", "metricas", "novo"]);
+    expect(globalNav(true).map((i) => i.label)).toEqual([
+      "Monorepos",
+      "Métricas",
+      "Novo repositório",
+      "Políticas",
+    ]);
   });
 
   it("seção ativa e migalhas reconhecem /politicas", () => {

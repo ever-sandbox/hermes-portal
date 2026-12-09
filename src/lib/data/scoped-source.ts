@@ -4,6 +4,7 @@ import type { MainHealth } from "./main-state";
 import type { MetricsState } from "./metrics";
 import type { Trail } from "./trail";
 import type { WorkflowState } from "./promotion";
+import type { RepoRequestDetail, RepoRequests } from "./repo-requests";
 import type {
   DeliveryData,
   Governance,
@@ -107,6 +108,21 @@ export class ScopedSource implements ReportSource {
   /** Só admins chegam aqui (`loadPolicies` confere); a auditoria cobre a org inteira. */
   getPolicies(): Promise<PoliciesData> {
     return this.inner.getPolicies();
+  }
+
+  /**
+   * Pedidos moram no repositório da org: quem não o lê não vê pedido algum (nem o próprio; quem
+   * pede precisa de escrita nele, então sempre lê).
+   */
+  async listRepoRequests(): Promise<RepoRequests> {
+    const repo = this.inner.governanceRepo;
+    if (repo === null || this.canRead(repo)) return this.inner.listRepoRequests();
+    return { owner: null, repo: null, requests: [], error: "sem-leitura" };
+  }
+
+  async getRepoRequest(number: number): Promise<RepoRequestDetail | null> {
+    const repo = this.inner.governanceRepo;
+    return repo === null || this.canRead(repo) ? this.inner.getRepoRequest(number) : null;
   }
 
   private canRead(repo: string): boolean {

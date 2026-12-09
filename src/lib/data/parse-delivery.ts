@@ -155,6 +155,25 @@ export function parseAdmins(source: string): AdminEntry[] {
     .filter((entry): entry is AdminEntry => entry !== null);
 }
 
+const REPO_NAME = /^[A-Za-z0-9._-]+$/;
+
+/**
+ * `governanca.repositorios` do `hermes-org.yml` como `<owner>/<nome>`: `nome` é da org do
+ * repositório de governança (`owner`); `outra-org/nome` fica como está. Inválidos ficam de fora.
+ */
+export function parseOrgRepositories(source: string, owner: string): string[] {
+  return list(dict(parseYamlDict(source).governanca).repositorios).flatMap((raw) =>
+    orgRepoEntry(raw, owner),
+  );
+}
+
+function orgRepoEntry(raw: unknown, owner: string): string[] {
+  const [org = "", name = "", ...rest] = text(raw)?.split("/") ?? [];
+  if (rest.length > 0) return [];
+  if (!name) return REPO_NAME.test(org) ? [`${owner}/${org}`] : [];
+  return LOGIN.test(org) && REPO_NAME.test(name) ? [`${org}/${name}`] : [];
+}
+
 const CANDIDATE_TITLE = /^hermes: candidata ([1-9][0-9]*) para ([a-z0-9-]+) \(([0-9a-f]{7,40})\)/;
 const PROMOTION_TITLE =
   /^hermes: promover ([a-z0-9-]+)(?: com a candidata ([1-9][0-9]*))? \(([0-9a-f]{7,40})\)/;

@@ -6,6 +6,7 @@
 import {
   METRICS_HOME,
   MONOREPO_SECTIONS,
+  NEW_REPO_HOME,
   MONOREPOS_HOME,
   POLICIES_HOME,
   SECTION_LABEL,
@@ -23,7 +24,7 @@ import {
  * `monorepos` = a lista; `metricas` = métricas de todos; `politicas` = área de admins; as demais
  * são do monorepo aberto.
  */
-export type Section = "monorepos" | "metricas" | "politicas" | MonorepoSection;
+export type Section = "monorepos" | "metricas" | "novo" | "politicas" | MonorepoSection;
 
 export interface NavItem {
   id: Section;
@@ -70,6 +71,7 @@ export function currentMonorepo(pathname: string): string | null {
 export function activeSection(pathname: string): Section {
   if (segments(pathname)[0] === "politicas") return "politicas";
   if (segments(pathname)[0] === "metricas") return "metricas";
+  if (segments(pathname)[0] === "novo") return "novo";
   if (!currentMonorepo(pathname)) return "monorepos";
   const third = segments(pathname)[2];
   return (third && SECTION_OF[third]) || "visao";
@@ -78,10 +80,19 @@ export function activeSection(pathname: string): Section {
 export const HOME_ITEM: NavItem = { id: "monorepos", href: MONOREPOS_HOME, label: "Monorepos" };
 export const METRICS_ITEM: NavItem = { id: "metricas", href: METRICS_HOME, label: "Métricas" };
 export const POLICIES_ITEM: NavItem = { id: "politicas", href: POLICIES_HOME, label: "Políticas" };
+export const NEW_REPO_ITEM: NavItem = {
+  id: "novo",
+  href: NEW_REPO_HOME,
+  label: "Novo repositório",
+};
 
-/** Itens globais da barra lateral: "Monorepos", "Métricas" e "Políticas" (só para admins). */
+/**
+ * Itens globais da barra lateral: "Monorepos", "Métricas", "Novo repositório" (todo membro pede)
+ * e "Políticas" (só para admins).
+ */
 export function globalNav(isAdmin: boolean): NavItem[] {
-  return isAdmin ? [HOME_ITEM, METRICS_ITEM, POLICIES_ITEM] : [HOME_ITEM, METRICS_ITEM];
+  const items = [HOME_ITEM, METRICS_ITEM, NEW_REPO_ITEM];
+  return isAdmin ? [...items, POLICIES_ITEM] : items;
 }
 
 /** Seções do monorepo aberto, na ordem da barra lateral. */
@@ -126,9 +137,27 @@ function policyCrumbs(org?: string, kind?: string, id?: string): Crumb[] {
   return crumbs;
 }
 
+const NEW_REPO_CRUMB: Record<string, string> = {
+  monorepo: "Criar monorepo",
+  single: "Criar single repo",
+  pedidos: "Pedidos",
+};
+
+/** Novo repositório › Criar monorepo | Criar single repo | Pedidos › #n. */
+function newRepoCrumbs(kind?: string, id?: string): Crumb[] {
+  const crumbs: Crumb[] = [{ label: NEW_REPO_ITEM.label, href: NEW_REPO_HOME }];
+  const label = kind ? NEW_REPO_CRUMB[kind] : undefined;
+  if (!kind || !label) return crumbs;
+  crumbs.push({ label, href: `${NEW_REPO_HOME}/${kind}` });
+  if (kind === "pedidos" && id)
+    crumbs.push({ label: `#${id}`, href: `${NEW_REPO_HOME}/pedidos/${id}` });
+  return crumbs;
+}
+
 export function crumbsFor(pathname: string): Crumb[] {
   const [first, second, third, fourth] = segments(pathname);
   if (first === "politicas") return policyCrumbs(second, third, fourth);
+  if (first === "novo") return newRepoCrumbs(second, third);
   if (first === "metricas") {
     const home = { label: METRICS_ITEM.label, href: METRICS_HOME };
     return second ? [home, { label: second, href: metricsHref(second) }] : [home];

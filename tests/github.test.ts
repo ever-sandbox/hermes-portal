@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { strToU8, zipSync } from "fflate";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createReportSource } from "@/lib/data/source";
 import { extractReportJson } from "@/lib/github/artifact";
 import { readGitHubConfig } from "@/lib/github/config";
@@ -9,6 +9,16 @@ import { toReleases } from "@/lib/github/mappers";
 describe("configuração do GitHub", () => {
   it("exige token e repositórios válidos", () => {
     expect(() => readGitHubConfig({ NODE_ENV: "test" })).toThrow(/HERMES_PORTAL_TOKEN/);
+    expect(() => readGitHubConfig({ NODE_ENV: "test", HERMES_PORTAL_TOKEN: "t" })).toThrow(
+      /HERMES_PORTAL_ORG_REPO/,
+    );
+    const orgOnly = {
+      NODE_ENV: "test",
+      HERMES_PORTAL_TOKEN: "t",
+      HERMES_PORTAL_ORG_REPO: "acme/.github",
+    } as const;
+    expect(readGitHubConfig(orgOnly).repos).toEqual([]);
+    expect(readGitHubConfig(orgOnly).access).toEqual([{ org: "acme", team: null }]);
     expect(() =>
       readGitHubConfig({ NODE_ENV: "test", HERMES_PORTAL_TOKEN: "t", HERMES_PORTAL_REPOS: "x" }),
     ).toThrow(/HERMES_PORTAL_REPOS/);
@@ -48,7 +58,17 @@ describe("fonte de dados", () => {
     expect(() => createReportSource({ NODE_ENV: "test", HERMES_PORTAL_SOURCE: "s3" })).toThrow();
   });
 
-  it("GitHubSource lista só os repositórios configurados, sem rede", async () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("GitHubSource lista só os repositórios configurados (sem hermes-org.yml), sem rede", async () => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        calls.push(String(input));
+        return new Response(JSON.stringify({ message: "Not Found" }), { status: 404 });
+      }),
+    );
     const github = createReportSource({
       NODE_ENV: "test",
       HERMES_PORTAL_SOURCE: "github",
@@ -59,6 +79,9 @@ describe("fonte de dados", () => {
       { name: "loja-web", repo: "acme/loja-web", description: null },
     ]);
     expect(await github.listRuns("outro")).toEqual([]);
+    expect(calls.every((url) => url.includes("/repos/acme/.github/contents/hermes-org.yml"))).toBe(
+      true,
+    );
   });
 });
 

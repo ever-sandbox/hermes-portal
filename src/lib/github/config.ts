@@ -4,7 +4,10 @@ import { parseAccess, type AccessEntry } from "@/lib/data/access-entries";
 
 export interface GitHubConfig {
   token: string;
-  /** Repositórios `<owner>/<nome>` que o portal mostra. */
+  /**
+   * Repositórios `<owner>/<nome>` além dos de `governanca.repositorios` do `hermes-org.yml`
+   * (`HERMES_PORTAL_REPOS`, opcional quando há `HERMES_PORTAL_ORG_REPO`).
+   */
   repos: string[];
   /** Orgs e times que podem entrar (`HERMES_PORTAL_ACCESS`; padrão: donos dos repos). */
   access: AccessEntry[];
@@ -24,24 +27,36 @@ export function readGitHubConfig(env: NodeJS.ProcessEnv): GitHubConfig {
   if (!token) {
     throw new Error("HERMES_PORTAL_TOKEN vazio: defina um token somente leitura do GitHub.");
   }
+  const repos = readRepos(env);
+  if (repos.length === 0 && !env.HERMES_PORTAL_ORG_REPO?.trim()) {
+    throw new Error(
+      "Defina HERMES_PORTAL_ORG_REPO (repositório com o hermes-org.yml, cuja lista governanca.repositorios o portal mostra) ou HERMES_PORTAL_REPOS (<owner>/<nome> separados por vírgula).",
+    );
+  }
+  const orgRepo = readOrgRepo(env, repos);
+  return {
+    token,
+    repos: uniqueRepos(repos),
+    access: parseAccess(env.HERMES_PORTAL_ACCESS, [orgRepo, ...repos]),
+    orgRepo,
+    teamsFile: readTeamsFile(env),
+    policiesDir: env.HERMES_PORTAL_POLICIES_DIR?.trim() || null,
+  };
+}
+
+/** `HERMES_PORTAL_REPOS`: extras além da lista da org (opcional). */
+function readRepos(env: NodeJS.ProcessEnv): string[] {
   const repos = (env.HERMES_PORTAL_REPOS ?? "")
     .split(/[,\n]/)
     .map((repo) => repo.trim())
     .filter(Boolean);
   const invalid = repos.filter((repo) => !REPO_PATTERN.test(repo));
-  if (repos.length === 0 || invalid.length > 0) {
+  if (invalid.length > 0) {
     throw new Error(
-      `HERMES_PORTAL_REPOS inválido (${invalid.join(", ") || "vazio"}): use <owner>/<nome> separados por vírgula.`,
+      `HERMES_PORTAL_REPOS inválido (${invalid.join(", ")}): use <owner>/<nome> separados por vírgula.`,
     );
   }
-  return {
-    token,
-    repos: uniqueRepos(repos),
-    access: parseAccess(env.HERMES_PORTAL_ACCESS, repos),
-    orgRepo: readOrgRepo(env, repos),
-    teamsFile: readTeamsFile(env),
-    policiesDir: env.HERMES_PORTAL_POLICIES_DIR?.trim() || null,
-  };
+  return repos;
 }
 
 /** Sem repetição (o GitHub não diferencia caixa). */

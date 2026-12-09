@@ -15,6 +15,8 @@ import {
 } from "@/lib/data/parse-delivery";
 import { readPoliciesDir } from "@/lib/data/policies-dir";
 import { PROMOTE_WORKFLOW, type WorkflowState } from "@/lib/data/promotion";
+import type { RepoRequestDetail, RepoRequests } from "@/lib/data/repo-requests";
+import { fixtureRequest, fixtureRequests } from "./requests";
 import type {
   DeliveryData,
   Governance,
@@ -208,6 +210,14 @@ export class FixtureSource implements ReportSource {
   async getPolicies(): Promise<PoliciesData> {
     if (this.policiesDir) return readPoliciesDir(this.policiesDir);
     return readPoliciesDir(join(this.root, "politicas"), "fixtures/politicas");
+  }
+
+  listRepoRequests(): Promise<RepoRequests> {
+    return fixtureRequests(this.root);
+  }
+
+  getRepoRequest(number: number): Promise<RepoRequestDetail | null> {
+    return fixtureRequest(this.root, number);
   }
 
   /** Só monorepos listados viram caminho no disco (o nome vem da URL). */

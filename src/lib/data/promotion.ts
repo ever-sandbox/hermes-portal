@@ -1,5 +1,5 @@
 /**
- * Disparo da promoção (a única ação do portal). O portal não escreve no Git nem aprova: só pede
+ * Disparo da promoção (uma das duas ações do portal; a outra é pedir repositório). O portal não escreve no Git nem aprova: só pede
  * ao Hermes, pelo workflow `hermes-promover.yml`, que abra o PR de promoção. Os gates continuam
  * no PR. Este módulo é puro (tipos, validação, corpo do disparo e mensagens de erro).
  */

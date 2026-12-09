@@ -17,18 +17,26 @@ import type { MainHealth } from "@/lib/data/main-state";
 import type { MetricsState } from "@/lib/data/metrics";
 import type { Trail } from "@/lib/data/trail";
 import { readPoliciesDir } from "@/lib/data/policies-dir";
-import { parseAdmins, parseDevMode, parseRepoDevModeAllowed } from "@/lib/data/parse-delivery";
+import {
+  parseAdmins,
+  parseDevMode,
+  parseOrgRepositories,
+  parseRepoDevModeAllowed,
+} from "@/lib/data/parse-delivery";
+import type { RepoRequestDetail, RepoRequests } from "@/lib/data/repo-requests";
 import { errorFields, log } from "@/lib/log";
 import { REPORT_ARTIFACT_NAME, SBOM_ARTIFACT_NAME } from "./artifact";
 import { TtlCache, mapLimit } from "./cache";
 import { githubClient } from "./client";
 import type { GitHubConfig } from "./config";
 import { readDelivery, readFile } from "./delivery";
+import type { Repo } from "./repo-files";
 import { MetricsReader, readMainHealth, readTrail } from "./insights";
 import { readPromoteWorkflow } from "./promote";
 import { readTeamMembership, readTeams } from "./teams";
 import { artifactRefs, artifactUrls, toReleases, type ArtifactRef } from "./mappers";
 import { monorepoNames } from "./names";
+import { readRepoRequest, readRepoRequests } from "./new-repo";
 import { ReportCache } from "./reports";
 
 const PAGE_SIZE = 30;
@@ -38,10 +46,14 @@ const DELIVERY_TTL_MS = 60_000;
 const RUNS_TTL_MS = 20_000;
 const GOVERNANCE_TTL_MS = 5 * 60_000;
 const DOWNLOADS = 6;
+/** Pedidos mudam de estado a cada aceite: cache curto. */
+const REQUESTS_TTL_MS = 15_000;
 
-interface Repo {
-  owner: string;
-  repo: string;
+/** Sem repetição (o GitHub não diferencia caixa); a primeira grafia vale. */
+function uniqueRepos(repos: string[]): string[] {
+  const seen = new Map<string, string>();
+  for (const repo of repos) if (!seen.has(repo.toLowerCase())) seen.set(repo.toLowerCase(), repo);
+  return [...seen.values()];
 }
 
 /**
@@ -53,7 +65,10 @@ export class GitHubSource implements ReportSource {
   readonly kind = "github" as const;
   readonly governanceRepo: string;
   private readonly octokit: Octokit;
-  private readonly monorepos: Monorepo[];
+  /** Repositórios do `governanca.repositorios` (hermes-org.yml) mais os de HERMES_PORTAL_REPOS. */
+  private readonly monorepos = new TtlCache<Monorepo[]>(GOVERNANCE_TTL_MS);
+  private readonly orgFile = new TtlCache<string | null>(GOVERNANCE_TTL_MS);
+  private readonly requests = new TtlCache<RepoRequests>(REQUESTS_TTL_MS);
   private readonly reports: ReportCache;
   private readonly runs = new TtlCache<RunRecord[]>(RUNS_TTL_MS);
   private readonly delivery = new TtlCache<DeliveryData>(DELIVERY_TTL_MS);
@@ -77,27 +92,46 @@ export class GitHubSource implements ReportSource {
     this.governanceRepo = config.orgRepo;
     this.reports = new ReportCache(this.octokit);
     this.metricsReader = new MetricsReader(this.octokit);
-    const names = monorepoNames(config.repos);
-    this.monorepos = config.repos.map((repo) => ({
-      name: names.get(repo) ?? repo,
-      repo,
-      description: null,
-    }));
   }
 
+  /** Lista da org (cache de 5 min) mais os extras da env; sem o arquivo, só os extras. */
   async listMonorepos(): Promise<Monorepo[]> {
-    return this.monorepos;
+    return this.monorepos.get("repos", async () => {
+      const repos = uniqueRepos([...(await this.orgRepositories()), ...this.config.repos]);
+      const names = monorepoNames(repos);
+      return repos.map((repo) => ({ name: names.get(repo) ?? repo, repo, description: null }));
+    });
+  }
+
+  private async orgRepositories(): Promise<string[]> {
+    try {
+      const text = await this.readOrgFile();
+      return text === null ? [] : parseOrgRepositories(text, this.orgRepo().owner);
+    } catch (error) {
+      log("warn", "github.org_repos_unreadable", { ...errorFields(error) });
+      return [];
+    }
+  }
+
+  private orgRepo(): Repo {
+    const [owner = "", repo = ""] = this.config.orgRepo.split("/");
+    return { owner, repo };
+  }
+
+  private readOrgFile(): Promise<string | null> {
+    return this.orgFile.get("org", () => readFile(this.octokit, this.orgRepo(), "hermes-org.yml"));
   }
 
   /** Times da org (API de times), com reserva em arquivo; cache de 5 min. */
   async listTeams(): Promise<TeamDirectory> {
-    return this.teams.get("teams", () =>
-      readTeams(this.octokit, this.config.repos, this.config.teamsFile),
-    );
+    return this.teams.get("teams", async () => {
+      const repos = (await this.listMonorepos()).map((m) => m.repo);
+      return readTeams(this.octokit, repos, this.config.teamsFile);
+    });
   }
 
   async listRuns(monorepo: string): Promise<RunRecord[]> {
-    const target = this.resolve(monorepo);
+    const target = await this.resolve(monorepo);
     return target ? this.runs.get(monorepo, () => this.readRuns(monorepo, target)) : [];
   }
 
@@ -123,7 +157,7 @@ export class GitHubSource implements ReportSource {
   }
 
   async listReleases(monorepo: string): Promise<Release[]> {
-    const target = this.resolve(monorepo);
+    const target = await this.resolve(monorepo);
     if (!target) return [];
     return this.releases.get(monorepo, async () => {
       const { data } = await this.octokit.rest.repos.listReleases({
@@ -135,7 +169,7 @@ export class GitHubSource implements ReportSource {
   }
 
   async getDelivery(monorepo: string): Promise<DeliveryData> {
-    const target = this.resolve(monorepo);
+    const target = await this.resolve(monorepo);
     if (!target) return EMPTY_DELIVERY;
     return this.delivery.get(monorepo, () => readDelivery(this.octokit, target));
   }
@@ -143,9 +177,8 @@ export class GitHubSource implements ReportSource {
   async getGovernance(): Promise<Governance> {
     const source = `${this.config.orgRepo}/hermes-org.yml`;
     return this.governance.get("org", async () => {
-      const [owner = "", repo = ""] = this.config.orgRepo.split("/");
       try {
-        const text = await readFile(this.octokit, { owner, repo }, "hermes-org.yml");
+        const text = await this.readOrgFile();
         if (text === null)
           return {
             devMode: null,
@@ -175,7 +208,7 @@ export class GitHubSource implements ReportSource {
 
   /** Leitura com o token somente leitura; cache curto (o engine pode chegar a qualquer hora). */
   async getPromoteWorkflow(monorepo: string): Promise<WorkflowState> {
-    const target = this.resolve(monorepo);
+    const target = await this.resolve(monorepo);
     if (!target) return "unknown";
     return this.workflows.get(monorepo, () => readPromoteWorkflow(this.octokit, target));
   }
@@ -186,7 +219,7 @@ export class GitHubSource implements ReportSource {
   }
 
   async getMetrics(monorepo: string): Promise<MetricsState> {
-    const target = this.resolve(monorepo);
+    const target = await this.resolve(monorepo);
     if (!target) return { kind: "missing" };
     return this.metrics.get(monorepo, async () => {
       const branch = await this.branches.get(monorepo, async () => {
@@ -198,13 +231,13 @@ export class GitHubSource implements ReportSource {
   }
 
   async getMainHealth(monorepo: string): Promise<MainHealth | null> {
-    const target = this.resolve(monorepo);
+    const target = await this.resolve(monorepo);
     if (!target) return null;
     return this.mains.get(monorepo, () => readMainHealth(this.octokit, target));
   }
 
   async getTrail(monorepo: string, pr: number): Promise<Trail | null> {
-    const target = this.resolve(monorepo);
+    const target = await this.resolve(monorepo);
     if (!target) return null;
     return this.trails.get(`${monorepo}#${pr}`, () => readTrail(this.octokit, target, pr));
   }
@@ -214,9 +247,27 @@ export class GitHubSource implements ReportSource {
     return readPoliciesDir(this.config.policiesDir);
   }
 
+  /** Pedidos de repositório novo: issues do repositório da org (cache curto). */
+  async listRepoRequests(): Promise<RepoRequests> {
+    const { owner, repo } = this.orgRepo();
+    return this.requests.get("list", async () => {
+      try {
+        const requests = await readRepoRequests(this.octokit, { owner, repo });
+        return { owner, repo: this.config.orgRepo, requests, error: null };
+      } catch (error) {
+        log("warn", "github.requests_unreadable", { ...errorFields(error) });
+        return { owner, repo: this.config.orgRepo, requests: [], error: "falha" };
+      }
+    });
+  }
+
+  async getRepoRequest(number: number): Promise<RepoRequestDetail | null> {
+    return readRepoRequest(this.octokit, this.orgRepo(), number);
+  }
+
   /** Só repositórios configurados são consultados (o nome vem da URL). */
-  private resolve(monorepo: string): Repo | null {
-    const found = this.monorepos.find((m) => m.name === monorepo);
+  private async resolve(monorepo: string): Promise<Repo | null> {
+    const found = (await this.listMonorepos()).find((m) => m.name === monorepo);
     const [owner, repo] = found?.repo.split("/") ?? [];
     return owner && repo ? { owner, repo } : null;
   }

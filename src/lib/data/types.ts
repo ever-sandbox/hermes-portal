@@ -4,6 +4,7 @@ import type { MainHealth } from "./main-state";
 import type { MetricsState } from "./metrics";
 import type { PoliciesData } from "./policies";
 import type { WorkflowState } from "./promotion";
+import type { RepoRequestDetail, RepoRequests } from "./repo-requests";
 import type { Trail } from "./trail";
 
 export type * from "./delivery";
@@ -59,7 +60,7 @@ export interface Release {
   body: string;
 }
 
-/** Fonte de dados do portal. Somente leitura, sempre (o disparo da promoção fica fora daqui). */
+/** Fonte de dados do portal. Somente leitura, sempre (os disparos ficam fora daqui). */
 export interface ReportSource {
   readonly kind: "fixtures" | "github";
   /** `<owner>/<nome>` do `hermes-org.yml`; `null` = público (exemplos). */
@@ -87,4 +88,8 @@ export interface ReportSource {
   getTrail(monorepo: string, pr: number): Promise<Trail | null>;
   /** Políticas por organização: catálogo padrão e, por org, catálogo efetivo e auditoria (pasta local). */
   getPolicies(): Promise<PoliciesData>;
+  /** Pedidos de repositório novo (issues `hermes-novo-repo` do repositório da org). */
+  listRepoRequests(): Promise<RepoRequests>;
+  /** Um pedido com a história; `null` se não existe ou não é pedido. */
+  getRepoRequest(number: number): Promise<RepoRequestDetail | null>;
 }

@@ -1,0 +1,179 @@
+{
+  "repo": "acme/.github",
+  "issues": [
+    {
+      "number": 42,
+      "title": "hermes: criar varejo-loja-cupons",
+      "state": "open",
+      "html_url": "https://github.com/acme/.github/issues/42",
+      "user": {
+        "login": "hermes-bot"
+      },
+      "labels": [
+        {
+          "name": "hermes-novo-repo"
+        }
+      ],
+      "created_at": "2026-12-08T13:05:00Z",
+      "closed_at": null,
+      "body": "<!-- hermes-novo-repo -->\nPedido de **varejo-loja-cupons** (monorepo) feito por @bia pelo portal.\n\nUm admin da plataforma comenta `/aprovar` para criar, ou `/recusar <motivo>`.\n\n```json\n{\n  \"version\": 1,\n  \"tipo\": \"monorepo\",\n  \"nome\": \"varejo-loja-cupons\",\n  \"produto\": \"cupons\",\n  \"descricao\": \"Cupons e campanhas de desconto da loja.\",\n  \"visibilidade\": \"private\",\n  \"times\": {\n    \"squad\": \"squad-cupons\",\n    \"lead\": \"squad-cupons-lead\",\n    \"release_manager\": \"squad-cupons-release-manager\"\n  },\n  \"alvos\": [\n    {\n      \"categoria\": \"backend\",\n      \"nome\": \"api\",\n      \"bc\": null,\n      \"stack\": \"dotnet\",\n      \"banco\": true,\n      \"porta\": 8080\n    },\n    {\n      \"categoria\": \"frontend\",\n      \"nome\": \"web\",\n      \"bc\": null,\n      \"stack\": \"angular\",\n      \"banco\": false,\n      \"porta\": 8081\n    },\n    {\n      \"categoria\": \"services\",\n      \"nome\": \"worker\",\n      \"bc\": \"campanhas\",\n      \"stack\": \"java\",\n      \"banco\": true,\n      \"porta\": 8082\n    }\n  ],\n  \"seguranca\": {\n    \"nivel\": \"bronze\",\n    \"modo\": \"warn\"\n  },\n  \"pedido_por\": \"bia\"\n}\n```\n",
+      "events": []
+    },
+    {
+      "number": 41,
+      "title": "hermes: criar fin-pagamentos-recibos",
+      "state": "open",
+      "html_url": "https://github.com/acme/.github/issues/41",
+      "user": {
+        "login": "hermes-bot"
+      },
+      "labels": [
+        {
+          "name": "hermes-novo-repo"
+        },
+        {
+          "name": "aprovado"
+        },
+        {
+          "name": "criando"
+        }
+      ],
+      "created_at": "2026-12-08T11:20:00Z",
+      "closed_at": null,
+      "body": "<!-- hermes-novo-repo -->\nPedido de **fin-pagamentos-recibos** (single) feito por @ana pelo portal.\n\nUm admin da plataforma comenta `/aprovar` para criar, ou `/recusar <motivo>`.\n\n```json\n{\n  \"version\": 1,\n  \"tipo\": \"single\",\n  \"nome\": \"fin-pagamentos-recibos\",\n  \"produto\": \"recibos\",\n  \"descricao\": \"Gera e envia recibos de pagamento.\",\n  \"visibilidade\": \"private\",\n  \"times\": {\n    \"squad\": \"squad-recibos\",\n    \"lead\": \"squad-recibos-lead\",\n    \"release_manager\": \"squad-recibos-release-manager\"\n  },\n  \"alvos\": [\n    {\n      \"categoria\": \"backend\",\n      \"nome\": \"root\",\n      \"bc\": null,\n      \"stack\": \"java\",\n      \"banco\": true,\n      \"porta\": 8080\n    }\n  ],\n  \"seguranca\": {\n    \"nivel\": \"bronze\",\n    \"modo\": \"warn\"\n  },\n  \"pedido_por\": \"ana\"\n}\n```\n",
+      "events": [
+        {
+          "event": "labeled",
+          "label": {
+            "name": "hermes-novo-repo"
+          },
+          "actor": {
+            "login": "hermes-bot"
+          },
+          "created_at": "2026-12-08T11:20:00Z"
+        },
+        {
+          "event": "labeled",
+          "label": {
+            "name": "aprovado"
+          },
+          "actor": {
+            "login": "carla"
+          },
+          "created_at": "2026-12-08T11:41:00Z"
+        },
+        {
+          "event": "labeled",
+          "label": {
+            "name": "criando"
+          },
+          "actor": {
+            "login": "hermes-bot"
+          },
+          "created_at": "2026-12-08T11:42:00Z"
+        }
+      ]
+    },
+    {
+      "number": 38,
+      "title": "hermes: criar log-frota-rotas",
+      "state": "closed",
+      "html_url": "https://github.com/acme/.github/issues/38",
+      "user": {
+        "login": "hermes-bot"
+      },
+      "labels": [
+        {
+          "name": "hermes-novo-repo"
+        },
+        {
+          "name": "aprovado"
+        },
+        {
+          "name": "pronto"
+        }
+      ],
+      "created_at": "2026-12-05T09:00:00Z",
+      "closed_at": "2026-12-05T10:12:00Z",
+      "body": "<!-- hermes-novo-repo -->\nPedido de **log-frota-rotas** (monorepo) feito por @ana pelo portal.\n\nUm admin da plataforma comenta `/aprovar` para criar, ou `/recusar <motivo>`.\n\n```json\n{\n  \"version\": 1,\n  \"tipo\": \"monorepo\",\n  \"nome\": \"log-frota-rotas\",\n  \"produto\": \"rotas\",\n  \"descricao\": \"Planejamento de rotas da frota.\",\n  \"visibilidade\": \"private\",\n  \"times\": {\n    \"squad\": \"squad-rotas\",\n    \"lead\": \"squad-rotas-lead\",\n    \"release_manager\": \"squad-rotas-release-manager\"\n  },\n  \"alvos\": [\n    {\n      \"categoria\": \"backend\",\n      \"nome\": \"api\",\n      \"bc\": null,\n      \"stack\": \"java\",\n      \"banco\": true,\n      \"porta\": 8080\n    },\n    {\n      \"categoria\": \"frontend\",\n      \"nome\": \"painel\",\n      \"bc\": null,\n      \"stack\": \"angular\",\n      \"banco\": false,\n      \"porta\": 8081\n    }\n  ],\n  \"seguranca\": {\n    \"nivel\": \"silver\",\n    \"modo\": \"block\"\n  },\n  \"pedido_por\": \"ana\"\n}\n```\n",
+      "events": [
+        {
+          "event": "labeled",
+          "label": {
+            "name": "aprovado"
+          },
+          "actor": {
+            "login": "carla"
+          },
+          "created_at": "2026-12-05T09:58:00Z"
+        },
+        {
+          "event": "labeled",
+          "label": {
+            "name": "criando"
+          },
+          "actor": {
+            "login": "hermes-bot"
+          },
+          "created_at": "2026-12-05T09:59:00Z"
+        },
+        {
+          "event": "labeled",
+          "label": {
+            "name": "pronto"
+          },
+          "actor": {
+            "login": "hermes-bot"
+          },
+          "created_at": "2026-12-05T10:11:00Z"
+        },
+        {
+          "event": "closed",
+          "actor": {
+            "login": "hermes-bot"
+          },
+          "created_at": "2026-12-05T10:12:00Z"
+        }
+      ]
+    },
+    {
+      "number": 35,
+      "title": "hermes: criar teste-x-y",
+      "state": "closed",
+      "html_url": "https://github.com/acme/.github/issues/35",
+      "user": {
+        "login": "hermes-bot"
+      },
+      "labels": [
+        {
+          "name": "hermes-novo-repo"
+        },
+        {
+          "name": "recusado"
+        }
+      ],
+      "created_at": "2026-12-03T15:00:00Z",
+      "closed_at": "2026-12-03T16:30:00Z",
+      "body": "<!-- hermes-novo-repo -->\nPedido de **teste-x-y** (single) feito por @bia pelo portal.\n\nUm admin da plataforma comenta `/aprovar` para criar, ou `/recusar <motivo>`.\n\n```json\n{\n  \"version\": 1,\n  \"tipo\": \"single\",\n  \"nome\": \"teste-x-y\",\n  \"produto\": \"y\",\n  \"descricao\": \"\",\n  \"visibilidade\": \"private\",\n  \"times\": {\n    \"squad\": \"squad-y\",\n    \"lead\": \"squad-y-lead\",\n    \"release_manager\": \"squad-y-release-manager\"\n  },\n  \"alvos\": [\n    {\n      \"categoria\": \"backend\",\n      \"nome\": \"root\",\n      \"bc\": null,\n      \"stack\": \"dotnet\",\n      \"banco\": false,\n      \"porta\": 8080\n    }\n  ],\n  \"seguranca\": {\n    \"nivel\": \"bronze\",\n    \"modo\": \"warn\"\n  },\n  \"pedido_por\": \"bia\"\n}\n```\n",
+      "events": [
+        {
+          "event": "labeled",
+          "label": {
+            "name": "recusado"
+          },
+          "actor": {
+            "login": "carla"
+          },
+          "created_at": "2026-12-03T16:29:00Z"
+        },
+        {
+          "event": "closed",
+          "actor": {
+            "login": "carla"
+          },
+          "created_at": "2026-12-03T16:30:00Z"
+        }
+      ]
+    }
+  ]
+}

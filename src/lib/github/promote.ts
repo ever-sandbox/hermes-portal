@@ -10,10 +10,11 @@ import {
 } from "@/lib/data/promotion";
 import { errorFields, log } from "@/lib/log";
 import { githubClient } from "./client";
+import { findRun } from "./find-run";
 import type { Repo } from "./repo-files";
 
 /**
- * A única escrita do portal: pedir ao Hermes (workflow `hermes-promover.yml`) que abra o PR
+ * Uma das duas escritas do portal (a outra é pedir repositório, em new-repo.ts): pedir ao Hermes (workflow `hermes-promover.yml`) que abra o PR
  * de promoção. Usa o token de quem clicou ou o token de disparo; nunca o token de leitura.
  */
 
@@ -37,32 +38,6 @@ export async function readPromoteWorkflow(octokit: Octokit, repo: Repo): Promise
   }
 }
 
-const RUN_LOOKUP_TRIES = 5;
-const RUN_LOOKUP_DELAY_MS = 1500;
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** Execução recém-criada pelo disparo (do mesmo autor, depois do pedido), se aparecer logo. */
-async function findRun(
-  octokit: Octokit,
-  repo: Repo,
-  since: Date,
-  actor: string | null,
-): Promise<string | null> {
-  for (let attempt = 0; attempt < RUN_LOOKUP_TRIES; attempt += 1) {
-    await wait(RUN_LOOKUP_DELAY_MS);
-    const { data } = await octokit.rest.actions.listWorkflowRuns({
-      ...repo,
-      workflow_id: PROMOTE_WORKFLOW,
-      event: "workflow_dispatch",
-      created: `>=${new Date(since.getTime() - 5000).toISOString()}`,
-      per_page: 5,
-    });
-    const run = data.workflow_runs.find((r) => !actor || r.actor?.login === actor);
-    if (run) return String(run.id);
-  }
-  return null;
-}
-
 /** Dispara o workflow no branch padrão; erros do GitHub viram códigos amigáveis. */
 export async function dispatchPromotion(
   token: string,
@@ -82,6 +57,6 @@ export async function dispatchPromotion(
   } catch (error) {
     return { ok: false, code: dispatchErrorCode(status(error)), status: status(error) };
   }
-  const runId = await findRun(octokit, repo, since, actor).catch(() => null);
+  const runId = await findRun(octokit, repo, PROMOTE_WORKFLOW, since, actor).catch(() => null);
   return { ok: true, runId, simulated: false };
 }

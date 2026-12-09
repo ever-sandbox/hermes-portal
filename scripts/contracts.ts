@@ -1,5 +1,5 @@
 /**
- * Gera os tipos TypeScript a partir do JSON Schema copiado do engine.
+ * Gera os tipos TypeScript a partir dos JSON Schemas copiados do engine.
  * Usado pelo script `contracts:generate` e pelo teste que reprova tipos desatualizados.
  */
 import { readFile } from "node:fs/promises";
@@ -8,30 +8,47 @@ import { compile, type JSONSchema } from "json-schema-to-typescript";
 
 // npm e vitest sempre rodam a partir da raiz do repositório.
 export const ROOT = process.cwd();
-export const SCHEMA_PATH = join(ROOT, "contracts", "hermes-report.schema.json");
-export const GENERATED_PATH = join(
-  ROOT,
-  "src",
-  "lib",
-  "contracts",
-  "generated",
-  "hermes-report.ts",
-);
+const GENERATED_DIR = join(ROOT, "src", "lib", "contracts", "generated");
 
-const BANNER = [
-  "/* eslint-disable */",
-  "/**",
-  " * GERADO por `npm run contracts:generate` a partir de contracts/hermes-report.schema.json.",
-  " * Não edite à mão: altere o schema (vindo do hermes-engine) e gere de novo.",
-  " */",
-].join("\n");
+/** Um contrato: o schema (cópia do engine), o tipo raiz e o arquivo gerado. */
+export interface Contract {
+  schema: string;
+  rootType: string;
+  generated: string;
+  /** Sem tuplas enormes para `minItems`/`maxItems` (o Ajv confere os limites). */
+  ignoreItemLimits?: boolean;
+}
 
-export async function renderContracts(): Promise<string> {
-  const schema = JSON.parse(await readFile(SCHEMA_PATH, "utf-8")) as JSONSchema;
-  return compile(schema, "HermesReport", {
-    bannerComment: BANNER,
+export const CONTRACTS: readonly Contract[] = [
+  {
+    schema: join(ROOT, "contracts", "hermes-report.schema.json"),
+    rootType: "HermesReport",
+    generated: join(GENERATED_DIR, "hermes-report.ts"),
+  },
+  {
+    schema: join(ROOT, "contracts", "hermes-novo.schema.json"),
+    rootType: "HermesNovoSpec",
+    generated: join(GENERATED_DIR, "hermes-novo.ts"),
+    ignoreItemLimits: true,
+  },
+];
+
+const banner = (schema: string) =>
+  [
+    "/* eslint-disable */",
+    "/**",
+    ` * GERADO por \`npm run contracts:generate\` a partir de contracts/${schema}.`,
+    " * Não edite à mão: altere o schema (vindo do hermes-engine) e gere de novo.",
+    " */",
+  ].join("\n");
+
+export async function renderContract(contract: Contract): Promise<string> {
+  const schema = JSON.parse(await readFile(contract.schema, "utf-8")) as JSONSchema;
+  return compile(schema, contract.rootType, {
+    bannerComment: banner(contract.schema.split("/").pop() ?? ""),
     additionalProperties: false,
     unreachableDefinitions: true,
+    ignoreMinAndMaxItems: contract.ignoreItemLimits ?? false,
     style: { printWidth: 100 },
   });
 }

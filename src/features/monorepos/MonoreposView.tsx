@@ -1,4 +1,4 @@
-import { SearchX } from "lucide-react";
+import { Plus, SearchX } from "lucide-react";
 import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -25,6 +25,9 @@ import { MonorepoRows } from "./MonorepoRows";
 import { MonorepoTiles } from "./MonorepoTiles";
 import { ViewToggle } from "./ViewToggle";
 
+const NEW_MONOREPO = "/novo/monorepo";
+const NEW_SINGLE = "/novo/single";
+
 const TEAMS_ORIGIN = {
   github: "times do GitHub",
   file: "times do teams.json",
@@ -39,7 +42,7 @@ const NOTHING = {
   },
   fixtures: {
     title: "Nenhum monorepo configurado",
-    text: "Adicione exemplos em fixtures/ ou use a fonte GitHub (HERMES_PORTAL_REPOS).",
+    text: "Adicione exemplos em fixtures/ ou use a fonte GitHub (governanca.repositorios do hermes-org.yml).",
   },
 } as const;
 
@@ -98,6 +101,14 @@ export async function MonoreposView({ filters }: { filters: Filters }) {
         brand={getBrand()}
         title="Monorepos"
         subtitle={`Cada monorepo agrupa targets, ambientes, candidatas e execuções · fonte: ${source} · ${TEAMS_ORIGIN[teamsOrigin]}`}
+        actions={
+          <>
+            <ButtonLink href={NEW_MONOREPO} variant="primary">
+              <Plus size={16} aria-hidden /> Criar monorepo
+            </ButtonLink>
+            <ButtonLink href={NEW_SINGLE}>Criar single repo</ButtonLink>
+          </>
+        }
         stats={[
           { label: "Monorepos", value: inTeams.length },
           { label: "Targets", value: inTeams.reduce((sum, m) => sum + m.targets.length, 0) },

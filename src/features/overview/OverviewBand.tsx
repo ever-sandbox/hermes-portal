@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { BrandManifest } from "@/lib/brand/brand";
 import type { Tone } from "@/lib/labels";
 
@@ -16,11 +17,14 @@ export function OverviewBand({
   title,
   subtitle,
   stats,
+  actions,
 }: {
   brand: BrandManifest;
   title: string;
   subtitle: string;
   stats: OverviewStat[];
+  /** Ações principais da página (botões), abaixo do subtítulo. */
+  actions?: ReactNode;
 }) {
   return (
     <section
@@ -42,6 +46,7 @@ export function OverviewBand({
         <p className="overview-eyebrow">{brand.name}</p>
         <h1 id="overview-title">{title}</h1>
         <p className="overview-sub">{subtitle}</p>
+        {actions && <div className="overview-actions row">{actions}</div>}
       </div>
       <dl className="overview-counts">
         {stats.map((stat) => (
