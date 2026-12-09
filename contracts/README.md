@@ -1,7 +1,7 @@
 # Contratos
 
 `hermes-report.schema.json` é uma cópia fiel do schema publicado pelo `hermes-engine` na tag
-**`hermes/v0.38.2`** (`schemas/hermes-report.schema.json`, gerado a partir de
+**`hermes/v0.43.1`** (`schemas/hermes-report.schema.json`, gerado a partir de
 `src/hermes/contracts/report.py`). Não edite à mão.
 
 Para atualizar:
@@ -20,16 +20,19 @@ Para atualizar:
 ## Pedido de repositório (`hermes-novo.schema.json`)
 
 `hermes-novo.schema.json` é o contrato do `hermes novo --spec` (o que o wizard "Criar monorepo" /
-"Criar single repo" põe no bloco ```json da issue de pedido no `.github`). **Provisório:** foi escrito aqui a partir do
-contrato combinado com o engine, antes da publicação; será trocado pela cópia fiel de
-`schemas/hermes-novo.schema.json` da tag **`hermes/v0.43.0`** do `hermes-engine`, pelo mesmo
-processo acima:
+"Criar single repo" põe no bloco ```json da issue de pedido no `.github`). É uma cópia fiel de
+`schemas/hermes-novo.schema.json` da mesma tag **`hermes/v0.43.1`** do `hermes-engine`, atualizada
+pelo mesmo processo acima:
 
 ```bash
-git -C ../hermes-engine show hermes/v0.43.0:schemas/hermes-novo.schema.json \
+git -C ../hermes-engine show hermes/vX.Y.Z:schemas/hermes-novo.schema.json \
   > contracts/hermes-novo.schema.json
 npm run contracts:generate
 ```
 
-O Ajv roda em modo estrito: `if`/`then` precisam declarar `type`. As regras que um schema não
-expressa (IDs de target únicos) ficam em `src/features/new-repo/validate.ts`.
+O título do schema é texto para gente; o tipo raiz gerado se chama `HermesNovoSpec` (ver
+`scripts/contracts.ts`). As regras entre campos que o engine confere no modelo e o schema não
+expressa (single repo com exatamente 1 target, Angular sem banco, IDs de target únicos, nome que é
+target e bounded context na mesma categoria) ficam em `src/lib/contracts/validate-novo.ts` (servidor)
+e `src/features/new-repo/validate.ts` (passo a passo no wizard). Repositório novo não oferece o
+nível `wood`.

@@ -108,6 +108,31 @@ describe("spec do pedido", () => {
     expect(validateNewRepoSpec(single).ok).toBe(false);
     expect(validateNewRepoSpec({ ...spec, extra: 1 }).ok).toBe(false);
     expect(validateNewRepoSpec({ ...spec, nome: "Fin_X" }).ok).toBe(false);
+    const wood = { ...spec, seguranca: { nivel: "wood", modo: "warn" } };
+    expect(validateNewRepoSpec(wood).ok).toBe(false);
+  });
+
+  it("recusa as regras entre campos do engine que o schema não expressa", () => {
+    const spec = toSpec(filled(), "ana");
+    const twice = { ...spec, alvos: [spec.alvos[0]!, spec.alvos[0]!] };
+    expect(validateNewRepoSpec(twice)).toEqual({
+      ok: false,
+      errors: ["/alvos IDs de target repetidos: api"],
+    });
+    const clash = { ...spec.alvos[2]!, categoria: "backend" as const, bc: "api" };
+    expect(validateNewRepoSpec({ ...spec, alvos: [spec.alvos[0]!, clash] }).ok).toBe(false);
+  });
+
+  it("aceita o pedido mínimo do engine: times, segurança e campos do target têm padrão", () => {
+    const minimal = {
+      version: 1,
+      tipo: "single",
+      nome: "fin-carteira",
+      produto: "carteira",
+      alvos: [{ stack: "java" }],
+      pedido_por: "ana",
+    };
+    expect(validateNewRepoSpec(minimal)).toEqual({ ok: true });
   });
 });
 
@@ -130,6 +155,12 @@ describe("validação por passo", () => {
     expect(errors.a1_porta).toMatch(/1024/);
     expect(firstInvalidStep(draft)).toBe(3);
     expect(firstInvalidStep(filled())).toBeNull();
+  });
+
+  it("passo 3: nome que é target e bounded context na mesma categoria", () => {
+    const draft = filled();
+    draft.alvos[2] = { ...draft.alvos[2]!, categoria: "backend", bc: "api" };
+    expect(validateStep(draft, 3).a2_bc).toMatch(/api já é um target em backend/);
   });
 
   it("passo 2: times vazios usam a sugestão; slug inválido é erro", () => {

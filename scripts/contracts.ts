@@ -17,6 +17,8 @@ export interface Contract {
   generated: string;
   /** Sem tuplas enormes para `minItems`/`maxItems` (o Ajv confere os limites). */
   ignoreItemLimits?: boolean;
+  /** O título do schema é texto para gente: o tipo raiz leva `rootType`, não o título. */
+  rootFromContract?: boolean;
 }
 
 export const CONTRACTS: readonly Contract[] = [
@@ -30,6 +32,7 @@ export const CONTRACTS: readonly Contract[] = [
     rootType: "HermesNovoSpec",
     generated: join(GENERATED_DIR, "hermes-novo.ts"),
     ignoreItemLimits: true,
+    rootFromContract: true,
   },
 ];
 
@@ -43,7 +46,8 @@ const banner = (schema: string) =>
   ].join("\n");
 
 export async function renderContract(contract: Contract): Promise<string> {
-  const schema = JSON.parse(await readFile(contract.schema, "utf-8")) as JSONSchema;
+  const parsed = JSON.parse(await readFile(contract.schema, "utf-8")) as JSONSchema;
+  const schema = contract.rootFromContract ? { ...parsed, title: contract.rootType } : parsed;
   return compile(schema, contract.rootType, {
     bannerComment: banner(contract.schema.split("/").pop() ?? ""),
     additionalProperties: false,
