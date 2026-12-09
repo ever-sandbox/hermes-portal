@@ -230,3 +230,15 @@
 .main-red details > p {
   margin-top: var(--space-2);
 }
+
+/* Ação de entrega: ícone fixo à esquerda e a frase quebrando ao lado dele (UX-P1-14). */
+.item-list > li.delivery-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.delivery-icon {
+  flex: none;
+  margin-top: 0.2em;
+}
