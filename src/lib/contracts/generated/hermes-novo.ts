@@ -5,7 +5,7 @@
  */
 
 /**
- * Pedido de repositório novo (hermes novo --spec): o que o portal envia ao hermes-criar-repo.yml.
+ * Pedido de repositório novo (hermes novo --spec): o que o portal põe no bloco json da issue de pedido no .github.
  */
 export type HermesNovoSpec = {
   [k: string]: unknown;

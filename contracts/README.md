@@ -20,7 +20,7 @@ Para atualizar:
 ## Pedido de repositório (`hermes-novo.schema.json`)
 
 `hermes-novo.schema.json` é o contrato do `hermes novo --spec` (o que o wizard "Criar monorepo" /
-"Criar single repo" envia ao `hermes-criar-repo.yml`). **Provisório:** foi escrito aqui a partir do
+"Criar single repo" põe no bloco ```json da issue de pedido no `.github`). **Provisório:** foi escrito aqui a partir do
 contrato combinado com o engine, antes da publicação; será trocado pela cópia fiel de
 `schemas/hermes-novo.schema.json` da tag **`hermes/v0.43.0`** do `hermes-engine`, pelo mesmo
 processo acima:

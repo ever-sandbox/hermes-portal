@@ -2,7 +2,7 @@
 
 ## Princípio
 
-**O portal só lê, exceto dois dispatches: promover e pedir repositório.** As fontes de verdade são o
+**O portal só lê, exceto: disparar promoção e abrir a issue de pedido de repositório.** As fontes de verdade são o
 `hermes-report.json` de cada execução (o mesmo arquivo que alimenta o resumo do job e o comentário
 do PR) e o Git: o `hermes.yml`, os overlays GitOps e os PRs que o Hermes abre.
 Nada aqui decide, aprova ou faz merge: isso é do engine e de PRs no Git. As duas exceções, bem
@@ -196,10 +196,11 @@ A exceção ao "só lê". O portal nunca escreve no Git nem aprova: só pede ao 
 
 ## Pedido de repositório novo
 
-A segunda exceção ao "só lê". Qualquer membro pede; o repositório só nasce depois do aceite de um
-admin da plataforma, numa issue do repositório da org (`HERMES_PORTAL_ORG_REPO`, o `.github`).
+A segunda exceção ao "só lê": abrir a issue do pedido. Qualquer membro da org pede (abrir issue no
+`.github` não exige escrita, ao contrário de disparar um workflow); o repositório só nasce depois
+do aceite de um admin da plataforma, na própria issue (`HERMES_PORTAL_ORG_REPO`, o `.github`).
 
-```
+````
  Criar monorepo / Criar single repo (/novo/monorepo, /novo/single)
         │  wizard de 5 passos; estado na URL (?passo=N&spec=<base64url>), cada botão é um GET
         ▼  (funciona sem JavaScript; com JavaScript, prévias ao vivo do nome, do ID e da pasta)
@@ -207,18 +208,24 @@ admin da plataforma, numa issue do repositório da org (`HERMES_PORTAL_ORG_REPO`
         │  "Pedir criação" (Server Action, features/new-repo/actions.ts)
         ▼  CSRF · rascunho revalidado · nome já usado (repositório ou pedido aberto) recusado
  lib/data/new-repo.ts ── token da sessão (nunca o de leitura) · pedido_por = login da sessão ·
-        │                 Ajv contra contracts/hermes-novo.schema.json · spec ≤ 60 KB · limite por
+        │                 Ajv contra contracts/hermes-novo.schema.json · corpo ≤ 60 KB · limite por
         ▼                 pessoa · log repo.requested
- lib/github/new-repo.ts ── POST {org}/.github/actions/workflows/hermes-criar-repo.yml/dispatches
-        │                  { ref: "main", inputs: { spec: "<JSON compacto>" } }
+ lib/github/new-repo.ts ── POST {org}/.github/issues
+        │                  { title: "hermes: criar <nome>", labels: ["hermes-novo-repo"],
+        │                    body: resumo + ```json <pedido> ``` }  (sem triagem: sem a etiqueta)
         ▼
- /novo/pedidos?enviado=<nome>&execucao=<id> ── "pedido enviado" até a issue aparecer
-```
+ /novo/pedidos/<n> ── o pedido; o workflow hermes-novo-repo põe a etiqueta e publica o plano
+````
+
+- **Na issue:** o workflow `hermes-novo-repo` do `.github` (do engine, ADR 0038) reconhece o pedido
+  pela etiqueta ou pelo título, troca `pedido_por` pelo autor da issue, publica o plano (ou o erro,
+  com `invalido`) e trata `/aprovar` e `/recusar <motivo>` de um admin; quem pediu não aprova.
 
 - **Rastreio:** `ReportSource.listRepoRequests()`/`getRepoRequest(n)` leem as issues com a
   etiqueta `hermes-novo-repo` (token de leitura; cache de 15 s). Estado pelas etiquetas:
   `recusado` (ou fechada sem `pronto`) → Recusado; `pronto` → Pronto; `aprovado`/`criando` →
-  Criando; senão Aguardando aceite. O spec vem do primeiro bloco ` ```json ` do corpo da issue; a
+  Criando; `invalido` → Pedido inválido; senão Aguardando aceite. O detalhe também abre uma issue
+  `hermes: criar <nome>` que ainda não tem a etiqueta (logo depois do envio). O spec vem do primeiro bloco ` ```json ` do corpo da issue; a
   linha do tempo, dos eventos de etiqueta. Quem não lê o repositório da org não vê pedido algum.
 - **Contrato:** `contracts/hermes-novo.schema.json` é o mesmo do `hermes novo --spec` do engine.
   O wizard espelha o schema em funções puras (mensagens por campo) e o servidor confere o spec

@@ -5,8 +5,8 @@
 import type { DispatchErrorCode } from "./promotion";
 
 /**
- * O que vai ao `hermes-criar-repo.yml` (input `spec`, `contracts/hermes-novo.schema.json`). Tipo
- * (não interface) para caber no tipo gerado do schema.
+ * O pedido que vai no bloco ```json da issue (`contracts/hermes-novo.schema.json`). Tipo (não
+ * interface) para caber no tipo gerado do schema.
  */
 export type NewRepoSpec = {
   version: 1;
@@ -31,7 +31,7 @@ export type NewRepoSpec = {
 export type NewRepoErrorCode = DispatchErrorCode | "exists" | "too-large" | "no-org";
 
 export type NewRepoResult =
-  | { ok: true; runId: string | null; simulated: boolean }
+  | { ok: true; issue: number | null; simulated: boolean }
   | { ok: false; code: NewRepoErrorCode; status?: number };
 
 export const NEW_REPO_ERROR_MESSAGE: Record<NewRepoErrorCode, string> = {
@@ -45,11 +45,10 @@ export const NEW_REPO_ERROR_MESSAGE: Record<NewRepoErrorCode, string> = {
   "no-auth": "Entre com o GitHub para pedir o repositório.",
   session: "Sua sessão do GitHub expirou. Entre de novo e repita o pedido.",
   forbidden:
-    "O GitHub recusou: pedir repositório exige escrita (write) no repositório da org. Peça acesso ao time da plataforma.",
-  "not-found":
-    "O GitHub não encontrou o hermes-criar-repo.yml no repositório da org, ou você não tem acesso a ele.",
+    "O GitHub recusou abrir a issue do pedido no repositório da org. Confira se você é membro da org e se as issues estão ligadas lá.",
+  "not-found": "O GitHub não encontrou o repositório da org, ou você não tem acesso a ele.",
   rejected:
-    "O GitHub recusou os dados do pedido. O hermes-criar-repo.yml da org pode estar desatualizado.",
+    "O GitHub recusou os dados da issue do pedido. Tente de novo ou fale com o time da plataforma.",
   "too-many": "Muitos pedidos em sequência. Espere um minuto e tente de novo.",
   failed: "O GitHub não respondeu como esperado. Tente de novo em instantes.",
 };

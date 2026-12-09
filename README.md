@@ -1,11 +1,11 @@
 # hermes-portal
 
-Portal do Hermes. **Só lê, exceto dois pedidos ao Hermes: promover e criar repositório.** Mostra
+Portal do Hermes. **Só lê, exceto: disparar promoção e abrir a issue de pedido de repositório.** Mostra
 o que está nos relatórios `hermes-report.json` publicados pelo engine e, do GitHub, o `hermes.yml`,
 o digest e a versão de cada overlay GitOps, os PRs de promoção e rollback e as releases. As ações
-são pedir ao Hermes (workflow `hermes-promover.yml`) que abra um PR de promoção e pedir um
-repositório novo (workflow `hermes-criar-repo.yml` do `.github`, que abre uma issue de aceite): o
-portal não escreve no Git, não aprova e não faz merge.
+são pedir ao Hermes (workflow `hermes-promover.yml`) que abra um PR de promoção e abrir a issue
+`hermes: criar <nome>` de pedido de repositório novo no `.github`: o portal não escreve no Git, não
+aprova e não faz merge.
 
 Hierarquia: **Monorepos → seções do monorepo** (targets, ambientes, candidatas, PRs, execuções,
 releases). Tudo é característica de um monorepo: a barra lateral mostra "Monorepos" e, dentro de
@@ -218,14 +218,18 @@ de monorepos abrem um wizard de 5 passos: produto (nome `<bu>-<vertical>-<produt
 targets (ou a stack, no single repo), segurança e revisão (com a prévia dos arquivos, inclusive
 `AGENTS.md`, `CLAUDE.md` e `.claude/skills/`). O estado fica na URL; funciona sem JavaScript.
 
-"Pedir criação" dispara `POST /repos/{org}/.github/actions/workflows/hermes-criar-repo.yml/dispatches`
-com `{ ref: "main", inputs: { spec } }`, onde `spec` é o JSON de `contracts/hermes-novo.schema.json`
-(até 60 KB; `pedido_por` vem da sessão). Mesmas proteções da promoção: CSRF, limite por pessoa,
-token de quem clicou e log `repo.requested`. Quem pede precisa de escrita no repositório da org.
-O workflow abre uma issue `hermes-novo-repo`; um admin da plataforma aceita e o Hermes cria o
-repositório. Em `/novo/pedidos` cada pedido aparece com o estado (aguardando aceite, criando,
-pronto, recusado), a linha do tempo e o link do repositório novo. Com fixtures, o pedido é simulado
-e os exemplos de pedidos vêm de `fixtures/pedidos.json`.
+"Pedir criação" abre a issue `hermes: criar <nome>` no repositório da org
+(`POST /repos/{org}/.github/issues`, com a etiqueta `hermes-novo-repo` quando a pessoa pode
+etiquetar): um resumo para gente e o pedido no primeiro bloco ` ```json ` (o JSON de
+`contracts/hermes-novo.schema.json`, até 60 KB; `pedido_por` vem da sessão, e o Hermes confia no
+autor da issue). Basta ser membro da org: qualquer membro abre issue no `.github`. Mesmas proteções
+da promoção: CSRF, limite por pessoa, token de quem clicou e log `repo.requested`. O portal leva
+para `/novo/pedidos/<n>`. O workflow `hermes-novo-repo` do `.github` (instalado pelo
+`hermes setup org`) publica o plano na issue; um admin da plataforma comenta `/aprovar` (ou
+`/recusar <motivo>`) e o Hermes cria o repositório. Em `/novo/pedidos` cada pedido aparece com o
+estado (aguardando aceite, pedido inválido, criando, pronto, recusado), a linha do tempo e o link
+do repositório novo. Com fixtures, o pedido é simulado e os exemplos de pedidos vêm de
+`fixtures/pedidos.json`.
 
 ## Qualidade
 

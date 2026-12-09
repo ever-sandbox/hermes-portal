@@ -8,7 +8,7 @@ import { DATA, GITHUB_ENV, worldState } from "./world";
 const ANA = sessionCookie("ana", "ghu_ana");
 const BIA = sessionCookie("bia", "ghu_bia");
 const CSRF = "c".repeat(64);
-const DISPATCH = "/repos/acme/.github/actions/workflows/hermes-criar-repo.yml/dispatches";
+const ISSUES = "/repos/acme/.github/issues";
 
 interface At {
   path: string;
@@ -58,7 +58,11 @@ describe("pedir repositório novo", () => {
     return new URL(String(reply.headers.location ?? ""), "http://x");
   }
 
-  const dispatches = () => portal.github().filter((c) => c.path === DISPATCH);
+  const dispatches = () => portal.github().filter((c) => c.path === ISSUES && c.method === "POST");
+  const specOf = (body: string | undefined) => {
+    const issue = JSON.parse(body ?? "{}") as { body: string };
+    return JSON.parse(/```json\n([\s\S]*?)\n```/.exec(issue.body)?.[1] ?? "{}");
+  };
 
   beforeAll(async () => {
     portal = await startPortal({ env: GITHUB_ENV, state: worldState() });
@@ -97,16 +101,13 @@ describe("pedir repositório novo", () => {
       expect(review).toContain(text);
     }
     const done = await submit(at, { pedido_por: "eva" });
-    expect(done.pathname).toBe("/novo/pedidos");
-    expect(Object.fromEntries(done.searchParams)).toEqual({
-      enviado: "fin-pagamentos-carteira",
-      execucao: "4242",
-    });
+    expect(done.pathname).toBe("/novo/pedidos/4242");
     const [call] = dispatches();
     expect(call?.auth).toBe("ghu_ana");
-    const body = JSON.parse(call?.body ?? "{}") as { ref: string; inputs: { spec: string } };
-    expect(body.ref).toBe("main");
-    expect(JSON.parse(body.inputs.spec)).toMatchObject({
+    const body = JSON.parse(call?.body ?? "{}") as { title: string; labels: string[] };
+    expect(body.title).toBe("hermes: criar fin-pagamentos-carteira");
+    expect(body.labels).toEqual(["hermes-novo-repo"]);
+    expect(specOf(call?.body)).toMatchObject({
       version: 1,
       tipo: "monorepo",
       nome: "fin-pagamentos-carteira",
@@ -132,13 +133,10 @@ describe("pedir repositório novo", () => {
     expect(JSON.parse(line ?? "{}")).toMatchObject({
       login: "ana",
       nome: "fin-pagamentos-carteira",
-      result: "dispatched",
-      run: "4242",
+      result: "opened",
+      issue: 4242,
     });
     expect(portal.logs()).not.toContain("ghu_ana");
-    const sent = (await get(done.pathname + done.search)).body;
-    expect(sent).toContain("Pedido enviado");
-    expect(sent).toContain("actions/runs/4242");
   });
 
   it("single: um target root com a stack escolhida", async () => {
@@ -147,8 +145,8 @@ describe("pedir repositório novo", () => {
     at = await send(at, {});
     at = await send(at, { a0_stack: "angular", a0_porta: "4200" });
     at = await send(at, {});
-    expect((await submit(at)).searchParams.get("enviado")).toBe("fin-pagamentos-recibos");
-    const spec = JSON.parse(JSON.parse(dispatches().at(-1)?.body ?? "{}").inputs.spec);
+    expect((await submit(at)).pathname).toBe("/novo/pedidos/4242");
+    const spec = specOf(dispatches().at(-1)?.body);
     expect(spec.alvos).toEqual([
       {
         categoria: "frontend",
