@@ -31,6 +31,39 @@ function reportZip(repo) {
   return zipSync({ "hermes-report.json": strToU8(JSON.stringify(report)) });
 }
 
+/** Pedidos de repositório (issues `hermes-novo-repo` do `.github`), um em cada estado. */
+function requestIssue(mark, number, labels, state = "open", nome = `${mark}-${number}`) {
+  const spec = { tipo: "monorepo", nome, produto: mark, pedido_por: "bia", alvos: [] };
+  return {
+    number,
+    title: `hermes: criar ${nome}`,
+    state,
+    html_url: `https://github.com/acme/.github/issues/${number}`,
+    user: { login: "hermes-bot" },
+    labels: ["hermes-novo-repo", ...labels].map((name) => ({ name })),
+    created_at: "2026-12-01T10:00:00Z",
+    closed_at: state === "closed" ? "2026-12-01T12:00:00Z" : null,
+    body: `pedido\n\`\`\`json\n${JSON.stringify(spec)}\n\`\`\`\n`,
+  };
+}
+
+const requestIssues = (mark) => [
+  requestIssue(mark, 3, []),
+  requestIssue(mark, 4, ["aprovado", "criando"]),
+  requestIssue(mark, 5, ["aprovado", "pronto"], "closed"),
+  requestIssue(mark, 6, ["recusado"], "closed"),
+  requestIssue(mark, 8, [], "open", "fin-pagamentos-existente"),
+];
+
+const requestEvents = () => [
+  {
+    event: "labeled",
+    label: { name: "aprovado" },
+    actor: { login: "carla" },
+    created_at: "2026-12-01T11:00:00Z",
+  },
+];
+
 const zipReply = (body) => new Response(body, { headers: { "content-type": "application/zip" } });
 const hermesOrg = "version: 1\nadministradores: [ana]\n";
 
@@ -51,6 +84,15 @@ const REPO_ROUTES = [
   [/^\/contents\/hermes\.yml/, () => new Response(hermesYml())],
   [/^\/contents\/hermes-org\.yml/, () => new Response(hermesOrg)],
   [/^\/git\/trees\//, () => json(200, { tree: [] })],
+  [/^\/issues\?/, ({ mark }) => json(200, requestIssues(mark))],
+  [/^\/issues\/\d+\/events/, () => json(200, requestEvents())],
+  [
+    /^\/issues\/\d+$/,
+    ({ mark, rest }) => {
+      const found = requestIssues(mark).find((i) => `/issues/${i.number}` === rest);
+      return found ? json(200, found) : missing();
+    },
+  ],
   [/^\/pulls\?/, () => json(200, [])],
   [/^\/releases/, ({ mark }) => json(200, [release(mark)])],
 ];
@@ -67,13 +109,24 @@ const release = (mark) => ({
 
 function repoRead(repo, rest) {
   const route = REPO_ROUTES.find(([pattern]) => pattern.test(rest));
-  return route ? route[1]({ repo, id: runId(repo), mark: state().marks[repo] }) : missing();
+  return route ? route[1]({ repo, rest, id: runId(repo), mark: state().marks[repo] }) : missing();
 }
 
 const hermesYml = () => readFileSync("fixtures/estoque/hermes.yml", "utf-8");
 
-function userRead(token, user, path) {
+/** Disparo (`POST .../dispatches`) e a lista de execuções, com o token de quem clicou. */
+function userActions(user, method, path) {
+  const match = /^\/repos\/([^/]+\/[^/]+)\/actions\/workflows\/[^/]+\/(dispatches|runs)/.exec(path);
+  if (!match) return null;
+  if (!user.repos.includes(match[1])) return missing();
+  if (match[2] === "dispatches") return method === "POST" ? json(204, null) : missing();
+  return json(200, { total_count: 1, workflow_runs: [{ id: 4242, actor: { login: user.login } }] });
+}
+
+function userRead(token, user, path, method) {
   if (path === "/user") return json(200, { login: user.login, avatar_url: "https://a.example/x" });
+  const action = userActions(user, method, path);
+  if (action) return action;
   const repo = /^\/repos\/([^/]+\/[^/?]+)$/.exec(path)?.[1];
   if (!repo) return missing();
   if (user.status) return json(user.status, { message: "recusado" });
@@ -103,7 +156,9 @@ function answer(url, init) {
   const token = bearer(headers);
   if (token === "servidor") return serverRead(path);
   const user = state().users[token];
-  return user ? userRead(token, user, path) : json(401, { message: "Bad credentials" });
+  return user
+    ? userRead(token, user, path, init.method ?? "GET")
+    : json(401, { message: "Bad credentials" });
 }
 
 const original = globalThis.fetch;

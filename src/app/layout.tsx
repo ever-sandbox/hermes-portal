@@ -25,6 +25,10 @@ import "@/styles/delivery.css";
 import "@/styles/promotion.css";
 import "@/styles/account.css";
 import "@/styles/policies.css";
+import "@/styles/forms.css";
+import "@/styles/new-repo.css";
+import "@/styles/review.css";
+import "@/styles/requests.css";
 
 const brand = getBrand();
 

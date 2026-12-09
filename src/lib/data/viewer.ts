@@ -40,11 +40,13 @@ export async function mayEnter(login: string): Promise<boolean> {
 /** O que a pessoa lê. A chave tem o token (hash): sessões diferentes não dividem permissão. */
 async function readableFor(session: Session): Promise<ReadableRepos> {
   if (unscopedSource().kind === "fixtures") return "all";
-  const { repos, orgRepo } = readGitHubConfig(process.env);
+  const { orgRepo } = readGitHubConfig(process.env);
   const key = `${session.login.toLowerCase()}:${sessionId(session)}`;
-  return reposCache().get(key, () =>
-    readableRepos(session.token, [...new Set([...repos, orgRepo])]),
-  );
+  return reposCache().get(key, async () => {
+    // A lista vem do hermes-org.yml (e da env); o filtro é o que o token da pessoa lê.
+    const repos = (await unscopedSource().listMonorepos()).map((m) => m.repo);
+    return readableRepos(session.token, [...new Set([...repos, orgRepo])]);
+  });
 }
 
 async function toLogin(): Promise<never> {

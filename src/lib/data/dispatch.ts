@@ -33,7 +33,10 @@ export async function getPromoteCapability(monorepo: Monorepo): Promise<PromoteC
 }
 
 /** Token de quem entrou com GitHub ou, sem OAuth, o de disparo. Nunca o de leitura. */
-async function dispatchCredentials(): Promise<{ token: string | null; login: string | null }> {
+export async function dispatchCredentials(): Promise<{
+  token: string | null;
+  login: string | null;
+}> {
   const config = authConfig();
   if (!config.oauth) return { token: config.dispatchToken, login: null };
   const session = await currentSession();

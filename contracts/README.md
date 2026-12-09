@@ -16,3 +16,20 @@ Para atualizar:
 
 2. Rode `npm run contracts:generate`.
 3. Ajuste fixtures e testes (`npm test` valida tudo contra o schema).
+
+## Pedido de repositório (`hermes-novo.schema.json`)
+
+`hermes-novo.schema.json` é o contrato do `hermes novo --spec` (o que o wizard "Criar monorepo" /
+"Criar single repo" envia ao `hermes-criar-repo.yml`). **Provisório:** foi escrito aqui a partir do
+contrato combinado com o engine, antes da publicação; será trocado pela cópia fiel de
+`schemas/hermes-novo.schema.json` da tag **`hermes/v0.43.0`** do `hermes-engine`, pelo mesmo
+processo acima:
+
+```bash
+git -C ../hermes-engine show hermes/v0.43.0:schemas/hermes-novo.schema.json \
+  > contracts/hermes-novo.schema.json
+npm run contracts:generate
+```
+
+O Ajv roda em modo estrito: `if`/`then` precisam declarar `type`. As regras que um schema não
+expressa (IDs de target únicos) ficam em `src/features/new-repo/validate.ts`.

@@ -47,7 +47,8 @@ export function AppShell({
               {brand.name} · {brand.tagline}
             </span>
             <span>
-              só lê, exceto pedir a promoção, que só abre PR: nada aqui aprova nem faz merge
+              só lê, exceto dois pedidos ao Hermes (promover e criar repositório): nada aqui aprova
+              nem faz merge
             </span>
           </footer>
         </div>

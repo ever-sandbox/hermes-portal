@@ -11,6 +11,8 @@ export const MONOREPOS_HOME = "/monorepos";
 export const POLICIES_HOME = "/politicas";
 /** Métricas DORA e trunk-based de cada monorepo (artefato `hermes-metricas`, engine v0.41.0). */
 export const METRICS_HOME = "/metricas";
+/** Pedido de repositório novo (wizard e pedidos; qualquer membro pede, um admin aceita). */
+export const NEW_REPO_HOME = "/novo";
 export const metricsHref = (monorepo: string) => `${METRICS_HOME}/${enc(monorepo)}`;
 export const policyOrgHref = (org: string) => `${POLICIES_HOME}/${enc(org)}`;
 export const policyRepoHref = (org: string, repo: string) =>

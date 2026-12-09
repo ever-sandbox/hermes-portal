@@ -11,7 +11,7 @@ import { isAllowed, promotionPlans } from "./eligibility";
 import { resultHref } from "./query";
 
 /**
- * Server Actions da promoção. A única ação do portal que sai dele: pede ao Hermes que abra o
+ * Server Actions da promoção. Uma das duas ações do portal que saem dele: pede ao Hermes que abra o
  * PR. Confere CSRF, valida as entradas e recalcula no servidor se o destino pode receber.
  */
 

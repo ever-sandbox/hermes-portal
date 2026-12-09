@@ -2,11 +2,13 @@
 
 ## Princípio
 
-**O portal só lê, exceto disparar a promoção, que só abre PR.** As fontes de verdade são o
+**O portal só lê, exceto dois dispatches: promover e pedir repositório.** As fontes de verdade são o
 `hermes-report.json` de cada execução (o mesmo arquivo que alimenta o resumo do job e o comentário
 do PR) e o Git: o `hermes.yml`, os overlays GitOps e os PRs que o Hermes abre.
-Nada aqui decide, aprova ou faz merge: isso é do engine e de PRs no Git. A única exceção, bem
-delimitada, é **pedir** ao Hermes que abra um PR de promoção (veja "Disparo da promoção").
+Nada aqui decide, aprova ou faz merge: isso é do engine e de PRs no Git. As duas exceções, bem
+delimitadas, são **pedidos** ao Hermes por `workflow_dispatch`: abrir um PR de promoção (veja
+"Disparo da promoção") e abrir a issue de aceite de um repositório novo (veja "Pedido de
+repositório novo"). Nos dois casos quem decide continua fora do portal (o PR e um admin na issue).
 
 ```
  GitHub Actions ── artefato "hermes-report" (hermes-report.json)
@@ -26,7 +28,7 @@ delimitada, é **pedir** ao Hermes que abra um PR de promoção (veja "Disparo d
 
 | Pasta                | Responsabilidade                                                 |
 | -------------------- | ---------------------------------------------------------------- |
-| `contracts/`         | Schema copiado do engine (com a tag de origem)                   |
+| `contracts/`         | Schemas copiados do engine (relatório e pedido de repositório)   |
 | `src/lib/contracts/` | Tipos gerados do schema e validação com ajv                      |
 | `src/lib/data/`      | Interface `ReportSource` e escolha da fonte por ambiente         |
 | `src/lib/fixtures/`  | `FixtureSource`: lê e valida os exemplos                         |
@@ -191,6 +193,40 @@ A exceção ao "só lê". O portal nunca escreve no Git nem aprova: só pede ao 
 - **Depois do pedido:** o portal procura a execução recém-criada (até ~4 s) e mostra o link; sem
   ela, o link da lista de execuções do workflow. O PR aparece em "PRs de promoção pendentes"
   quando o cache de 60 s vencer.
+
+## Pedido de repositório novo
+
+A segunda exceção ao "só lê". Qualquer membro pede; o repositório só nasce depois do aceite de um
+admin da plataforma, numa issue do repositório da org (`HERMES_PORTAL_ORG_REPO`, o `.github`).
+
+```
+ Criar monorepo / Criar single repo (/novo/monorepo, /novo/single)
+        │  wizard de 5 passos; estado na URL (?passo=N&spec=<base64url>), cada botão é um GET
+        ▼  (funciona sem JavaScript; com JavaScript, prévias ao vivo do nome, do ID e da pasta)
+ features/new-repo/{spec,validate,draft,wizard}.ts ── puros: validação por passo, navegação
+        │  "Pedir criação" (Server Action, features/new-repo/actions.ts)
+        ▼  CSRF · rascunho revalidado · nome já usado (repositório ou pedido aberto) recusado
+ lib/data/new-repo.ts ── token da sessão (nunca o de leitura) · pedido_por = login da sessão ·
+        │                 Ajv contra contracts/hermes-novo.schema.json · spec ≤ 60 KB · limite por
+        ▼                 pessoa · log repo.requested
+ lib/github/new-repo.ts ── POST {org}/.github/actions/workflows/hermes-criar-repo.yml/dispatches
+        │                  { ref: "main", inputs: { spec: "<JSON compacto>" } }
+        ▼
+ /novo/pedidos?enviado=<nome>&execucao=<id> ── "pedido enviado" até a issue aparecer
+```
+
+- **Rastreio:** `ReportSource.listRepoRequests()`/`getRepoRequest(n)` leem as issues com a
+  etiqueta `hermes-novo-repo` (token de leitura; cache de 15 s). Estado pelas etiquetas:
+  `recusado` (ou fechada sem `pronto`) → Recusado; `pronto` → Pronto; `aprovado`/`criando` →
+  Criando; senão Aguardando aceite. O spec vem do primeiro bloco ` ```json ` do corpo da issue; a
+  linha do tempo, dos eventos de etiqueta. Quem não lê o repositório da org não vê pedido algum.
+- **Contrato:** `contracts/hermes-novo.schema.json` é o mesmo do `hermes novo --spec` do engine.
+  O wizard espelha o schema em funções puras (mensagens por campo) e o servidor confere o spec
+  final com o Ajv antes do disparo.
+- **Lista de repositórios:** o portal mostra os repositórios de `governanca.repositorios` do
+  `hermes-org.yml` (cache de 5 min) mais os de `HERMES_PORTAL_REPOS` (opcional). Quando o Hermes
+  acrescenta o repositório novo à lista, ele aparece no portal sem mudar a configuração; cada
+  pessoa continua vendo só o que ela lê no GitHub.
 
 ## Como os dados são derivados
 

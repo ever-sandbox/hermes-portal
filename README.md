@@ -1,10 +1,11 @@
 # hermes-portal
 
-Portal do Hermes. **Só lê, exceto disparar a promoção, que só abre PR.** Mostra o que está nos
-relatórios `hermes-report.json` publicados pelo engine e, do GitHub, o `hermes.yml`, o digest e a
-versão de cada overlay GitOps, os PRs de promoção e rollback e as releases. A única ação é pedir
-ao Hermes (workflow `hermes-promover.yml`) que abra um PR de promoção: o portal não escreve no
-Git, não aprova e não faz merge; todos os gates continuam no PR.
+Portal do Hermes. **Só lê, exceto dois pedidos ao Hermes: promover e criar repositório.** Mostra
+o que está nos relatórios `hermes-report.json` publicados pelo engine e, do GitHub, o `hermes.yml`,
+o digest e a versão de cada overlay GitOps, os PRs de promoção e rollback e as releases. As ações
+são pedir ao Hermes (workflow `hermes-promover.yml`) que abra um PR de promoção e pedir um
+repositório novo (workflow `hermes-criar-repo.yml` do `.github`, que abre uma issue de aceite): o
+portal não escreve no Git, não aprova e não faz merge.
 
 Hierarquia: **Monorepos → seções do monorepo** (targets, ambientes, candidatas, PRs, execuções,
 releases). Tudo é característica de um monorepo: a barra lateral mostra "Monorepos" e, dentro de
@@ -84,13 +85,18 @@ externo apontado por `HERMES_BRAND_DIR`. Formato em [docs/marca.md](docs/marca.m
 | `HERMES_PORTAL_SOURCE`       | `fixtures`              | `fixtures` (exemplos locais) ou `github`                                                               |
 | `HERMES_PORTAL_FIXTURES_DIR` | `./fixtures`            | Diretório dos exemplos                                                                                 |
 | `HERMES_PORTAL_TOKEN`        | —                       | Token do GitHub **somente leitura** (Actions, Contents, Pull requests, Members: read). Só com `github` |
-| `HERMES_PORTAL_REPOS`        | —                       | Repositórios `<owner>/<nome>` separados por vírgula. Só com `github`                                   |
-| `HERMES_PORTAL_ORG_REPO`     | `<owner>/.github`       | Repositório com o `hermes-org.yml` (modo desenvolvimento). Só com `github`                             |
+| `HERMES_PORTAL_ORG_REPO`     | `<owner>/.github`       | Repositório com o `hermes-org.yml`: lista de repositórios, admins, modo dev e pedidos. Só com `github` |
+| `HERMES_PORTAL_REPOS`        | —                       | Opcional: repositórios `<owner>/<nome>` além dos da org. Só com `github`                               |
 | `HERMES_PORTAL_TEAMS_FILE`   | `<fixtures>/teams.json` | Times de reserva quando a API de times não serve. Só com `github`                                      |
 | `HERMES_BRAND_DIR`           | `brand/default`         | Pacote de marca usado por `npm run brand` (roda antes de `dev` e `build`)                              |
 
 O token só é lido no servidor; o navegador nunca fala com a API do GitHub. Repositórios homônimos
 de orgs diferentes aparecem como `<org>~<repo>`.
+
+**Quais repositórios aparecem:** os de `governanca.repositorios` do `hermes-org.yml` (em
+`HERMES_PORTAL_ORG_REPO`; `nome` vira `<org>/<nome>`, cache de 5 min) mais os extras de
+`HERMES_PORTAL_REPOS`. Defina pelo menos uma das duas variáveis; sem `HERMES_PORTAL_ORG_REPO`, o
+padrão é `<owner do 1º repositório>/.github`. Cada pessoa continua vendo só o que ela lê.
 
 ### Login e acesso
 
@@ -205,6 +211,22 @@ workflow existe; se não existe, avisa "atualize o engine".
 CSRF: o `state` do OAuth vai cifrado num cookie e é conferido na volta; os formulários levam um token
 igual ao do cookie `hermes_csrf` (double submit), além da checagem de origem das Server Actions.
 
+### Pedir repositório novo
+
+**Novo repositório** (barra lateral) e os botões **Criar monorepo** / **Criar single repo** da lista
+de monorepos abrem um wizard de 5 passos: produto (nome `<bu>-<vertical>-<produto>`), times,
+targets (ou a stack, no single repo), segurança e revisão (com a prévia dos arquivos, inclusive
+`AGENTS.md`, `CLAUDE.md` e `.claude/skills/`). O estado fica na URL; funciona sem JavaScript.
+
+"Pedir criação" dispara `POST /repos/{org}/.github/actions/workflows/hermes-criar-repo.yml/dispatches`
+com `{ ref: "main", inputs: { spec } }`, onde `spec` é o JSON de `contracts/hermes-novo.schema.json`
+(até 60 KB; `pedido_por` vem da sessão). Mesmas proteções da promoção: CSRF, limite por pessoa,
+token de quem clicou e log `repo.requested`. Quem pede precisa de escrita no repositório da org.
+O workflow abre uma issue `hermes-novo-repo`; um admin da plataforma aceita e o Hermes cria o
+repositório. Em `/novo/pedidos` cada pedido aparece com o estado (aguardando aceite, criando,
+pronto, recusado), a linha do tempo e o link do repositório novo. Com fixtures, o pedido é simulado
+e os exemplos de pedidos vêm de `fixtures/pedidos.json`.
+
 ## Qualidade
 
 ```bash
@@ -219,8 +241,9 @@ O check exigido no GitHub é `Hermes CI`, que só passa se todos os jobs passare
 
 ## Contrato
 
-Os tipos de `src/lib/contracts/generated/` são gerados de `contracts/hermes-report.schema.json`
-(cópia do schema do `hermes-engine`, veja `contracts/README.md`) com `npm run contracts:generate`.
+Os tipos de `src/lib/contracts/generated/` são gerados de `contracts/hermes-report.schema.json` e
+`contracts/hermes-novo.schema.json` (cópias dos schemas do `hermes-engine`, veja
+`contracts/README.md`) com `npm run contracts:generate`.
 Um teste reprova se os tipos estiverem desatualizados.
 
 Mais detalhes em [docs/arquitetura.md](docs/arquitetura.md).

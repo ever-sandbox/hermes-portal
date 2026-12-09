@@ -1,9 +1,10 @@
 # hermes-portal
 
-Portal do Hermes. **Só lê, exceto disparar a promoção, que só abre PR.** Mostra o que está nos
-relatórios `hermes-report.json` publicados pelo engine e, do GitHub, o `hermes.yml`, a versão e o
-digest de cada overlay GitOps, os PRs de promoção e rollback, as candidatas (UAT) e as releases. A
-única ação é pedir ao Hermes que abra um PR de promoção; aprovação, gates e merge continuam no PR.
+Portal do Hermes. **Só lê, exceto dois pedidos ao Hermes: promover e criar repositório.** Mostra
+o que está nos relatórios `hermes-report.json` publicados pelo engine e, do GitHub, o `hermes.yml`,
+a versão e o digest de cada overlay GitOps, os PRs de promoção e rollback, as candidatas (UAT) e as
+releases. As ações são pedir ao Hermes que abra um PR de promoção (aprovação, gates e merge
+continuam no PR) e pedir um repositório novo (um admin aceita numa issue).
 
 Hierarquia: **Time → Monorepos → Targets**.
 

@@ -8,6 +8,7 @@ import {
   GitPullRequest,
   LayoutDashboard,
   Layers,
+  SquarePlus,
   Rocket,
   ShieldCheck,
   Tag,
@@ -27,6 +28,7 @@ import {
 const ICONS: Record<Section, LucideIcon> = {
   monorepos: Boxes,
   metricas: Gauge,
+  novo: SquarePlus,
   politicas: ShieldCheck,
   visao: LayoutDashboard,
   targets: Crosshair,

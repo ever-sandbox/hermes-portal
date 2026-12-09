@@ -23,6 +23,8 @@ function find(match: (pages: string[]) => boolean): string {
 
 export const promoteActionId = () =>
   find((p) => p.includes("app/monorepos/[repo]/ambientes/page") && !p.includes(EVERYWHERE));
+export const newRepoActionId = () =>
+  find((p) => p.includes("app/novo/monorepo/page") && !p.includes(EVERYWHERE));
 export const signOutActionId = () => find((p) => p.includes(EVERYWHERE));
 
 const BOUNDARY = "limite-do-teste";

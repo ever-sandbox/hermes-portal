@@ -1,0 +1,228 @@
+/* Árvore de arquivos da prévia, linha do tempo dos pedidos e a entrada da área. */
+.file-tree {
+  max-height: 420px;
+  overflow: auto;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: var(--text-sm);
+}
+
+.file-tree ul {
+  margin: 0;
+  padding-left: var(--space-4);
+  list-style: none;
+}
+
+.file-tree > ul {
+  padding-left: 0;
+}
+
+.file-root,
+.file-leaf,
+.file-folder > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px 0;
+}
+
+.file-root {
+  margin: 0 0 var(--space-1);
+  font-weight: var(--weight-semibold);
+}
+
+.file-folder > summary {
+  cursor: pointer;
+  font-weight: var(--weight-medium);
+}
+
+.file-folder > summary::marker {
+  color: var(--text-subtle);
+}
+
+.file-leaf svg,
+.file-folder svg,
+.file-root svg {
+  flex: none;
+  color: var(--text-subtle);
+}
+
+.file-leaf .mono,
+.file-folder > summary .mono {
+  white-space: nowrap;
+}
+
+.file-note {
+  overflow: hidden;
+  color: var(--text-subtle);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-note::before {
+  content: "— ";
+}
+
+.file-count {
+  color: var(--text-subtle);
+  font-size: var(--text-2xs);
+}
+
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-item {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+
+.timeline-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 26px;
+  bottom: 2px;
+  left: 11px;
+  width: 2px;
+  background: var(--border);
+}
+
+.timeline-done:not(:last-child)::before {
+  background: var(--healthy-solid);
+}
+
+.timeline-marker {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-subtle);
+}
+
+.timeline-done .timeline-marker {
+  border-color: var(--healthy-solid);
+  background: var(--healthy-solid);
+  color: #ffffff;
+}
+
+.timeline-current .timeline-marker {
+  border-color: var(--progressing-solid);
+  color: var(--progressing);
+  box-shadow: 0 0 0 4px var(--progressing-bg);
+}
+
+.timeline-failed .timeline-marker {
+  border-color: var(--degraded-solid);
+  background: var(--degraded-solid);
+  color: #ffffff;
+}
+
+.timeline-todo .timeline-title {
+  color: var(--text-subtle);
+}
+
+.timeline-body p {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.timeline-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.sent-panel {
+  border-left: 4px solid var(--accent);
+}
+
+.sent-panel h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.spec-subtitle {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.spec-targets {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.choice-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--space-4);
+}
+
+.choice-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--accent-soft), transparent 55%), var(--surface);
+  box-shadow: var(--shadow-1);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease),
+    transform var(--duration) var(--ease);
+}
+
+.choice-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice-card,
+  .choice-card:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+.choice-card-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.choice-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.choice-card-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
