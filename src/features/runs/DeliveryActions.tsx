@@ -1,4 +1,5 @@
 import { Send, Zap } from "lucide-react";
+import { Linkify } from "@/components/ui/Linkify";
 import { Panel } from "@/components/ui/Panel";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Table } from "@/components/ui/Table";
@@ -22,7 +23,9 @@ export function DeliveryActions({ report }: { report: HermesReport }) {
         >
           <ul className="item-list">
             {actions.map((line, index) => (
-              <li key={`${index}-${line}`}>{line}</li>
+              <li key={`${index}-${line}`}>
+                <Linkify text={line} />
+              </li>
             ))}
           </ul>
         </Panel>

@@ -58,6 +58,15 @@ a {
   transition: color var(--duration-fast) var(--ease);
 }
 
+/* Link no meio do texto não pode se distinguir só pela cor (WCAG 1.4.1). */
+p a:not([class]),
+.muted a:not([class]),
+.subtle a:not([class]),
+.panel-hint a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 a:hover {
   color: var(--accent-hover);
   text-decoration: underline;

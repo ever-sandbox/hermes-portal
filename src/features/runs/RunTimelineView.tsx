@@ -11,14 +11,23 @@ const CACHE_ICON = { reused: Recycle, executed: Play, unknown: CircleDashed } as
 
 function TargetCard({ target }: { target: TimelineTarget }) {
   const cache = target.plan?.cache ?? "unknown";
+  const tone = worstTone(target.gates);
+  // Do cache e reprovado: o verde de "reaproveitado" não pode parecer aprovação.
+  const stillFailing = cache === "reused" && tone === "bad";
   return (
-    <li className={`env-card tone-${worstTone(target.gates)}`}>
+    <li className={`env-card tone-${tone}`}>
       <div className="row-between">
         <strong>{target.id}</strong>
-        <StatusPill tone={cache === "reused" ? "ok" : "neutral"} icon={CACHE_ICON[cache]}>
+        <StatusPill
+          tone={cache === "reused" && !stillFailing ? "ok" : "neutral"}
+          icon={CACHE_ICON[cache]}
+        >
           {CACHE_LABEL[cache]}
         </StatusPill>
       </div>
+      {stillFailing && (
+        <p className="subtle">Resultado reaproveitado do cache: continua reprovado.</p>
+      )}
       {!target.plan && <p className="subtle">fora de plan.targets</p>}
       {target.gates.length === 0 ? (
         <p className="subtle">nenhum gate por target</p>
