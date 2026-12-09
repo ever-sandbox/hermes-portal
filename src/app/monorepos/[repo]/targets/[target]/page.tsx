@@ -96,7 +96,7 @@ export default async function TargetPage({ params, searchParams }: Props) {
         <Panel
           title="Imagem por ambiente"
           icon={<ImageIcon size={16} aria-hidden />}
-          hint="Digest lido do overlay GitOps de cada ambiente, com o build que o publicou e o PR que o levou até lá."
+          hint="Versão em cada ambiente (lida do repositório de implantação), com o build que o publicou e o PR que o levou até lá."
           flush
         >
           <TargetEnvironmentsTable monorepo={monorepo.name} environments={target.environments} />

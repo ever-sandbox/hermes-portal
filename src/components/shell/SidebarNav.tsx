@@ -5,6 +5,7 @@ import {
   Boxes,
   Crosshair,
   Gauge,
+  House,
   GitPullRequest,
   LayoutDashboard,
   Layers,
@@ -26,6 +27,7 @@ import {
 } from "./nav";
 
 const ICONS: Record<Section, LucideIcon> = {
+  inicio: House,
   monorepos: Boxes,
   metricas: Gauge,
   novo: SquarePlus,

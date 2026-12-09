@@ -24,7 +24,7 @@ import {
  * `monorepos` = a lista; `metricas` = métricas de todos; `politicas` = área de admins; as demais
  * são do monorepo aberto.
  */
-export type Section = "monorepos" | "metricas" | "novo" | "politicas" | MonorepoSection;
+export type Section = "inicio" | "monorepos" | "metricas" | "novo" | "politicas" | MonorepoSection;
 
 export interface NavItem {
   id: Section;
@@ -69,6 +69,7 @@ export function currentMonorepo(pathname: string): string | null {
 }
 
 export function activeSection(pathname: string): Section {
+  if (segments(pathname).length === 0) return "inicio";
   if (segments(pathname)[0] === "politicas") return "politicas";
   if (segments(pathname)[0] === "metricas") return "metricas";
   if (segments(pathname)[0] === "novo") return "novo";
@@ -77,6 +78,7 @@ export function activeSection(pathname: string): Section {
   return (third && SECTION_OF[third]) || "visao";
 }
 
+export const START_ITEM: NavItem = { id: "inicio", href: "/", label: "Início" };
 export const HOME_ITEM: NavItem = { id: "monorepos", href: MONOREPOS_HOME, label: "Monorepos" };
 export const METRICS_ITEM: NavItem = { id: "metricas", href: METRICS_HOME, label: "Métricas" };
 export const POLICIES_ITEM: NavItem = { id: "politicas", href: POLICIES_HOME, label: "Políticas" };
@@ -87,11 +89,11 @@ export const NEW_REPO_ITEM: NavItem = {
 };
 
 /**
- * Itens globais da barra lateral: "Monorepos", "Métricas", "Novo repositório" (todo membro pede)
+ * Itens globais da barra lateral: "Início", "Monorepos", "Métricas", "Novo repositório" (todo membro pede)
  * e "Políticas" (só para admins).
  */
 export function globalNav(isAdmin: boolean): NavItem[] {
-  const items = [HOME_ITEM, METRICS_ITEM, NEW_REPO_ITEM];
+  const items = [START_ITEM, HOME_ITEM, METRICS_ITEM, NEW_REPO_ITEM];
   return isAdmin ? [...items, POLICIES_ITEM] : items;
 }
 
@@ -162,7 +164,8 @@ export function crumbsFor(pathname: string): Crumb[] {
     const home = { label: METRICS_ITEM.label, href: METRICS_HOME };
     return second ? [home, { label: second, href: metricsHref(second) }] : [home];
   }
-  if (!first || first === "monorepos") {
+  if (!first) return [START_ITEM];
+  if (first === "monorepos") {
     return second
       ? monorepoCrumbs(second, third, fourth)
       : [{ label: HOME_ITEM.label, href: MONOREPOS_HOME }];

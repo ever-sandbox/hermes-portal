@@ -36,7 +36,7 @@ const brand = getBrand();
 export const metadata: Metadata = {
   title: { default: `${brand.name} · portal`, template: `%s · ${brand.name}` },
   description:
-    "Portal do Hermes: relatórios de CI, plano por waves, versões por ambiente e pedido de promoção.",
+    "Portal do Hermes: resultado do Hermes CI, o que roda em cada etapa, versão em cada ambiente e pedido de promoção.",
   icons: brand.favicon ? { icon: brand.favicon } : undefined,
 };
 

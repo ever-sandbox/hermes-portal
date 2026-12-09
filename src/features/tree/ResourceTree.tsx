@@ -32,7 +32,7 @@ function Legend() {
         <span className="tree-legend-line" aria-hidden /> dependência
       </li>
       <li>
-        <span className="tree-legend-line tree-legend-dashed" aria-hidden /> ordem de wave
+        <span className="tree-legend-line tree-legend-dashed" aria-hidden /> ordem das etapas
       </li>
     </ul>
   );

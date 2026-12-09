@@ -101,7 +101,7 @@ describe("navegação", () => {
   const labels = (path: string) => crumbsFor(path).map((c) => c.label);
 
   it("migalhas: Monorepos › <repo> › <seção> › <item>", () => {
-    expect(labels("/")).toEqual(["Monorepos"]);
+    expect(labels("/")).toEqual(["Início"]);
     expect(labels("/monorepos")).toEqual(["Monorepos"]);
     expect(labels("/monorepos/loja")).toEqual(["Monorepos", "loja"]);
     expect(labels("/monorepos/loja/ambientes")).toEqual(["Monorepos", "loja", "Ambientes"]);
@@ -123,7 +123,7 @@ describe("navegação", () => {
   });
 
   it("seção ativa: a lista ou a seção do monorepo aberto", () => {
-    expect(activeSection("/")).toBe("monorepos");
+    expect(activeSection("/")).toBe("inicio");
     expect(activeSection("/monorepos")).toBe("monorepos");
     expect(activeSection("/monorepos/loja")).toBe("visao");
     expect(activeSection("/monorepos/loja/targets")).toBe("targets");

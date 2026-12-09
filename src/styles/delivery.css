@@ -151,8 +151,13 @@
 /* modo_dev do hermes.yml declarado mas ignorado: nota discreta, com a dica no foco/hover. */
 .dev-note {
   display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: var(--text-xs);
+}
+
+.dev-note-rule {
   font-size: var(--text-xs);
 }
 

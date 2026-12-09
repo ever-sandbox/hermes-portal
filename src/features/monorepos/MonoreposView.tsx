@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { loadGovernance, repoDevModeFor } from "@/features/governance/load";
+import { isAdmin } from "@/features/account/admin";
 import { OverviewBand } from "@/features/overview/OverviewBand";
 import { TeamsNotice } from "@/features/teams/TeamsNotice";
 import { MainRedList } from "@/features/trunk/MainRedBanner";
@@ -95,12 +96,14 @@ export async function MonoreposView({ filters }: { filters: Filters }) {
   const now = Date.now();
   const { kind } = await viewerSource();
   const source = kind === "github" ? "GitHub" : "exemplos locais";
+  const admin = await isAdmin();
   return (
     <div className="stack">
       <OverviewBand
         brand={getBrand()}
         title="Monorepos"
-        subtitle={`Cada monorepo agrupa targets, ambientes, candidatas e execuções · fonte: ${source} · ${TEAMS_ORIGIN[teamsOrigin]}`}
+        subtitle="Cada monorepo agrupa targets, ambientes, candidatas e execuções."
+        info={admin ? `Fonte dos dados: ${source} · ${TEAMS_ORIGIN[teamsOrigin]}` : undefined}
         actions={
           <>
             <ButtonLink href={NEW_MONOREPO} variant="primary">

@@ -18,7 +18,7 @@ export function DeliveryActions({ report }: { report: HermesReport }) {
         <Panel
           title="Ações de entrega"
           icon={<Send size={16} aria-hidden />}
-          hint="O que o hermes promote fez neste commit: PRs abertos ou fechados, candidata, rollback."
+          hint="O que o Hermes fez depois deste commit: PRs abertos ou fechados, candidata, rollback."
         >
           <ul className="item-list">
             {actions.map((line, index) => (

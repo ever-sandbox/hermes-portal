@@ -1,5 +1,9 @@
-/** npm run guard:literals — nenhum termo proibido em arquivo versionado. */
+/**
+ * npm run guard:literals — nenhum termo proibido em arquivo versionado e nenhum jargão interno
+ * (`--why`, `wave`, `overlay`, `modo_dev`…) em texto de interface.
+ */
 import { existsSync } from "node:fs";
+import { findJargon } from "./lib/jargon";
 import { FORBIDDEN_FILE, findLiterals, isLiteralExempt, parseTerms } from "./lib/literals";
 import { readText, trackedFiles } from "./lib/files";
 
@@ -8,6 +12,14 @@ const raw = [
   existsSync(FORBIDDEN_FILE) ? readText(FORBIDDEN_FILE) : "",
 ];
 const terms = parseTerms(raw.join("\n"));
+
+const jargon = findJargon(trackedFiles().map((path) => ({ path, text: readText(path) })));
+for (const hit of jargon) {
+  process.stdout.write(
+    `ERRO ${hit.file}: jargão "${hit.term}" na interface (use: ${hit.use}): ${hit.excerpt}\n`,
+  );
+}
+if (jargon.length > 0) process.exit(1);
 
 if (terms.length === 0) {
   // No CI, rodar sem termos seria um gate que passa calado: falha.

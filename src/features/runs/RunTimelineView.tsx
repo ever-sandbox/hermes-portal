@@ -36,16 +36,16 @@ function TargetCard({ target }: { target: TimelineTarget }) {
   );
 }
 
-/** Waves em ordem; targets da mesma wave rodam juntos. */
+/** Etapas (waves do plano) em ordem; targets da mesma etapa rodam juntos. */
 export function RunTimelineView({ timeline }: { timeline: Timeline }) {
   if (timeline.waves.length === 0) {
-    return <EmptyState title="Nenhuma wave">Nada foi executado nesta execução.</EmptyState>;
+    return <EmptyState title="Nada foi executado">Nenhum target entrou nesta execução.</EmptyState>;
   }
   return (
     <ol className="waves">
       {timeline.waves.map((wave) => (
         <li key={wave.index}>
-          <h3 className="wave-title">Wave {wave.index}</h3>
+          <h3 className="wave-title">Etapa {wave.index}</h3>
           <ul className="wave-targets">
             {wave.targets.map((target) => (
               <TargetCard key={target.id} target={target} />

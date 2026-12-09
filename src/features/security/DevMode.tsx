@@ -13,23 +13,24 @@ export function formatDay(day: string): string {
   return year && month && date ? `${date}/${month}/${year}` : day;
 }
 
-/** Faixa global do modo desenvolvimento (governanca.modo_dev do hermes-org.yml). */
+/** Faixa global do modo desenvolvimento (bloco `modo_dev` da governança do hermes-org.yml). */
 export async function DevModeBanner() {
   const { governance, status } = await loadGovernance();
   const devMode = governance.devMode;
   if (!devMode || status === "off") return null;
   if (status !== "active") {
-    const why =
-      status === "expired"
-        ? `expirou em ${formatDay(devMode.expires)} (DEV002)`
-        : `tem validade acima de 90 dias (DEV003)`;
+    const expired = status === "expired";
     return (
       <div className="dev-banner dev-banner-off" role="status">
         <TriangleAlert size={16} aria-hidden />
         <p>
-          O modo desenvolvimento da organização declarado em {governance.source} {why} e está sendo
-          ignorado: vale a aprovação normal, exceto nos repositórios com o próprio modo
-          desenvolvimento ativo.
+          O modo desenvolvimento da organização{" "}
+          {expired
+            ? `venceu em ${formatDay(devMode.expires)} e não vale mais`
+            : "passa de 90 dias e não vale"}{" "}
+          (<RuleRef id={expired ? "DEV002" : "DEV003"} />
+          ): vale a aprovação normal, exceto nos repositórios com o próprio modo desenvolvimento
+          ligado.
         </p>
       </div>
     );
@@ -38,8 +39,8 @@ export async function DevModeBanner() {
     <div className="dev-banner" role="status">
       <FlaskConical size={16} aria-hidden />
       <p>
-        <strong>Modo desenvolvimento da organização ativo até {formatDay(devMode.expires)}.</strong>{" "}
-        Em todos os repositórios, o autor pode aprovar a própria promoção de produção com a etiqueta{" "}
+        <strong>Modo desenvolvimento ligado até {formatDay(devMode.expires)}:</strong> em todos os
+        repositórios, quem abre a promoção de produção também pode aprová-la, com a etiqueta{" "}
         <code>hermes:aprovado</code>.
         {devMode.reason && <span className="dev-banner-reason"> Motivo: {devMode.reason}.</span>}
       </p>
@@ -47,31 +48,41 @@ export async function DevModeBanner() {
   );
 }
 
-const REPO_EXIT = "Para sair do modo, apague o bloco modo_dev do hermes.yml num PR.";
+const REPO_EXIT = "Para sair do modo, apague o bloco `modo_dev` do hermes.yml num PR.";
 
-/** Por que o `modo_dev` do `hermes.yml` não vale (texto curto e explicação da dica). */
-function ignoredNote(state: RepoDevModeState): { text: string; why: string } | null {
+interface IgnoredNote {
+  text: string;
+  rule: string | null;
+  why: string;
+}
+
+/** Por que o modo desenvolvimento do `hermes.yml` não vale (texto curto e explicação da dica). */
+function ignoredNote(state: RepoDevModeState): IgnoredNote | null {
   const expires = state.declared ? formatDay(state.declared.expires) : "";
   switch (state.kind) {
     case "org":
       return {
-        text: "modo_dev do hermes.yml sem efeito: o da organização já vale",
-        why: "O modo desenvolvimento da organização (governanca.modo_dev do hermes-org.yml) está ativo e vale primeiro. Quando ele acabar, vale o deste repositório, se a org permitir.",
+        text: "Modo desenvolvimento do repositório sem efeito: o da organização já vale",
+        rule: null,
+        why: "O modo desenvolvimento da organização está ligado e vale primeiro. Quando ele acabar, vale o deste repositório, se a organização permitir.",
       };
     case "not-allowed":
       return {
-        text: "modo_dev do hermes.yml ignorado (DEV004): a organização não permite",
-        why: "A org não liga governanca.modo_dev_no_repo no hermes-org.yml, então vale a aprovação normal. Peça à plataforma para permitir, ou apague o bloco modo_dev do hermes.yml num PR.",
+        text: "Modo desenvolvimento ignorado: a organização não permite",
+        rule: "DEV004",
+        why: `A organização não permite modo desenvolvimento por repositório (\`modo_dev_no_repo\` no hermes-org.yml), então vale a aprovação normal. Peça à plataforma para permitir. ${REPO_EXIT}`,
       };
     case "expired":
       return {
-        text: `modo_dev do hermes.yml expirou em ${expires} (DEV002) e está sendo ignorado`,
-        why: `Vale a aprovação normal. ${REPO_EXIT} Para renovar, ajuste modo_dev.expira (no máximo 90 dias a partir de hoje).`,
+        text: `Modo desenvolvimento vencido em ${expires}: não vale mais`,
+        rule: "DEV002",
+        why: `Vale a aprovação normal. Para renovar, ajuste \`modo_dev.expira\` no hermes.yml num PR (no máximo 90 dias a partir de hoje). ${REPO_EXIT}`,
       };
     case "too-long":
       return {
-        text: "modo_dev do hermes.yml acima de 90 dias (DEV003) e está sendo ignorado",
-        why: `A validade (${expires}) passa de 90 dias a partir de hoje, então vale a aprovação normal. Use modo_dev.expira até 90 dias. ${REPO_EXIT}`,
+        text: "Modo desenvolvimento acima de 90 dias: não vale",
+        rule: "DEV003",
+        why: `A validade (${expires}) passa de 90 dias a partir de hoje, então vale a aprovação normal. Ajuste \`modo_dev.expira\` para no máximo 90 dias. ${REPO_EXIT}`,
       };
     default:
       return null;
@@ -86,8 +97,8 @@ export function RepoDevModeBadge({ state }: { state: RepoDevModeState }) {
   if (state.kind === "active" && state.declared) {
     const { expires, reason } = state.declared;
     const why =
-      "Modo desenvolvimento deste repositório (modo_dev no hermes.yml): o autor pode aprovar a " +
-      "própria promoção de produção com a etiqueta hermes:aprovado. " +
+      "Modo desenvolvimento deste repositório: quem abre a promoção de produção também pode " +
+      "aprová-la, com a etiqueta hermes:aprovado. " +
       REPO_EXIT +
       (reason ? ` Motivo: ${reason}.` : "");
     return (
@@ -101,12 +112,20 @@ export function RepoDevModeBadge({ state }: { state: RepoDevModeState }) {
   const note = ignoredNote(state);
   if (!note) return null;
   return (
-    <Term label={note.why}>
-      <span className="subtle dev-note">
+    <span className="subtle dev-note">
+      <Term label={note.why}>
         <TriangleAlert size={12} aria-hidden /> {note.text}
-      </span>
-    </Term>
+      </Term>
+      {note.rule && <RuleRef id={note.rule} className="dev-note-rule" />}
+    </span>
   );
+}
+
+/** Texto do aviso do engine; o DEV001 vira frase com a data em dd/mm/aaaa. */
+function devFindingText(rule: string, message: string): string {
+  const until = /até (\d{4}-\d{2}-\d{2})/.exec(message)?.[1];
+  if (rule !== "DEV001" || !until) return message;
+  return `Modo desenvolvimento ligado até ${formatDay(until)}: quem abre a promoção também pode aprová-la.`;
 }
 
 /** Avisos DEV001–DEV004 que o engine gravou nesta execução. */
@@ -119,7 +138,7 @@ export function RunDevFindings({ report }: { report: HermesReport }) {
       <div>
         {findings.map((f) => (
           <p key={`${f.rule_id}-${f.message}`}>
-            <RuleRef id={f.rule_id} /> {f.message}
+            <RuleRef id={f.rule_id} /> {devFindingText(f.rule_id, f.message)}
           </p>
         ))}
       </div>

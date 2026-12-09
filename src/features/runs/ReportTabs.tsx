@@ -128,7 +128,7 @@ export function ReportTabContent({
     return (
       <Panel
         title="Árvore do plano"
-        hint="Waves em colunas; gates abaixo de cada target. Clique num nó para ver os gates."
+        hint="Etapas em colunas, na ordem de execução; gates abaixo de cada target. Clique num nó para ver os gates."
         flush
       >
         <ResourceTree

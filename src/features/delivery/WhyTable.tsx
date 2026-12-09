@@ -33,7 +33,7 @@ export function WhyTable({ env, monorepo }: { env: DeliveryEnvironment; monorepo
   if (cells.length === 0) {
     return (
       <EmptyState compact title={`Nada em ${env.config.name}`}>
-        Nenhum overlay deste ambiente declara um digest
+        Nenhum target tem versão implantada neste ambiente
         {env.pending.length > 0 ? "; há PR de promoção aberto." : "."}
       </EmptyState>
     );
