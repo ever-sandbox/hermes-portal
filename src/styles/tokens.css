@@ -63,6 +63,8 @@
   --surface-hover: #f1f4f8;
   --border: #dde2e8;
   --border-strong: #c3cbd5;
+  /* Borda de controle (checkbox): 3:1 sobre a superfície, para quem precisa achar o controle. */
+  --control-border: #8a96a5;
   --text: #17202b;
   --text-muted: #4f5b6a;
   --text-subtle: #626e7d;
@@ -87,13 +89,13 @@
   --healthy-solid: #1f9d63;
   --progressing: #835600;
   --progressing-bg: #fcf1d6;
-  --progressing-solid: #e0a100;
+  --progressing-solid: #b07d00;
   --degraded: #b42318;
   --degraded-bg: #fde8e6;
   --degraded-solid: #e5484d;
   --unknown: #4f5b6a;
   --unknown-bg: #eceff3;
-  --unknown-solid: #98a4b3;
+  --unknown-solid: #7d8a99;
 
   --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
   --shadow-2: 0 4px 12px rgba(16, 24, 40, 0.08), 0 2px 4px rgba(16, 24, 40, 0.05);
@@ -110,6 +112,7 @@
   --surface-hover: #1a2532;
   --border: #233040;
   --border-strong: #34455a;
+  --control-border: #6f8197;
   --text: #e7ecf2;
   --text-muted: #a9b5c3;
   --text-subtle: #8c99a9;

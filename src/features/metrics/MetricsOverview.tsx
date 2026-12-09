@@ -22,14 +22,15 @@ const HEAD = [
   "Tamanho do PR",
   "Idade da branch",
   "Main verde",
-  "Teriam sido bloqueados (modo block)",
+  "Bloqueariam",
 ];
 
 /** Sem métricas: engine antigo (sem artefato) ou artefato fora do contrato. */
 export function MetricsProblem({ state }: { state: Exclude<MetricsState, { kind: "ok" }> }) {
   return state.kind === "missing" ? (
     <span className="subtle">
-      Este repositório ainda não publica métricas (engine anterior à v0.41.0).
+      Sem métricas ainda: atualize <code>engine.ref</code> no <code>hermes.yml</code> para
+      hermes/v0.41.0 ou mais nova e as métricas aparecem depois da próxima execução na main.
     </span>
   ) : (
     <span className="subtle">Métricas ilegíveis: {state.reason}</span>
