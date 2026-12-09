@@ -23,7 +23,7 @@
         "path": "libs/geo",
         "stack": "java",
         "selected": true,
-        "reasons": ["entrada global alterada: hermes.yml"],
+        "reasons": ["mudou um arquivo comum a todos os targets: hermes.yml"],
         "content_hash": "sha256:587f66827105eaa7",
         "cache": "reused"
       },

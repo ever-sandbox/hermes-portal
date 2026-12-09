@@ -23,7 +23,7 @@
         "path": "apps/api",
         "stack": "dotnet",
         "selected": true,
-        "reasons": ["entrada global alterada: hermes.yml", "depende de libs-core"],
+        "reasons": ["mudou um arquivo comum a todos os targets: hermes.yml", "depende de libs-core"],
         "content_hash": null,
         "cache": "unknown"
       },
@@ -32,7 +32,7 @@
         "path": "apps/web",
         "stack": "angular",
         "selected": true,
-        "reasons": ["entrada global alterada: hermes.yml"],
+        "reasons": ["mudou um arquivo comum a todos os targets: hermes.yml"],
         "content_hash": null,
         "cache": "unknown"
       },
@@ -41,7 +41,7 @@
         "path": "libs/core",
         "stack": "dotnet",
         "selected": true,
-        "reasons": ["entrada global alterada: hermes.yml"],
+        "reasons": ["mudou um arquivo comum a todos os targets: hermes.yml"],
         "content_hash": null,
         "cache": "unknown"
       },
@@ -50,7 +50,7 @@
         "path": "libs/core-tests",
         "stack": "dotnet",
         "selected": true,
-        "reasons": ["entrada global alterada: hermes.yml", "depende de libs-core"],
+        "reasons": ["mudou um arquivo comum a todos os targets: hermes.yml", "depende de libs-core"],
         "content_hash": null,
         "cache": "unknown"
       },
@@ -59,7 +59,7 @@
         "path": "services/batch",
         "stack": "java",
         "selected": true,
-        "reasons": ["entrada global alterada: hermes.yml"],
+        "reasons": ["mudou um arquivo comum a todos os targets: hermes.yml"],
         "content_hash": null,
         "cache": "unknown"
       }
