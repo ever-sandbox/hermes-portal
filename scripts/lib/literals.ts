@@ -14,6 +14,8 @@ export const LITERAL_EXEMPT: readonly string[] = [
   "catalog-info.yaml",
   // Só nomeia o time revisor da org; como o catalog-info, precisa do nome real.
   ".github/CODEOWNERS",
+  // O `uses:` do caller precisa do dono real do engine (não aceita expressão); nada além disso.
+  ".github/workflows/hermes-quebra-vidro.yml",
 ];
 
 export function isLiteralExempt(path: string): boolean {
