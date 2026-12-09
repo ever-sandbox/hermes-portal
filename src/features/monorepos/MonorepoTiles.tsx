@@ -81,7 +81,7 @@ function Tile({
       <p className="tile-foot subtle num">
         {plural(summary.targetCount, "target", "targets")} ·{" "}
         {plural(summary.runCount, "execução", "execuções")} ·{" "}
-        {plural(summary.openPullRequests, "PR", "PRs")}
+        {plural(summary.openPullRequests, "PR com execução", "PRs com execução")}
       </p>
     </li>
   );

@@ -14,6 +14,7 @@ import { requireMonorepo } from "@/features/monorepos/require-monorepo";
 import { REPORT_TABS, ReportTabContent, ReportTabs } from "@/features/runs/ReportTabs";
 import { DeliveryActions } from "@/features/runs/DeliveryActions";
 import { VersionsPanel } from "@/features/runs/VersionsPanel";
+import { WhyFailed } from "@/features/runs/WhyFailed";
 import { RunSummary } from "@/features/runs/RunSummary";
 import { buildTimeline } from "@/features/runs/timeline";
 import { RunDevFindings } from "@/features/security/DevMode";
@@ -78,6 +79,7 @@ export default async function RunPage({ params, searchParams }: Props) {
       <ReportTabs report={report} base={base} active={tab} />
       {tab === "resumo" ? (
         <div className="stack">
+          <WhyFailed report={report} />
           <DeliveryActions report={report} />
           <VersionsPanel report={report} />
           <RunSummary timeline={timeline} />

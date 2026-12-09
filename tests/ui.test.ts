@@ -25,7 +25,13 @@ async function summaries() {
   const monorepos = await source.listMonorepos();
   return Promise.all(
     monorepos.map(async (p) =>
-      summarizeMonorepo(p, await source.listRuns(p.name), await source.getDelivery(p.name)),
+      summarizeMonorepo(
+        p,
+        await source.listRuns(p.name),
+        await source.getDelivery(p.name),
+        null,
+        await source.getMainHealth(p.name),
+      ),
     ),
   );
 }
@@ -60,7 +66,12 @@ describe("saúde e sincronia", () => {
   it("resume cada monorepo com saúde e sincronia", async () => {
     const byName = Object.fromEntries((await summaries()).map((s) => [s.monorepo.name, s]));
     expect(byName.loja).toMatchObject({ health: "healthy", runCount: 3, openPullRequests: 2 });
-    expect(byName["loja-web"]).toMatchObject({ health: "healthy", sync: "pending" });
+    // A main vermelha deixa o repositório degradado, mesmo com a última execução verde.
+    expect(byName["loja-web"]).toMatchObject({ health: "degraded", sync: "pending" });
+    // PR vermelho (#21) não derruba a saúde: vale a main.
+    expect(byName.frota).toMatchObject({ health: "healthy", failingPullRequests: 1 });
+    // Só execuções de PR: a saúde da main não se sabe.
+    expect(byName.estoque).toMatchObject({ health: "unknown", latestMain: null });
     expect(byName.relatorios).toMatchObject({ health: "unknown", sync: "unknown", latest: null });
   });
 });
@@ -90,7 +101,7 @@ describe("filtros de monorepos", () => {
   it("filtra por texto e facetas e conta por faceta", async () => {
     const all = await summaries();
     const degraded = applyFilters(all, parseFilters({ saude: "degraded" }));
-    expect(degraded.map((s) => s.monorepo.name)).toEqual(["estoque", "frota"]);
+    expect(degraded.map((s) => s.monorepo.name)).toEqual(["loja-web"]);
     expect(applyFilters(all, parseFilters({ q: "ESTOQUE" }))).toHaveLength(1);
     const counts = facetCounts(all, "");
     expect(counts.health.healthy + counts.health.degraded + counts.health.unknown).toBe(all.length);
