@@ -213,3 +213,20 @@
   border-top-style: solid;
   background: var(--surface-2);
 }
+
+/* Faixa da main vermelha: título numa linha; detalhes abertos só na visão geral. */
+.main-red {
+  margin-bottom: var(--space-4);
+}
+
+.main-red summary {
+  cursor: pointer;
+}
+
+.main-red details[open] .main-red-more {
+  display: none;
+}
+
+.main-red details > p {
+  margin-top: var(--space-2);
+}

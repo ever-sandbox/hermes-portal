@@ -3,6 +3,7 @@
  * colunas = raiz + waves (+ fora do plano), nós = targets, gates pendurados abaixo de cada target.
  * Função pura: recebe o relatório e devolve posições e caminhos SVG.
  */
+import { gateLabel } from "@/lib/rules";
 import type { CacheStatus, GateResult, HermesReport, TargetPlan } from "@/lib/contracts";
 import { checkStatusTone, type Tone } from "@/lib/labels";
 import { sortGates } from "@/features/pull-requests/explain";
@@ -119,7 +120,8 @@ function place(
     const gateNode: TreeNode = {
       id: `${main.id}::${gate.gate}::${index}`,
       kind: "gate",
-      label: gate.gate,
+      // Sem o parêntese ("Análise estática"): o nó do gate é estreito.
+      label: gateLabel(gate.gate).replace(/ \(.*\)$/, ""),
       tone: checkStatusTone(gate.status),
       x: x + TREE.gateIndent,
       y,

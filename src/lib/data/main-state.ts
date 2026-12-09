@@ -68,10 +68,10 @@ export async function walkMain(
 
 /** O que a regra TBD003 faz com a main vermelha, conforme o modo (`block`, `warn` ou não se sabe). */
 export function mainRedRule(mode: string | null): string {
-  if (mode === "block") return "só entram PRs fix/revert";
+  if (mode === "block") return "Enquanto a main estiver vermelha, só entram PRs fix/revert.";
   if (mode === "warn")
-    return "por enquanto só avisa: PR que não é fix/revert recebe alerta (TBD003)";
-  return "PR que não é fix/revert recebe alerta ou é barrado (TBD003)";
+    return "Por enquanto só avisa: PR que não é fix/revert recebe um alerta até a main voltar a ficar verde.";
+  return "PR que não é fix/revert recebe alerta (ou é barrado, conforme a org) até a main voltar a ficar verde.";
 }
 
 /** Textos da faixa: desde quando, o culpado e o comando para destravar. */
