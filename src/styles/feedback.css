@@ -188,3 +188,9 @@
   align-items: flex-start;
   gap: var(--space-1);
 }
+
+/* 404 de um repositório que não existe: sem as seções dele na barra lateral. */
+body:has([data-sem-repo]) .nav-heading-repo,
+body:has([data-sem-repo]) .nav-group {
+  display: none;
+}
