@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MainRedBanner } from "@/features/trunk/MainRedBanner";
+import { preloadMainHealth } from "@/features/trunk/load";
 import { StatusBadge } from "@/components/Badge";
 import { Sha } from "@/components/Code";
 import { PageHeader } from "@/components/PageHeader";
@@ -38,6 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function RunPage({ params, searchParams }: Props) {
   const { repo, id } = await params;
   const monorepo = await requireMonorepo(repo);
+  preloadMainHealth(monorepo.name);
   const run = await (await viewerSource()).getRun(monorepo.name, decodeURIComponent(id));
   if (!run) notFound();
   const tab = pickTab((await searchParams).aba, REPORT_TABS);
@@ -72,9 +74,7 @@ export default async function RunPage({ params, searchParams }: Props) {
         <span className="sep num"> {formatDuration(timeline.durationMs)}</span>
         <span className="sep"> engine {report.engine.version}</span>
       </PageHeader>
-      <Suspense fallback={null}>
-        <MainRedBanner monorepo={monorepo} />
-      </Suspense>
+      <MainRedBanner monorepo={monorepo} />
       <RunDevFindings report={report} />
       <ReportTabs report={report} base={base} active={tab} />
       {tab === "resumo" ? (

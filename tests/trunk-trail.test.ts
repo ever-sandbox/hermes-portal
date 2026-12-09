@@ -126,6 +126,9 @@ describe("caminho até produção (comentário do Hermes)", () => {
       "**Chegou a produção.** ✅\n",
     );
     expect(parseTrail(arrived)).toMatchObject({ arrived: true, next: null });
+    // Engine a partir da v0.43.2 escreve com crase (ENG-P2-01); as duas formas valem.
+    const withCrase = arrived.replace("Chegou a produção", "Chegou à produção");
+    expect(parseTrail(withCrase)).toMatchObject({ arrived: true, next: null });
     expect(parseTrail(COMMENT.replace("<!-- hermes:caminho -->", ""))).toBeNull();
     expect(parseTrail("<!-- hermes:caminho -->\n**sem etapas**")).toBeNull();
   });
