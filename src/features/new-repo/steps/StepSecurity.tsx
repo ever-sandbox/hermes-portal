@@ -1,14 +1,14 @@
 import { Lock } from "lucide-react";
 import { ChoiceGroup } from "@/components/ui/Field";
-import { LOCKED, MODO_TEXT, NIVEL_TEXT } from "../labels";
-import { MODOS, NIVEIS } from "../spec";
+import { FILA_TEXT, LOCKED, MODO_TEXT, NIVEL_TEXT } from "../labels";
+import { FILAS, MODOS, NIVEIS } from "../spec";
 import type { StepProps } from "./shared";
 
 const Badge = ({ children }: { children: string }) => (
   <span className="choice-badge">{children}</span>
 );
 
-/** Passo 4: nível e modo (com os padrões seguros explicados) e o que vem travado. */
+/** Passo 4: nível, modo e merge queue (com os padrões seguros explicados) e o que vem travado. */
 export function StepSecurity({ draft }: StepProps) {
   return (
     <div className="stack">
@@ -35,6 +35,18 @@ export function StepSecurity({ draft }: StepProps) {
           label: MODO_TEXT[m].label,
           description: MODO_TEXT[m].text,
           badge: m === "warn" ? <Badge>padrão</Badge> : undefined,
+        }))}
+      />
+      <ChoiceGroup
+        name="fila"
+        legend="Merge queue"
+        help="Dá para começar sem e ligar depois, trocando fila_de_merge no hermes.yml por PR. Vale na próxima governança da org."
+        value={draft.fila}
+        options={FILAS.map((f) => ({
+          value: f,
+          label: FILA_TEXT[f].label,
+          description: FILA_TEXT[f].text,
+          badge: f === "org" ? <Badge>padrão</Badge> : undefined,
         }))}
       />
       <section className="locked" aria-labelledby="travado-titulo">

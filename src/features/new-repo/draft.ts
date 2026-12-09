@@ -6,6 +6,7 @@
 import {
   CATEGORIAS,
   MAX_ALVOS,
+  FILAS,
   MODOS,
   NIVEIS,
   STACKS,
@@ -80,6 +81,7 @@ export function coerceDraft(raw: unknown, tipo: Tipo): Draft {
       nivel: oneOf(NIVEIS, seguranca.nivel, base.seguranca.nivel),
       modo: oneOf(MODOS, seguranca.modo, base.seguranca.modo),
     },
+    fila: oneOf(FILAS, raw.fila, base.fila),
     alcancado: Number.isInteger(alcancado) ? Math.min(Math.max(alcancado, 1), LAST_STEP) : 1,
   };
 }
@@ -151,6 +153,7 @@ export function applyFields(draft: Draft, step: number, query: Query): Draft {
         nivel: oneOf(NIVEIS, one(query, "nivel"), nivel),
         modo: oneOf(MODOS, one(query, "modo"), modo),
       },
+      fila: oneOf(FILAS, one(query, "fila"), draft.fila),
     };
   }
   return draft;

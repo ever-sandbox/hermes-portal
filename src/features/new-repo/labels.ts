@@ -1,5 +1,5 @@
 /** Textos do wizard (pt-BR, para quem não é de DevOps). */
-import type { Categoria, Modo, Nivel, Stack, Tipo, Visibilidade } from "./spec";
+import type { Categoria, Fila, Modo, Nivel, Stack, Tipo, Visibilidade } from "./spec";
 
 export const TIPO_TITLE: Record<Tipo, string> = {
   monorepo: "Criar monorepo",
@@ -52,9 +52,25 @@ export const MODO_TEXT: Record<Modo, { label: string; text: string }> = {
   block: { label: "Bloquear", text: "Gate que falha bloqueia o merge. Para times já adaptados." },
 };
 
+/** Merge queue (ADR 0040 do engine): dá para trocar depois no hermes.yml (fila_de_merge). */
+export const FILA_TEXT: Record<Fila, { label: string; text: string }> = {
+  org: {
+    label: "Padrão da org",
+    text: "Segue a configuração da organização. Nada é escrito no hermes.yml.",
+  },
+  ligada: {
+    label: "Ligada",
+    text: "O GitHub testa a main atual com o seu PR antes do merge. Um merge por vez.",
+  },
+  desligada: {
+    label: "Desligada por enquanto",
+    text: "O PR entra direto depois do Hermes CI verde. Ligue depois com fila_de_merge: true no hermes.yml.",
+  },
+};
+
 /** O travado em uma linha (revisão do pedido). */
 export const LOCKED_SHORT =
-  "só squash, merge queue com Hermes CI, secret scanning com push protection, Dependabot, CODEOWNERS e aprovação de outra pessoa";
+  "só squash, Hermes CI obrigatório, secret scanning com push protection, Dependabot, CODEOWNERS e aprovação de outra pessoa";
 
 /** O que vem travado em todo repositório novo (não é escolha do pedido). */
 export const LOCKED: ReadonlyArray<{ title: string; text: string }> = [
@@ -63,8 +79,8 @@ export const LOCKED: ReadonlyArray<{ title: string; text: string }> = [
     text: "Um commit por PR na main: histórico linear, fácil de reverter.",
   },
   {
-    title: "Merge queue com o Hermes CI obrigatório",
-    text: "Nada entra na main sem passar no check Hermes CI, já com a main atualizada.",
+    title: "Hermes CI obrigatório",
+    text: "Nada entra na main sem passar no check Hermes CI.",
   },
   {
     title: "Secret scanning e push protection",

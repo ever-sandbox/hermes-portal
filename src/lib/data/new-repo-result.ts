@@ -25,6 +25,8 @@ export type NewRepoSpec = {
     porta: number;
   }>;
   seguranca: { nivel: "bronze" | "silver" | "gold"; modo: "warn" | "block" };
+  /** Ausente = a merge queue da org. */
+  fila_de_merge?: boolean;
   pedido_por: string;
 };
 

@@ -12,6 +12,8 @@ export const STACKS = ["dotnet", "java", "angular"] as const;
 /** Níveis de um repositório novo: o engine não aceita `wood` no pedido (hermes-novo.schema.json). */
 export const NIVEIS = ["bronze", "silver", "gold"] as const;
 export const MODOS = ["warn", "block"] as const;
+/** Merge queue do repositório: a padrão da org, ligada ou desligada (ADR 0040 do engine). */
+export const FILAS = ["org", "ligada", "desligada"] as const;
 export const VISIBILIDADES = ["private", "internal"] as const;
 
 export type Tipo = (typeof TIPOS)[number];
@@ -19,6 +21,7 @@ export type Categoria = (typeof CATEGORIAS)[number];
 export type Stack = (typeof STACKS)[number];
 export type Nivel = (typeof NIVEIS)[number];
 export type Modo = (typeof MODOS)[number];
+export type Fila = (typeof FILAS)[number];
 export type Visibilidade = (typeof VISIBILIDADES)[number];
 
 export const NOME_MIN = 3;
@@ -64,6 +67,8 @@ export interface Draft {
   times: { squad: string; lead: string; release_manager: string };
   alvos: DraftAlvo[];
   seguranca: { nivel: Nivel; modo: Modo };
+  /** Merge queue: "org" não escreve nada no hermes.yml (vale a da org). */
+  fila: Fila;
   /** Passo mais adiantado já alcançado (o stepper deixa voltar a qualquer um até ele). */
   alcancado: number;
 }
@@ -106,6 +111,7 @@ export function defaultDraft(tipo: Tipo): Draft {
     times: { squad: "", lead: "", release_manager: "" },
     alvos: [alvo],
     seguranca: { nivel: "bronze", modo: "warn" },
+    fila: "org",
     alcancado: 1,
   };
 }
@@ -173,6 +179,7 @@ export function toSpec(draft: Draft, pedidoPor: string): NewRepoSpec {
     times: effectiveTeams(draft),
     alvos,
     seguranca: { ...draft.seguranca },
+    ...(draft.fila === "org" ? {} : { fila_de_merge: draft.fila === "ligada" }),
     pedido_por: pedidoPor,
   };
 }

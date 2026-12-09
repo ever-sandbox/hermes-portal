@@ -41,6 +41,10 @@ export type Alvos = NewRepoTarget[];
  */
 export type Descricao = string;
 /**
+ * Fila de merge do repositório (vai para o hermes.yml; ADR 0040). Ausente: a da org. Dá para começar sem e ligar depois, no hermes.yml.
+ */
+export type FilaDeMerge = boolean | null;
+/**
  * Nome do repositório em kebab-case, 3 a 63 caracteres. No monorepo, o padrão recomendado é <bu>-<vertical>-<produto>.
  */
 export type Nome1 = string;
@@ -82,6 +86,7 @@ export type Visibilidade = "private" | "internal";
 export interface HermesNovoSpec {
   alvos: Alvos;
   descricao?: Descricao;
+  fila_de_merge?: FilaDeMerge;
   nome: Nome1;
   pedido_por: PedidoPor;
   produto: Produto;
