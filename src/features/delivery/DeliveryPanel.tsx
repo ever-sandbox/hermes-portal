@@ -139,7 +139,7 @@ export async function DeliveryPanel({
       <Panel
         title="Ambientes"
         icon={<Layers size={16} aria-hidden />}
-        hint="Digest lido de cada overlay GitOps (infra/kubernetes/kustomize/<target>/overlays/<ambiente>). Clique num ambiente para ver por quê."
+        hint="Versão em cada ambiente (lida do repositório de implantação). Clique num ambiente para ver por quê."
       >
         <EnvironmentColumns
           environments={view.environments}

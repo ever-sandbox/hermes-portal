@@ -31,7 +31,7 @@ function TreePanel({ data }: { data: MonorepoData }) {
     <Panel
       title="Árvore do plano"
       flush
-      hint={`Execução ${latest.id} · ${EVENT_LABEL[latest.report.run.event]} · waves em colunas; clique num target para o detalhe`}
+      hint={`Execução ${latest.id} · ${EVENT_LABEL[latest.report.run.event]} · etapas em colunas; clique num target para o detalhe`}
     >
       <ResourceTree
         report={latest.report}

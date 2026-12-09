@@ -122,8 +122,9 @@ describe("participação em time no GitHub", () => {
 
 describe("menu e guarda das páginas de políticas", () => {
   it("'Políticas' aparece logo abaixo de 'Monorepos' só para admin", () => {
-    expect(globalNav(false).map((i) => i.id)).toEqual(["monorepos", "metricas", "novo"]);
+    expect(globalNav(false).map((i) => i.id)).toEqual(["inicio", "monorepos", "metricas", "novo"]);
     expect(globalNav(true).map((i) => i.label)).toEqual([
+      "Início",
       "Monorepos",
       "Métricas",
       "Novo repositório",

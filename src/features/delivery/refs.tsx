@@ -100,7 +100,7 @@ export function BuildRef({ cell, monorepo }: { cell: DeliveryCell; monorepo: str
         </>
       )}
       {cell.origin && (
-        <span className="subtle" title="lido de hermes-origem.yaml do overlay">
+        <span className="subtle" title="lido do registro de origem no repositório de implantação">
           (origem)
         </span>
       )}

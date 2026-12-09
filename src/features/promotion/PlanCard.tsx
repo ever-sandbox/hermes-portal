@@ -87,7 +87,8 @@ function StatusLine({ plan, requested }: { plan: PromotionPlan; requested: boole
   if (plan.status === "no-source") {
     return (
       <p className="subtle">
-        promove_de aponta para {plan.source}, que não está em ciclo.ambientes do hermes.yml.
+        Este ambiente vem de {plan.source}, que não está na lista de ambientes do{" "}
+        <code>hermes.yml</code>.
       </p>
     );
   }

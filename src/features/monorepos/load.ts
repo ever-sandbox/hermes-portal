@@ -35,7 +35,10 @@ async function safeDelivery(monorepo: string): Promise<[DeliveryData, string | n
   } catch (error) {
     unstable_rethrow(error);
     log("warn", "delivery.unavailable", { monorepo, ...errorFields(error) });
-    return [EMPTY_DELIVERY, `não foi possível ler overlays e PRs: ${(error as Error).message}`];
+    return [
+      EMPTY_DELIVERY,
+      `não foi possível ler as versões implantadas e os PRs de promoção: ${(error as Error).message}`,
+    ];
   }
 }
 

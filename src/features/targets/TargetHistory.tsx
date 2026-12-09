@@ -23,16 +23,18 @@ export function TargetEnvironmentsTable({
   environments: DeliveryCell[];
 }) {
   if (environments.length === 0) {
-    return <EmptyState>Este target não publica imagem: não há overlay por ambiente.</EmptyState>;
+    return <EmptyState>Este target não publica imagem: não há versão por ambiente.</EmptyState>;
   }
   return (
     <Table
       caption="Imagem por ambiente"
-      head={["Ambiente", "Digest", "Construído em", "Chegou por", "Smoke", "Overlay"]}
+      head={["Ambiente", "Digest", "Construído em", "Chegou por", "Smoke"]}
     >
       {environments.map((env) => (
         <tr key={env.environment}>
-          <th scope="row">{env.environment}</th>
+          <th scope="row" title={`Arquivo de implantação: ${env.overlay}`}>
+            {env.environment}
+          </th>
           <td>
             {env.digest ? (
               <span className="stack-xs">
@@ -59,7 +61,6 @@ export function TargetEnvironmentsTable({
           <td>
             <SmokeRef cell={env} />
           </td>
-          <td className="mono subtle">{env.overlay}</td>
         </tr>
       ))}
     </Table>

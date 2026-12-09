@@ -1,4 +1,6 @@
+import { Info } from "lucide-react";
 import type { ReactNode } from "react";
+import { Term } from "@/components/ui/Term";
 import type { BrandManifest } from "@/lib/brand/brand";
 import type { Tone } from "@/lib/labels";
 
@@ -18,6 +20,7 @@ export function OverviewBand({
   subtitle,
   stats,
   actions,
+  info,
 }: {
   brand: BrandManifest;
   title: string;
@@ -25,6 +28,8 @@ export function OverviewBand({
   stats: OverviewStat[];
   /** Ações principais da página (botões), abaixo do subtítulo. */
   actions?: ReactNode;
+  /** Detalhe técnico (de onde vêm os dados), só para admins, num ⓘ ao lado do subtítulo. */
+  info?: string;
 }) {
   return (
     <section
@@ -45,7 +50,17 @@ export function OverviewBand({
       <div className="overview-content">
         <p className="overview-eyebrow">{brand.name}</p>
         <h1 id="overview-title">{title}</h1>
-        <p className="overview-sub">{subtitle}</p>
+        <p className="overview-sub">
+          {subtitle}
+          {info && (
+            <>
+              {" "}
+              <Term label={info}>
+                <Info size={14} aria-label="Detalhes para admins" />
+              </Term>
+            </>
+          )}
+        </p>
         {actions && <div className="overview-actions row">{actions}</div>}
       </div>
       <dl className="overview-counts">

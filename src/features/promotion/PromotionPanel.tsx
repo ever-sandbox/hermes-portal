@@ -41,7 +41,7 @@ export function PromotionPanel({
       id="promover"
       title="Pode receber"
       icon={<Rocket size={16} aria-hidden />}
-      hint="Para cada ambiente, o que está na origem (promove_de) e ainda não chegou nele. Promover só pede ao Hermes que abra o PR: aprovação e gates continuam no PR."
+      hint="Para cada ambiente, o que está no ambiente de onde ele vem e ainda não chegou nele. Promover só pede ao Hermes que abra o PR: aprovação e gates continuam no PR."
       actions={<AuthBar capability={capability} here={here} />}
     >
       <div className="stack-sm">
@@ -59,7 +59,8 @@ export function PromotionPanel({
         )}
         {plans.length === 0 ? (
           <EmptyState compact title="Nenhum ambiente recebe promoção">
-            Declare promove_de nos ambientes do hermes.yml.
+            Diga de onde cada ambiente vem (<code>promove_de</code>) nos ambientes do{" "}
+            <code>hermes.yml</code>.
           </EmptyState>
         ) : (
           <ul className="plain plan-list">

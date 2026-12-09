@@ -37,7 +37,7 @@ export function RunSummary({ timeline }: { timeline: Timeline }) {
       </StatGrid>
       <Panel
         title="Linha do tempo"
-        hint="Waves em ordem; cada target mostra se veio do cache ou foi executado agora."
+        hint="Etapas na ordem de execução; cada target mostra se veio do cache ou foi executado agora."
       >
         <RunTimelineView timeline={timeline} />
       </Panel>

@@ -16,9 +16,14 @@ export default function ErrorPage({
       </span>
       <h1>Não foi possível carregar os dados</h1>
       <p className="muted">
-        A fonte de dados falhou. Confira a configuração do portal (variáveis{" "}
-        <code>HERMES_PORTAL_*</code>) e os logs do servidor.
+        Não conseguimos ler os dados do GitHub agora. Tente de novo em alguns segundos; se
+        continuar, avise o time da plataforma com a referência abaixo.
       </p>
+      {process.env.NODE_ENV === "development" && (
+        <p className="subtle">
+          Desenvolvimento: confira as variáveis <code>HERMES_PORTAL_*</code> e o log do servidor.
+        </p>
+      )}
       {error.digest && <p className="subtle mono">referência {error.digest}</p>}
       <button type="button" className="btn btn-primary" onClick={reset}>
         Tentar de novo

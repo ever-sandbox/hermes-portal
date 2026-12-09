@@ -126,3 +126,58 @@
   font-size: var(--text-xl);
   font-weight: var(--weight-semibold);
 }
+
+/* Início: boas-vindas, primeira visita e "Meus repositórios". */
+.home-hero {
+  padding: var(--space-5) 0 var(--space-2);
+}
+
+.home-hero h1 {
+  margin: 0 0 var(--space-2);
+}
+
+.home-lead {
+  max-width: 68ch;
+  margin: 0 0 var(--space-4);
+  color: var(--text-muted);
+}
+
+.home-actions {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.first-visit {
+  padding: var(--space-4) var(--space-5);
+}
+
+.first-visit h2 {
+  margin: 0;
+}
+
+.first-steps {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-5);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.first-steps li::marker {
+  font-weight: var(--weight-semibold);
+}
+
+.first-steps a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.topbar-help {
+  white-space: nowrap;
+}
+
+/* No celular a barra superior não tem espaço: a Ajuda fica no Início (passos com guias). */
+@media (max-width: 640px) {
+  .topbar-help {
+    display: none;
+  }
+}

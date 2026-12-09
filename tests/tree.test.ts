@@ -15,8 +15,8 @@ describe("árvore do plano", () => {
     const layout = layoutPlan(await report("loja-web", "9001"));
     expect(layout.columns.map((c) => c.label)).toEqual([
       "Execução",
-      "Wave 1",
-      "Wave 2",
+      "Etapa 1",
+      "Etapa 2",
       "Fora do plano",
     ]);
     const byId = new Map(layout.nodes.map((n) => [n.id, n]));

@@ -40,7 +40,7 @@ function PullRequestSummary({ runs, latest }: { runs: RunRecord[]; latest: RunRe
     <div className="stack">
       <Panel
         title="Targets selecionados e por quê"
-        hint="O --why do engine: o que mudou e o que depende disso."
+        hint="Por que cada target entrou: o que mudou e o que depende disso."
         flush
       >
         <TargetList targets={selected} empty="Nenhum target selecionado." />
