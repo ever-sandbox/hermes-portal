@@ -7,7 +7,14 @@ import { SubmitButton } from "@/features/promotion/SubmitButton";
 import { requestNewRepoAction } from "../actions";
 import { encodeDraft } from "../draft";
 import { FileTree } from "../FileTree";
-import { LOCKED_SHORT, MODO_TEXT, NIVEL_TEXT, TIPO_LABEL, VISIBILIDADE_TEXT } from "../labels";
+import {
+  FILA_TEXT,
+  LOCKED_SHORT,
+  MODO_TEXT,
+  NIVEL_TEXT,
+  TIPO_LABEL,
+  VISIBILIDADE_TEXT,
+} from "../labels";
 import { toSpec, type Draft } from "../spec";
 import { previewTree } from "../tree";
 import { ReviewTargets } from "./ReviewTargets";
@@ -25,6 +32,7 @@ function Summary({ draft, login }: { draft: Draft; login: string }) {
       "Segurança",
       `${NIVEL_TEXT[spec.seguranca.nivel].label} · ${MODO_TEXT[spec.seguranca.modo].label}`,
     ],
+    ["Merge queue", FILA_TEXT[draft.fila].label],
     ["Proteções", `Travadas: ${LOCKED_SHORT}.`],
   ];
   return (

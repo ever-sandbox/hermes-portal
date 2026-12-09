@@ -56,6 +56,19 @@ describe("spec do pedido", () => {
     expect(alvoPath("single", worker)).toBe(".");
   });
 
+  it("merge queue: padrão da org não vai no spec; ligada/desligada vão e passam no schema", () => {
+    expect(toSpec(filled(), "ana")).not.toHaveProperty("fila_de_merge");
+    const off = toSpec({ ...filled(), fila: "desligada" }, "ana");
+    expect(off.fila_de_merge).toBe(false);
+    expect(validateNewRepoSpec(off).ok).toBe(true);
+    expect(toSpec({ ...filled(), fila: "ligada" }, "ana").fila_de_merge).toBe(true);
+    expect(applyFields(filled(), 4, { fila: "desligada" }).fila).toBe("desligada");
+    expect(applyFields(filled(), 4, { fila: "outra" }).fila).toBe("org");
+    expect(decodeDraft(encodeDraft({ ...filled(), fila: "ligada" }), "monorepo").fila).toBe(
+      "ligada",
+    );
+  });
+
   it("vira um spec que passa no schema (pedido_por vem de fora)", () => {
     const spec = toSpec(filled(), "ana");
     expect(spec).toMatchObject({

@@ -24,7 +24,7 @@ export function stepsFor(tipo: Tipo): StepInfo[] {
     tipo === "monorepo"
       ? { n: 3, label: "Targets", hint: "Apps, stacks e bancos" }
       : { n: 3, label: "Stack", hint: "Tecnologia, banco e porta" },
-    { n: 4, label: "Segurança", hint: "Nível, modo e o que vem travado" },
+    { n: 4, label: "Segurança", hint: "Nível, modo, merge queue e o que vem travado" },
     { n: 5, label: "Revisão", hint: "Conferir e pedir" },
   ];
 }
