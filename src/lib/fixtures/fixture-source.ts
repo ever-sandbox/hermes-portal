@@ -36,6 +36,8 @@ interface RunIndexEntry {
   id: string;
   prNumber: number | null;
   branch: string | null;
+  /** Título do PR, como o GitHub mostra na execução. */
+  title?: string | null;
   report: string;
   sbomUrl?: string | null;
 }
@@ -95,8 +97,8 @@ export class FixtureSource implements ReportSource {
       index.map(async (entry): Promise<RunRecord> => {
         const file = join(dir, entry.report);
         const report = parseReport(await readFile(file, "utf-8"), file);
-        const { id, prNumber, branch } = entry;
-        return { id, monorepo, prNumber, branch, report, sbomUrl: entry.sbomUrl ?? null };
+        const { id, prNumber, branch, title = null } = entry;
+        return { id, monorepo, prNumber, branch, title, report, sbomUrl: entry.sbomUrl ?? null };
       }),
     );
     return sortRuns(runs);

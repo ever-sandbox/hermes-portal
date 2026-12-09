@@ -17,6 +17,8 @@ export interface VersionInfo {
   digest: string | null;
   /** Número da candidata (rc.N), se o digest pertence a uma candidata ainda não liberada. */
   candidate: number | null;
+  /** Commit curto do build; mostrado no lugar de "sem versão" (`build e6f9f84`). */
+  build?: string | null;
 }
 
 /** `1.4.0` → `v1.4.0`; mantém o que já tiver `v` ou não for SemVer. */
@@ -47,21 +49,32 @@ function rcLabel(version: string | null, candidate: number): string {
   return version.includes("-") ? semver(version) : `${semver(version)}-rc.${candidate}`;
 }
 
-function plainVersion(version: string | null, digest: string, production: boolean): VersionInfo {
-  if (!version) return { label: "sem versão", kind: "none", digest, candidate: null };
+function plainVersion(
+  version: string | null,
+  digest: string,
+  production: boolean,
+  build: string | null,
+): VersionInfo {
+  if (!version) {
+    const label = build ? `build ${build}` : "sem versão";
+    return { label, kind: "none", digest, candidate: null, build };
+  }
   const kind = /-rc\.\d+$/.test(version) ? "rc" : production ? "release" : "build";
   return { label: semver(version), kind, digest, candidate: null };
 }
 
 /** Versão de uma célula; em produção é `release`, fora dela pode ser `rc` ou `build`. */
 export function versionOf(
-  cell: Pick<DeliveryCell, "target" | "digest" | "version"> | undefined,
+  cell:
+    | (Pick<DeliveryCell, "target" | "digest" | "version"> & { buildSha?: string | null })
+    | undefined,
   production: boolean,
   candidates: CandidateView[],
 ): VersionInfo {
   if (!cell?.digest) return { label: "sem imagem", kind: "none", digest: null, candidate: null };
   const open = production ? null : openCandidateFor(candidates, cell.target, cell.digest);
-  if (!open) return plainVersion(cell.version, cell.digest, production);
+  const build = cell.buildSha ? cell.buildSha.slice(0, 7) : null;
+  if (!open) return plainVersion(cell.version, cell.digest, production, build);
   return {
     label: rcLabel(cell.version, open.number),
     kind: "rc",
@@ -70,8 +83,10 @@ export function versionOf(
   };
 }
 
-/** Texto curto "v1.4.0" ou "sem versão (sha256:abc…)". */
+/** Texto curto "v1.4.0", "build e6f9f84" ou "sem versão (sha256:abc…)". */
 export function versionText(info: VersionInfo): string {
-  if (info.kind === "none" && info.digest) return `sem versão (${shortDigest(info.digest)})`;
+  if (info.kind === "none" && info.digest && !info.build) {
+    return `sem versão (${shortDigest(info.digest)})`;
+  }
   return info.label;
 }

@@ -77,7 +77,7 @@ describe("matriz target × ambiente", () => {
     const rows = versionMatrix(await view("frota"), "roteirizador");
     expect(rows).toHaveLength(1);
     expect(rows[0]?.cells.map((c) => c.version.label)).toEqual([
-      "sem versão",
+      "build 9c2f4e1",
       "rc.1",
       "sem versão",
     ]);

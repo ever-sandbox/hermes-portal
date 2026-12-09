@@ -1,4 +1,5 @@
 import {
+  Database,
   FileWarning,
   Image as ImageIcon,
   LayoutDashboard,
@@ -8,6 +9,7 @@ import {
 import { Digest } from "@/components/Code";
 import { SignatureBadge } from "@/components/SignatureBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Tag } from "@/components/ui/StatusPill";
 import { Panel } from "@/components/ui/Panel";
 import { Table } from "@/components/ui/Table";
 import { Tabs } from "@/components/ui/Tabs";
@@ -17,7 +19,7 @@ import { gateAnchor, GateTable } from "@/features/pull-requests/GateTable";
 import { ResourceTree } from "@/features/tree/ResourceTree";
 import type { SecurityContext } from "@/features/security/load";
 import { SecurityPanel } from "@/features/security/SecurityPanel";
-import type { HermesReport } from "@/lib/contracts";
+import type { Artifact, HermesReport } from "@/lib/contracts";
 
 export const REPORT_TABS = ["resumo", "arvore", "gates", "achados", "imagens"] as const;
 export type ReportTab = (typeof REPORT_TABS)[number];
@@ -78,6 +80,16 @@ export function ReportTabs({
   );
 }
 
+/** Imagem de migração do banco (ADR 0037 do engine): não confundir com a da aplicação. */
+function ImageKindTag({ kind }: { kind: Artifact["kind"] }) {
+  if (kind !== "migration") return null;
+  return (
+    <Tag title="Imagem com as migrações Liquibase do banco deste target">
+      <Database size={12} aria-hidden /> migração do banco
+    </Tag>
+  );
+}
+
 function Images({ report }: { report: HermesReport }) {
   const artifacts = report.artifacts ?? [];
   if (artifacts.length === 0) {
@@ -93,9 +105,12 @@ function Images({ report }: { report: HermesReport }) {
       head={["Target", "Versão", "Imagem", "Digest", "Assinatura", "Tags"]}
     >
       {artifacts.map((artifact) => (
-        <tr key={artifact.target}>
+        <tr key={`${artifact.target}-${artifact.kind ?? "app"}-${artifact.digest}`}>
           <td>
-            <strong>{artifact.target}</strong>
+            <span className="stack-xs">
+              <strong>{artifact.target}</strong>
+              <ImageKindTag kind={artifact.kind} />
+            </span>
           </td>
           <td className="mono">{artifact.version ? `v${artifact.version}` : "—"}</td>
           <td className="mono">{artifact.image}</td>

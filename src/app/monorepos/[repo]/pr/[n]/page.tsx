@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MainRedBanner } from "@/features/trunk/MainRedBanner";
 import { TrailPanel } from "@/features/pull-requests/TrailPanel";
-import { StatusBadge } from "@/components/Badge";
 import { Sha } from "@/components/Code";
 import { PageHeader } from "@/components/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
@@ -14,6 +13,7 @@ import { pickTab } from "@/components/ui/Tabs";
 import { Time } from "@/components/ui/Time";
 import { requireMonorepo } from "@/features/monorepos/require-monorepo";
 import { runsForPullRequest, splitTargets } from "@/features/pull-requests/explain";
+import { HermesCiBadge } from "@/features/pull-requests/HermesCiBadge";
 import { TargetList } from "@/features/pull-requests/TargetList";
 import { REPORT_TABS, ReportTabContent, ReportTabs } from "@/features/runs/ReportTabs";
 import { WhyFailed } from "@/features/runs/WhyFailed";
@@ -72,8 +72,8 @@ export default async function PullRequestPage({ params, searchParams }: Props) {
   return (
     <>
       <PageHeader
-        title={`PR #${prNumber}`}
-        status={<StatusBadge status={report.verdict} />}
+        title={runs.find((r) => r.title)?.title ?? `PR #${prNumber}`}
+        status={<HermesCiBadge verdict={report.verdict} />}
         actions={
           <ButtonLink
             href={`https://github.com/${monorepo.repo}/pull/${prNumber}`}
@@ -84,7 +84,9 @@ export default async function PullRequestPage({ params, searchParams }: Props) {
           </ButtonLink>
         }
       >
-        <span className="mono">{latest.branch ?? "branch desconhecida"}</span>
+        <span className="mono">
+          #{prNumber} · {latest.branch ?? "branch desconhecida"}
+        </span>
         <span className="sep"> commit</span> <Sha sha={report.run.sha} />
         <span className="sep">
           {" "}
