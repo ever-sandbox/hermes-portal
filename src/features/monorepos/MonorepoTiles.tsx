@@ -2,12 +2,13 @@ import { Boxes, Users } from "lucide-react";
 import Link from "next/link";
 import { Sha } from "@/components/Code";
 import { Tag } from "@/components/ui/StatusPill";
+import { Term } from "@/components/ui/Term";
 import type { RepoDevModeState } from "@/features/governance/dev-mode";
 import { RepoDevModeBadge } from "@/features/security/DevMode";
 import { Time } from "@/components/ui/Time";
 import { teamName } from "@/features/teams/derive";
 import { plural } from "@/lib/format";
-import { HEALTH_TONE } from "./health";
+import { HEALTH_TONE, SYNC_HELP } from "./health";
 import { EnvironmentDots, HealthPill, SyncPill } from "./StatusPills";
 import type { MonorepoSummary } from "./summary";
 import { monorepoHref } from "@/lib/routes";
@@ -54,7 +55,9 @@ function Tile({
         <dd>
           <HealthPill health={summary.health} />
         </dd>
-        <dt>Sincronia</dt>
+        <dt>
+          <Term label={SYNC_HELP}>Sincronia</Term>
+        </dt>
         <dd className="stack-sm">
           <SyncPill sync={summary.sync} />
           <EnvironmentDots environments={summary.environments} />

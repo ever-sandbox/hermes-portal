@@ -33,6 +33,12 @@ export const SYNC_LABEL: Record<Sync, string> = {
   unknown: "Sem dados",
 };
 
+/** O que "Sincronia" quer dizer, para o balão ao lado do rótulo (VOC-09). */
+export const SYNC_HELP =
+  "Se cada ambiente já tem a versão que está no anterior do caminho (dev → homolog → prod). " +
+  "Promoção pendente: há versão nova esperando ou um PR de promoção aberto. " +
+  "Sem dados: nenhum ambiente tem versão registrada no repositório de implantação.";
+
 export const SYNC_TONE: Record<Sync, Tone> = {
   synced: "ok",
   pending: "warn",

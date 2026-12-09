@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { Tabs } from "@/components/ui/Tabs";
+import { Term } from "@/components/ui/Term";
 import type { RepoDevModeState } from "@/features/governance/dev-mode";
 import { loadGovernance, repoDevModeFor } from "@/features/governance/load";
 import { RepoDevModeBadge } from "@/features/security/DevMode";
@@ -28,6 +29,7 @@ import type { Monorepo } from "@/lib/data/types";
 import { MONOREPO_SECTIONS, sectionHref, type MonorepoSection } from "@/lib/routes";
 import { loadMonorepo, type MonorepoData } from "./load";
 import { sectionCounts } from "./section-page";
+import { SYNC_HELP } from "./health";
 import { HealthPill, SyncPill } from "./StatusPills";
 
 const ICONS: Record<MonorepoSection, LucideIcon> = {
@@ -48,7 +50,9 @@ function MonorepoHeader({ data, devMode }: { data: MonorepoData; devMode: RepoDe
       status={
         <>
           <HealthPill health={summary.health} />
-          <SyncPill sync={summary.sync} />
+          <Term label={`Sincronia. ${SYNC_HELP}`}>
+            <SyncPill sync={summary.sync} />
+          </Term>
           {devMode.kind === "active" && <RepoDevModeBadge state={devMode} />}
         </>
       }
