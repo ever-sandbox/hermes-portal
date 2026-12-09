@@ -29,6 +29,7 @@ import "@/styles/forms.css";
 import "@/styles/new-repo.css";
 import "@/styles/review.css";
 import "@/styles/requests.css";
+import "@/styles/responsive.css";
 
 const brand = getBrand();
 

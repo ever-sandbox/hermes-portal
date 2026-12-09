@@ -24,10 +24,6 @@
   gap: var(--space-5);
 }
 
-.filters-title {
-  font-size: var(--text-md);
-}
-
 .facet-title {
   margin-bottom: var(--space-2);
   color: var(--text-subtle);
@@ -264,10 +260,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .filters {
-    position: static;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: var(--space-4) var(--space-8);
+    position: relative;
+    top: auto;
   }
 }
 

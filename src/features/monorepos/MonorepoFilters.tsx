@@ -40,6 +40,7 @@ export function MonorepoFilters({
   return (
     <FilterPanel
       clearHref={active ? toggleHref(filters, { q: "", health: [], sync: [], team: [] }) : null}
+      active={filters.health.length + filters.sync.length + filters.team.length}
     >
       <Facet title="Time" options={teamOptions} />
       <Facet

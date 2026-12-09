@@ -1,0 +1,158 @@
+/* Telas estreitas (celular, 390 px): gaveta da barra lateral, filtros recolhíveis e nada de
+   rolagem lateral na página (tabelas e abas rolam dentro do próprio contêiner). */
+
+/* Filtros recolhíveis: "Filtros (N)" é o título; "Limpar" fica no canto do título
+   (.filters é sticky no computador e relative em telas médias: os dois posicionam). */
+.filters-summary {
+  cursor: pointer;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: 32px;
+}
+
+.filters-title {
+  display: inline;
+  font-size: inherit;
+}
+
+.filters-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-3);
+}
+
+.filters-clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+/* O que fica com position:absolute dentro da tabela (texto para leitor de tela, balões)
+   rola com ela em vez de alargar a página. */
+.table-wrap {
+  position: relative;
+  max-width: 100%;
+}
+
+.menu-button,
+.drawer-backdrop {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .filters-body {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-8);
+  }
+}
+
+@media (max-width: 640px) {
+  .app,
+  :root[data-sidebar="collapsed"] .app {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .menu-button {
+    display: inline-flex;
+    flex: none;
+    margin-left: calc(-1 * var(--space-2));
+  }
+
+  /* A barra lateral vira gaveta: fora da tela (e fora do Tab) até abrir pelo menu. */
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
+    width: min(280px, 85vw);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform var(--duration) var(--ease),
+      visibility var(--duration);
+  }
+
+  :root[data-drawer="open"] .sidebar {
+    transform: none;
+    visibility: visible;
+  }
+
+  :root[data-drawer="open"] .drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgb(0 0 0 / 45%);
+  }
+
+  /* Dentro da gaveta, nomes por extenso (desfaz o trilho de ícones de telas médias). */
+  :root .sidebar .brand-full,
+  :root .sidebar .nav-heading {
+    display: block !important;
+  }
+  :root .sidebar .brand-mark,
+  :root .sidebar .icon-button {
+    display: none !important;
+  }
+  :root .sidebar .sidebar-brand {
+    justify-content: flex-start;
+    padding: 0 var(--space-4);
+  }
+  :root .sidebar .nav-link {
+    justify-content: flex-start;
+    padding: 0 var(--space-3);
+  }
+  :root .sidebar .nav-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+
+  /* Filtros depois da barra de ferramentas da lista, recolhidos. */
+  .monorepos-layout {
+    gap: var(--space-4);
+  }
+  .monorepos-layout > .list-main {
+    display: contents;
+  }
+  .monorepos-toolbar {
+    order: -2;
+    margin-bottom: 0;
+  }
+  .monorepos-layout > .filters {
+    order: -1;
+  }
+  .filters-summary {
+    padding: 0 var(--space-3);
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .filters-clear {
+    top: 1px;
+    right: var(--space-1);
+  }
+
+  /* Pílulas longas quebram linha em vez de vazar do cartão. */
+  .pill {
+    height: auto;
+    min-height: 22px;
+    max-width: 100%;
+    padding-block: 3px;
+    line-height: var(--leading-tight);
+    white-space: normal;
+  }
+
+  /* Balão escondido não alarga a página; aberto, cabe na tela. */
+  .tooltip-bubble {
+    display: none;
+    max-width: calc(100vw - 2 * var(--space-4));
+  }
+  .tooltip:hover .tooltip-bubble,
+  .tooltip:focus-within .tooltip-bubble {
+    display: block;
+  }
+}

@@ -37,7 +37,10 @@ export function TargetsView({ data, filters }: { data: MonorepoData; filters: Ta
   const active = filters.q || filters.stack.length + filters.health.length > 0;
   return (
     <div className="monorepos-layout">
-      <FilterPanel clearHref={active ? base : null}>
+      <FilterPanel
+        clearHref={active ? base : null}
+        active={filters.stack.length + filters.health.length}
+      >
         <Facet
           title="Stack"
           options={options(
