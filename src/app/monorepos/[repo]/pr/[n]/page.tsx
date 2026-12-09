@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { MainRedBanner } from "@/features/trunk/MainRedBanner";
-import { TrailPanel } from "@/features/pull-requests/TrailPanel";
+import { preloadMainHealth } from "@/features/trunk/load";
+import { preloadTrail, TrailPanel } from "@/features/pull-requests/TrailPanel";
 import { Sha } from "@/components/Code";
 import { PageHeader } from "@/components/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
@@ -63,6 +64,10 @@ export default async function PullRequestPage({ params, searchParams }: Props) {
   const monorepo = await requireMonorepo(repo);
   const prNumber = Number(n);
   if (!Number.isInteger(prNumber) || prNumber <= 0) notFound();
+  // Faixa da main e caminho até produção sem Suspense (nada salta depois de pintar): as leituras
+  // começam aqui, junto com a das execuções.
+  preloadMainHealth(monorepo.name);
+  preloadTrail(monorepo, prNumber);
   const runs = runsForPullRequest(await (await viewerSource()).listRuns(monorepo.name), prNumber);
   const latest = runs[0];
   if (!latest) notFound();
@@ -97,12 +102,8 @@ export default async function PullRequestPage({ params, searchParams }: Props) {
           execução {latest.id}
         </Link>
       </PageHeader>
-      <Suspense fallback={null}>
-        <MainRedBanner monorepo={monorepo} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <TrailPanel monorepo={monorepo} pr={prNumber} />
-      </Suspense>
+      <MainRedBanner monorepo={monorepo} />
+      <TrailPanel monorepo={monorepo} pr={prNumber} />
       <RunDevFindings report={report} />
       <ReportTabs report={report} base={base} active={tab} />
       {tab === "resumo" ? (

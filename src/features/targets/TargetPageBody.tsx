@@ -1,8 +1,8 @@
 import { Clock, HeartPulse, Image as ImageIcon, Recycle, Users } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
 import type { Monorepo } from "@/lib/data/types";
 import { MainRedBanner } from "@/features/trunk/MainRedBanner";
+import { preloadMainHealth } from "@/features/trunk/load";
 import { PageHeader } from "@/components/PageHeader";
 import { Panel } from "@/components/ui/Panel";
 import { StatCard, StatGrid } from "@/components/ui/StatCard";
@@ -33,6 +33,7 @@ export async function TargetPageBody({
   targetId: string;
   query: Record<string, string | string[] | undefined>;
 }) {
+  preloadMainHealth(monorepo.name);
   const data = await loadMonorepo(monorepo, (await loadTeams()).teams);
   const target = data.targets.find((t) => t.id === targetId);
   if (!target) return null;
@@ -50,9 +51,7 @@ export async function TargetPageBody({
           monorepo <Link href={monorepoHref(monorepo.name)}>{monorepo.name}</Link>
         </span>
       </PageHeader>
-      <Suspense fallback={null}>
-        <MainRedBanner monorepo={monorepo} />
-      </Suspense>
+      <MainRedBanner monorepo={monorepo} />
       <StatGrid>
         <StatCard
           label="Saúde"

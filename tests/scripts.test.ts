@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { findLiterals, isLiteralExempt, parseTerms } from "../scripts/lib/literals";
 import { checkSizes } from "../scripts/lib/size";
-import { verdictFailures } from "../scripts/lib/verdict";
+import { statusRequest, verdictFailures } from "../scripts/lib/verdict";
 import { checkWorkflow } from "../scripts/lib/workflows";
 
 describe("verdict", () => {
@@ -66,5 +66,23 @@ describe("size", () => {
     expect(checkSizes([{ path: "a", text: lines(301) }])[0]?.blocking).toBe(false);
     expect(checkSizes([{ path: "b", text: lines(501) }])[0]?.blocking).toBe(true);
     expect(checkSizes([{ path: "c", text: lines(10) }])).toEqual([]);
+  });
+});
+
+describe("commit status Hermes CI", () => {
+  const env = { GITHUB_REPOSITORY: "acme/hermes-portal", GITHUB_TOKEN: "t" };
+  it("só no PR (com o head) e só por https", () => {
+    expect(statusRequest(env)).toBeNull();
+    expect(statusRequest({ ...env, HERMES_CI_STATUS_SHA: "" })).toBeNull();
+    const sha = "a".repeat(40);
+    expect(
+      statusRequest({ ...env, HERMES_CI_STATUS_SHA: sha, GITHUB_API_URL: "http://x" }),
+    ).toBeNull();
+    const request = statusRequest({ ...env, HERMES_CI_STATUS_SHA: sha });
+    expect(request?.url).toBe(`https://api.github.com/repos/acme/hermes-portal/statuses/${sha}`);
+    expect(JSON.parse(String(request?.init.body))).toMatchObject({
+      state: "success",
+      context: "Hermes CI",
+    });
   });
 });

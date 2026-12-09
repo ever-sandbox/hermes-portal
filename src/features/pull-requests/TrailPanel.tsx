@@ -1,5 +1,6 @@
 import { CircleCheck, CircleDashed, ExternalLink, Hand, Hourglass, Route } from "lucide-react";
 import { unstable_rethrow } from "next/navigation";
+import { cache } from "react";
 import { Panel } from "@/components/ui/Panel";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { Time } from "@/components/ui/Time";
@@ -33,7 +34,8 @@ export function TrailPath({ trail }: { trail: Trail }) {
   );
 }
 
-async function safeTrail(monorepo: Monorepo, pr: number): Promise<Trail | null> {
+/** Uma leitura por requisição: a página dispara cedo (`preloadTrail`) e o painel reaproveita. */
+const safeTrail = cache(async (monorepo: Monorepo, pr: number): Promise<Trail | null> => {
   try {
     return await (await viewerSource()).getTrail(monorepo.name, pr);
   } catch (error) {
@@ -41,6 +43,11 @@ async function safeTrail(monorepo: Monorepo, pr: number): Promise<Trail | null> 
     log("warn", "trail.unavailable", { monorepo: monorepo.name, pr, ...errorFields(error) });
     return null;
   }
+});
+
+/** Começa a ler o caminho até produção junto com os dados da página (sem esperar). */
+export function preloadTrail(monorepo: Monorepo, pr: number): void {
+  void safeTrail(monorepo, pr);
 }
 
 /** "Caminho até produção" do PR de código: o mesmo comentário que o Hermes mantém no PR. */
@@ -65,7 +72,7 @@ export async function TrailPanel({ monorepo, pr }: { monorepo: Monorepo; pr: num
         <TrailPath trail={trail} />
         {trail.arrived || !trail.next ? (
           <p>
-            <strong>Chegou a produção.</strong>
+            <strong>Chegou à produção.</strong>
           </p>
         ) : (
           <p className="row-inline wrap">
